@@ -15,8 +15,8 @@
     --user-color: #2563eb;
     --wrong-bg: #fecaca;
     --wrong-text: #b91c1c;
-    --selected-bg: #fef08a;
-    --peer-bg: #e0e7ff;
+    --selected-bg: #f59e0b;
+    --peer-bg: #fef08a;
     --accent: #4f46e5;
     --accent-dark: #4338ca;
     --success: #16a34a;
@@ -301,6 +301,17 @@
   .win-card h2 { margin: 0 0 10px 0; color: var(--success-dark); }
   .win-card p { margin: 6px 0; font-size: 1.05rem; }
   .win-card .btn { margin-top: 14px; width: 100%; }
+
+  /* F15: nhãn nhỏ, mờ, không chiếm nhiều chỗ -- chỉ để biết bản đang chạy có
+     mới không sau khi merge + auto-publish. Không phải phần tử tương tác. */
+  .build-info {
+    font-size: 0.55rem;
+    line-height: 1;
+    text-align: right;
+    color: rgba(255, 255, 255, 0.3);
+    user-select: none;
+    pointer-events: none;
+  }
 </style>
 </head>
 <body>
@@ -321,6 +332,9 @@
         <strong id="timerDisplay">00:00</strong>
       </div>
       <div id="message" class="message"></div>
+      <!-- F15: dấu bản build (ngày + short-SHA của commit nền trước đó), hardcode
+           lúc commit -- để nhìn lướt qua là biết site đang chạy bản mới nhất chưa. -->
+      <div id="buildInfo" class="build-info" aria-hidden="true">v2026-12-03 · 4eacf5b</div>
     </div>
 
     <!-- F10 khối 1: lưới 9x9 -->
