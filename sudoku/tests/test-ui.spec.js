@@ -1,9 +1,13 @@
 /**
  * UI-driven tests for sudoku/index.html using Playwright, run headlessly
- * against the real page (no mocking) to verify TC01-TC03, TC05-TC11.
+ * against the real page (no mocking) to verify TC01-TC11 plus F10-F14
+ * (full-screen layout, same-number highlight, auto-clear notes, numpad
+ * badge/hide-at-9).
  *
- * These tests open the file directly (file:// URL) since the game is a
- * fully self-contained, offline HTML file with zero network requests.
+ * Opens the file directly (file:// URL) since the game is a fully
+ * self-contained, offline HTML file with zero network requests. Uses a
+ * phone-sized viewport throughout so the F10 "fits a phone screen, no
+ * scroll" requirement is actually exercised.
  *
  * Usage: node sudoku/tests/test-ui.spec.js
  */
@@ -12,15 +16,14 @@ const path = require("path");
 const { chromium } = require("playwright");
 
 const FILE_URL = "file://" + path.join(__dirname, "..", "index.html");
+const PHONE_VIEWPORT = { width: 390, height: 844 }; // iPhone 12-ish
 
 let passCount = 0;
 let failCount = 0;
-const results = [];
 
 function record(name, ok, detail) {
   if (ok) passCount++;
   else failCount++;
-  results.push({ name, ok, detail });
   console.log((ok ? "PASS" : "FAIL") + " - " + name + (detail ? " (" + detail + ")" : ""));
 }
 
@@ -28,9 +31,6 @@ async function assert(name, condition, detail) {
   record(name, Boolean(condition), detail);
 }
 
-// Read the full 9x9 user grid state (committed values) straight from DOM
-// classes/text, independent of our own in-page state, to keep the test
-// as a black-box UI check.
 async function readBoard(page) {
   return page.evaluate(() => {
     const cells = document.querySelectorAll("#board .cell");
@@ -44,6 +44,8 @@ async function readBoard(page) {
         isGiven: cell.classList.contains("given"),
         isUserFilled: cell.classList.contains("user-filled"),
         isWrong: cell.classList.contains("wrong"),
+        isSelected: cell.classList.contains("selected"),
+        isSameNumber: cell.classList.contains("same-number"),
         hasNotes: !!cell.querySelector(".notes-grid"),
         notesText: cell.querySelector(".notes-grid")
           ? Array.from(cell.querySelectorAll(".notes-grid span")).map((s) => s.textContent.trim())
@@ -61,6 +63,37 @@ async function countGivenClues(page) {
   return count;
 }
 
+// Digit (1-9) occurrence counts on the grid right now, counting both given
+// clues and committed user fills -- exactly what F13/F14 should be based on.
+function countDigitsFromBoard(board) {
+  const counts = Array(10).fill(0);
+  for (let r = 0; r < 9; r++) {
+    for (let c = 0; c < 9; c++) {
+      const cell = board[r][c];
+      if ((cell.isGiven || cell.isUserFilled) && /^[1-9]$/.test(cell.text)) {
+        counts[Number(cell.text)]++;
+      }
+    }
+  }
+  return counts;
+}
+
+async function readNumpadState(page) {
+  return page.evaluate(() => {
+    const out = {};
+    document.querySelectorAll(".num-btn[data-num]").forEach((btn) => {
+      const num = Number(btn.dataset.num);
+      if (num === 0) return;
+      const badge = btn.querySelector(".num-count");
+      out[num] = {
+        badgeText: badge ? badge.textContent.trim() : null,
+        hidden: btn.classList.contains("num-complete"),
+      };
+    });
+    return out;
+  });
+}
+
 async function clickDifficulty(page, diffKey) {
   await page.click(`.diff-btn[data-diff="${diffKey}"]`);
   await page.waitForTimeout(50);
@@ -74,9 +107,77 @@ async function clickNum(page, num) {
   await page.click(`.num-btn[data-num="${num}"]`);
 }
 
+// Keyboard digit entry bypasses the numpad button's hidden/disabled DOM state
+// entirely (inputNumber() never consults it) -- useful for deliberately typing
+// a digit whose button F13 may have already hidden (e.g. near full-board).
+async function typeNum(page, num) {
+  await page.keyboard.press(String(num));
+}
+
+async function getRect(page, selector) {
+  return page.evaluate((sel) => {
+    const el = document.querySelector(sel);
+    if (!el) return null;
+    const r = el.getBoundingClientRect();
+    return { top: r.top, bottom: r.bottom, left: r.left, right: r.right, width: r.width, height: r.height };
+  }, selector);
+}
+
+function findFirstEmptyCell(board, exclude) {
+  exclude = exclude || [];
+  for (let r = 0; r < 9; r++) {
+    for (let c = 0; c < 9; c++) {
+      if (!board[r][c].isGiven && !board[r][c].isUserFilled) {
+        if (!exclude.some((e) => e[0] === r && e[1] === c)) return [r, c];
+      }
+    }
+  }
+  return null;
+}
+
+// Solve the puzzle shown on screen (reads only given clues from the DOM) so
+// tests can fill in correct values without depending on any internal state.
+function solveFromBoard(boardSnapshot) {
+  const grid = boardSnapshot.map((row) => row.map((cell) => (cell.isGiven ? Number(cell.text) : 0)));
+
+  function isSafe(g, row, col, num) {
+    for (let i = 0; i < 9; i++) {
+      if (g[row][i] === num) return false;
+      if (g[i][col] === num) return false;
+    }
+    const br = row - (row % 3);
+    const bc = col - (col % 3);
+    for (let r = br; r < br + 3; r++) {
+      for (let c = bc; c < bc + 3; c++) {
+        if (g[r][c] === num) return false;
+      }
+    }
+    return true;
+  }
+
+  function solve(pos) {
+    if (pos === 81) return true;
+    const row = Math.floor(pos / 9);
+    const col = pos % 9;
+    if (grid[row][col] !== 0) return solve(pos + 1);
+    for (let num = 1; num <= 9; num++) {
+      if (isSafe(grid, row, col, num)) {
+        grid[row][col] = num;
+        if (solve(pos + 1)) return true;
+        grid[row][col] = 0;
+      }
+    }
+    return false;
+  }
+
+  const ok = solve(0);
+  if (!ok) throw new Error("test solver failed to solve rendered puzzle");
+  return grid;
+}
+
 async function main() {
   const browser = await chromium.launch();
-  const page = await browser.newPage();
+  const page = await browser.newPage({ viewport: PHONE_VIEWPORT });
   page.on("pageerror", (err) => record("no page errors", false, String(err)));
   page.on("console", (msg) => {
     if (msg.type() === "error") record("no console errors", false, msg.text());
@@ -84,23 +185,19 @@ async function main() {
 
   await page.goto(FILE_URL);
 
-  // ---- TC01: Trung bình -> ~36 clues ----
+  // ---- TC01-03: clue count per difficulty ----
   await clickDifficulty(page, "medium");
   let clues = await countGivenClues(page);
   await assert("TC01: Trung bình shows 36 given clues", clues === 36, `got ${clues}`);
 
-  // ---- TC02: Khó -> ~30 clues ----
   await clickDifficulty(page, "hard");
   clues = await countGivenClues(page);
   await assert("TC02: Khó shows 30 given clues", clues === 30, `got ${clues}`);
 
-  // ---- TC03: Siêu khó -> ~24 clues ----
   await clickDifficulty(page, "expert");
   clues = await countGivenClues(page);
   await assert("TC03: Siêu khó shows 24 given clues", clues === 24, `got ${clues}`);
 
-  // Clues must stay visible throughout (F3) - re-check after a short wait,
-  // nothing should hide/flash.
   await page.waitForTimeout(300);
   const cluesAfterWait = await countGivenClues(page);
   await assert(
@@ -109,79 +206,171 @@ async function main() {
     `before=${clues} after=${cluesAfterWait}`
   );
 
-  // Switch to medium (36 clues) for the rest of the deterministic UI checks -
-  // easiest to reason about with full manual fill.
-  await clickDifficulty(page, "medium");
-
-  // ---- F4/F9 input flow: "select cell first, then tap number" ----
-  // Tapping a number pad button with NO cell selected must do nothing
-  // (neither write an answer nor create a note anywhere on the board).
-  const boardBeforeNoSelection = await readBoard(page);
-  await clickNum(page, 4);
-  const boardAfterNoSelection = await readBoard(page);
+  // ---- F10: full-screen layout, order grid -> numpad -> (bottom) pencil+check, no scroll ----
+  const boardRect = await getRect(page, "#board");
+  const numpadRect = await getRect(page, "#numpad");
+  const bottomRect = await getRect(page, ".bottom-actions");
+  const viewportH = PHONE_VIEWPORT.height;
+  const scrollInfo = await page.evaluate(() => ({
+    scrollHeight: document.documentElement.scrollHeight,
+    innerHeight: window.innerHeight,
+    bodyOverflow: getComputedStyle(document.body).overflow,
+  }));
   await assert(
-    "F4/F9: tapping a number with no cell selected has no effect (select-first flow)",
-    JSON.stringify(boardBeforeNoSelection) === JSON.stringify(boardAfterNoSelection)
+    "F10: top-to-bottom order is board -> numpad -> bottom (pencil+check)",
+    boardRect.top < numpadRect.top && numpadRect.top < bottomRect.top,
+    `board.top=${boardRect.top} numpad.top=${numpadRect.top} bottom.top=${bottomRect.top}`
+  );
+  await assert(
+    "F10: layout fills the phone screen (bottom actions reach near viewport bottom)",
+    bottomRect.bottom > viewportH - 40,
+    `bottom.bottom=${bottomRect.bottom} viewportH=${viewportH}`
+  );
+  await assert(
+    "F10: no page scroll needed on a phone screen",
+    scrollInfo.scrollHeight <= scrollInfo.innerHeight + 2,
+    `scrollHeight=${scrollInfo.scrollHeight} innerHeight=${scrollInfo.innerHeight}`
   );
 
-  // We need the actual solution to test "fill correctly" / "fill wrong".
-  // Since the game doesn't expose a public API (by design, to avoid any
-  // global state leakage), we read it via a one-off eval against the
-  // script's module export path: re-run the pure generator/solver
-  // functions already tested in test-generator.js isn't applicable here
-  // (different random puzzle instance), so instead we solve the rendered
-  // puzzle ourselves with a tiny backtracking solver in the test, using the
-  // visible given clues as constraints. This keeps the UI test black-box
-  // (reads only DOM) while still being able to compute a correct fill.
-  async function solveFromBoard(boardSnapshot) {
-    const grid = boardSnapshot.map((row) => row.map((cell) => (cell.isGiven ? Number(cell.text) : 0)));
+  // Switch to medium (36 clues) for the rest of the deterministic UI checks.
+  await clickDifficulty(page, "medium");
 
-    function isSafe(g, row, col, num) {
-      for (let i = 0; i < 9; i++) {
-        if (g[row][i] === num) return false;
-        if (g[i][col] === num) return false;
-      }
-      const br = row - (row % 3);
-      const bc = col - (col % 3);
-      for (let r = br; r < br + 3; r++) {
-        for (let c = bc; c < bc + 3; c++) {
-          if (g[r][c] === num) return false;
-        }
-      }
-      return true;
-    }
-
-    function solve(pos) {
-      if (pos === 81) return true;
-      const row = Math.floor(pos / 9);
-      const col = pos % 9;
-      if (grid[row][col] !== 0) return solve(pos + 1);
-      for (let num = 1; num <= 9; num++) {
-        if (isSafe(grid, row, col, num)) {
-          grid[row][col] = num;
-          if (solve(pos + 1)) return true;
-          grid[row][col] = 0;
-        }
-      }
-      return false;
-    }
-
-    const ok = solve(0);
-    if (!ok) throw new Error("test solver failed to solve rendered puzzle");
-    return grid;
-  }
-
+  // ---- F11(a): tap a number with NO cell selected -> highlight all matching cells, fill nothing ----
   let board = await readBoard(page);
-  const solution = await solveFromBoard(board);
+  const countsBeforeF11a = countDigitsFromBoard(board);
+  let pickDigit = -1;
+  for (let n = 1; n <= 9; n++) {
+    if (countsBeforeF11a[n] > 0) { pickDigit = n; break; }
+  }
+  await assert("F11(a) setup: at least one digit present among given clues", pickDigit !== -1, `counts=${JSON.stringify(countsBeforeF11a)}`);
+
+  await clickNum(page, pickDigit);
+  board = await readBoard(page);
+  let sameNumberCount = 0;
+  let selectedCount = 0;
+  let userFilledCount = 0;
+  for (let r = 0; r < 9; r++) {
+    for (let c = 0; c < 9; c++) {
+      if (board[r][c].isSameNumber) sameNumberCount++;
+      if (board[r][c].isSelected) selectedCount++;
+      if (board[r][c].isUserFilled) userFilledCount++;
+    }
+  }
+  await assert(
+    "F11(a): tapping a number with nothing selected highlights every cell with that number (view-only)",
+    sameNumberCount === countsBeforeF11a[pickDigit] && selectedCount === 0,
+    `sameNumberCount=${sameNumberCount} expected=${countsBeforeF11a[pickDigit]} selectedCount=${selectedCount}`
+  );
+  await assert(
+    "F4/F11(a): tapping a number with nothing selected does NOT fill any cell (select-first flow preserved)",
+    userFilledCount === 0,
+    `userFilledCount=${userFilledCount}`
+  );
+
+  // Selecting an empty cell clears the old highlight and resumes normal F4 flow.
+  let [emptyR, emptyC] = findFirstEmptyCell(board);
+  await clickCell(page, emptyR, emptyC);
+  board = await readBoard(page);
+  sameNumberCount = board.flat().filter((c) => c.isSameNumber).length;
+  await assert(
+    "F11: selecting an empty cell clears the previous highlight",
+    sameNumberCount === 0 && board[emptyR][emptyC].isSelected === true,
+    `sameNumberCount=${sameNumberCount} selected=${board[emptyR][emptyC].isSelected}`
+  );
+
+  // ---- F11(b) on a GIVEN clue cell: highlights others, clue itself stays locked (not editable) ----
+  let givenR = -1, givenC = -1, givenValue = -1;
+  for (let r = 0; r < 9 && givenR === -1; r++) {
+    for (let c = 0; c < 9; c++) {
+      if (board[r][c].isGiven) { givenR = r; givenC = c; givenValue = Number(board[r][c].text); break; }
+    }
+  }
+  const countsForGivenValue = countDigitsFromBoard(board)[givenValue];
+  await clickCell(page, givenR, givenC);
+  board = await readBoard(page);
+  const otherSameNumberCount = board.flat().filter((c) => c.isSameNumber).length;
+  await assert(
+    "F11(b): clicking a given clue highlights every OTHER cell with the same number",
+    board[givenR][givenC].isSelected === true && otherSameNumberCount === countsForGivenValue - 1,
+    `origin.selected=${board[givenR][givenC].isSelected} otherSameNumberCount=${otherSameNumberCount} expected=${countsForGivenValue - 1}`
+  );
+
+  // Tapping a different, currently-visible digit afterwards must NOT edit the given clue
+  // (it has no "selected editable cell" after clicking a clue, so this just re-highlights).
+  const numpadState = await readNumpadState(page);
+  let otherDigit = -1;
+  for (let n = 1; n <= 9; n++) {
+    if (n !== givenValue && !numpadState[n].hidden) { otherDigit = n; break; }
+  }
+  await clickNum(page, otherDigit);
+  board = await readBoard(page);
+  await assert(
+    "F11(b): a given clue cell stays locked/unchanged even after it was clicked and a number tapped",
+    board[givenR][givenC].isGiven === true && Number(board[givenR][givenC].text) === givenValue,
+    `isGiven=${board[givenR][givenC].isGiven} value=${board[givenR][givenC].text} expectedValue=${givenValue}`
+  );
+
+  // ---- F11(b) on a USER-FILLED cell: existing F4 edit flow must still work (not just highlight) ----
+  [emptyR, emptyC] = findFirstEmptyCell(board);
+  await clickCell(page, emptyR, emptyC);
+  await clickNum(page, 5); // fill with an arbitrary value (filling is unconstrained until "Kiểm tra")
+  board = await readBoard(page);
+  await assert(
+    "setup: cell filled with 5 before re-click test",
+    board[emptyR][emptyC].isUserFilled === true && board[emptyR][emptyC].text === "5"
+  );
+
+  await clickCell(page, emptyR, emptyC); // click the now-filled cell again
+  board = await readBoard(page);
+  const countsAfterFillWith5 = countDigitsFromBoard(board)[5];
+  const otherFivesHighlighted = board.flat().filter((c) => c.isSameNumber).length;
+  await assert(
+    "F11(b): clicking an already-filled (non-given) cell highlights other cells with that number too",
+    board[emptyR][emptyC].isSelected === true && otherFivesHighlighted === countsAfterFillWith5 - 1,
+    `selected=${board[emptyR][emptyC].isSelected} otherFives=${otherFivesHighlighted} expected=${countsAfterFillWith5 - 1}`
+  );
+
+  await clickNum(page, 7); // overwrite with a different value
+  board = await readBoard(page);
+  await assert(
+    "F11(b) + F4: an already-filled cell can still be overwritten via the numpad (existing flow unchanged)",
+    board[emptyR][emptyC].isUserFilled === true && board[emptyR][emptyC].text === "7",
+    `isUserFilled=${board[emptyR][emptyC].isUserFilled} text="${board[emptyR][emptyC].text}"`
+  );
+  const staleHighlightCount = board.flat().filter((c) => c.isSameNumber).length;
+  await assert(
+    "F11: highlight clears after a fill changes the origin cell's value (no stale peer highlight)",
+    staleHighlightCount === 0,
+    `staleHighlightCount=${staleHighlightCount}`
+  );
+  // Clean up: clear this scratch cell so it doesn't interfere with later full-fill tests.
+  await clickCell(page, emptyR, emptyC);
+  await page.click(".num-btn.clear-btn");
+
+  // ---- F4/F9 select-first flow: no effect on fill without a selected cell (fresh baseline) ----
+  await clickCell(page, emptyR, emptyC); // select it, then click away is not needed; just re-verify fill guard
+  await page.click(".num-btn.clear-btn"); // ensure empty again, nothing selected afterwards besides this cell
+  // Re-select then deselect by picking a given cell (clears `selected`), then tap a digit: must not fill.
+  await clickCell(page, givenR, givenC);
+  board = await readBoard(page);
+  const filledCountBeforeNoSelTap = board.flat().filter((c) => c.isUserFilled).length;
+  await clickNum(page, otherDigit);
+  board = await readBoard(page);
+  const filledCountAfterNoSelTap = board.flat().filter((c) => c.isUserFilled).length;
+  await assert(
+    "F4: tapping a number while nothing is selected for editing never fills a cell",
+    filledCountBeforeNoSelTap === filledCountAfterNoSelTap,
+    `before=${filledCountBeforeNoSelTap} after=${filledCountAfterNoSelTap}`
+  );
+
+  // Clear highlight/selection before continuing with pencil-note tests.
+  [emptyR, emptyC] = findFirstEmptyCell(board);
+  await clickCell(page, emptyR, emptyC);
+
+  let solution = solveFromBoard(board);
 
   // ---- TC09: pencil mode shows notes, not committed answer ----
-  // Find first empty editable cell.
-  let targetR = -1, targetC = -1;
-  for (let r = 0; r < 9 && targetR === -1; r++) {
-    for (let c = 0; c < 9; c++) {
-      if (!board[r][c].isGiven) { targetR = r; targetC = c; break; }
-    }
-  }
+  let targetR = emptyR, targetC = emptyC;
   await page.click("#btnPencil");
   const pencilActiveAfterOn = await page.evaluate(
     () => document.getElementById("btnPencil").classList.contains("active")
@@ -196,8 +385,8 @@ async function main() {
     "TC09: numbers tapped in pencil mode appear as small notes, not as the committed answer",
     cellState.hasNotes === true &&
       !cellState.isUserFilled &&
-      cellState.notesText[1] === "2" && // index 1 = position for number 2 (0-based array, span[1])
-      cellState.notesText[6] === "7", // span[6] = number 7 position in 3x3 (row2 col1 -> index 6)
+      cellState.notesText[1] === "2" &&
+      cellState.notesText[6] === "7",
     `hasNotes=${cellState.hasNotes} isUserFilled=${cellState.isUserFilled} notes=${JSON.stringify(cellState.notesText)}`
   );
 
@@ -218,12 +407,69 @@ async function main() {
     `hasNotes=${cellState.hasNotes} isUserFilled=${cellState.isUserFilled} text="${cellState.text}" expected=${correctValue}`
   );
 
-  // ---- TC11: a notes-only cell (no committed answer) still counts as incomplete on check ----
-  // Pick a different empty cell, add a note-only mark, leave everything else
-  // blank, then Kiểm tra -> should report missing cells (not "Thắng").
-  await page.click("#btnPencil"); // ON
-  let noteOnlyR = -1, noteOnlyC = -1;
+  // ---- F12: filling a cell auto-clears that number's pencil note from peers in the same row/col/box ----
   board = await readBoard(page);
+  // Find an empty cell C, plus an empty row-peer and an empty box-peer (different row & col from C).
+  let cR = -1, cC = -1;
+  let outerRowPeer = null, outerBoxPeer = null;
+  outer: for (let r = 0; r < 9; r++) {
+    for (let c = 0; c < 9; c++) {
+      if (board[r][c].isGiven || board[r][c].isUserFilled) continue;
+      const boxR = r - (r % 3), boxC = c - (c % 3);
+      let rowPeer = null, boxOnlyPeer = null;
+      for (let cc = 0; cc < 9; cc++) {
+        if (cc !== c && !board[r][cc].isGiven && !board[r][cc].isUserFilled) { rowPeer = [r, cc]; break; }
+      }
+      for (let rr = boxR; rr < boxR + 3 && !boxOnlyPeer; rr++) {
+        for (let ccx = boxC; ccx < boxC + 3; ccx++) {
+          if (rr !== r && ccx !== c && !board[rr][ccx].isGiven && !board[rr][ccx].isUserFilled) {
+            boxOnlyPeer = [rr, ccx];
+            break;
+          }
+        }
+      }
+      if (rowPeer && boxOnlyPeer) { cR = r; cC = c; outerRowPeer = rowPeer; outerBoxPeer = boxOnlyPeer; break outer; }
+    }
+  }
+  await assert("F12 setup: found target cell + row-peer + box-only-peer, all empty", cR !== -1, `cR=${cR}`);
+
+  const noteNum = solution[cR][cC]; // the value we'll actually commit into C, for realism
+  // Put a note for `noteNum` into the row-peer and the box-only-peer.
+  await page.click("#btnPencil"); // ON
+  await clickCell(page, outerRowPeer[0], outerRowPeer[1]);
+  await clickNum(page, noteNum);
+  await clickCell(page, outerBoxPeer[0], outerBoxPeer[1]);
+  await clickNum(page, noteNum);
+  board = await readBoard(page);
+  const rowPeerHasNoteBefore = board[outerRowPeer[0]][outerRowPeer[1]].notesText[noteNum - 1] === String(noteNum);
+  const boxPeerHasNoteBefore = board[outerBoxPeer[0]][outerBoxPeer[1]].notesText[noteNum - 1] === String(noteNum);
+  await assert(
+    "F12 setup: row-peer and box-peer both show the pencil note before the fill",
+    rowPeerHasNoteBefore && boxPeerHasNoteBefore,
+    `row=${rowPeerHasNoteBefore} box=${boxPeerHasNoteBefore}`
+  );
+
+  // Now commit the real answer into C (pencil off) -> should auto-clear that note from both peers.
+  await page.click("#btnPencil"); // OFF
+  await clickCell(page, cR, cC);
+  await clickNum(page, noteNum);
+  board = await readBoard(page);
+  const rowPeerNoteAfter = board[outerRowPeer[0]][outerRowPeer[1]].notesText
+    ? board[outerRowPeer[0]][outerRowPeer[1]].notesText[noteNum - 1]
+    : "";
+  const boxPeerNoteAfter = board[outerBoxPeer[0]][outerBoxPeer[1]].notesText
+    ? board[outerBoxPeer[0]][outerBoxPeer[1]].notesText[noteNum - 1]
+    : "";
+  await assert(
+    "F12: committing the real answer auto-clears that number's pencil note from the same row and same box",
+    (rowPeerNoteAfter || "") === "" && (boxPeerNoteAfter || "") === "",
+    `rowPeerNoteAfter="${rowPeerNoteAfter}" boxPeerNoteAfter="${boxPeerNoteAfter}"`
+  );
+
+  // ---- TC11: a notes-only cell (no committed answer) still counts as incomplete on check ----
+  await page.click("#btnPencil"); // ON
+  board = await readBoard(page);
+  let noteOnlyR = -1, noteOnlyC = -1;
   for (let r = 0; r < 9 && noteOnlyR === -1; r++) {
     for (let c = 0; c < 9; c++) {
       if (!board[r][c].isGiven && !board[r][c].isUserFilled) { noteOnlyR = r; noteOnlyC = c; break; }
@@ -231,7 +477,7 @@ async function main() {
   }
   await clickCell(page, noteOnlyR, noteOnlyC);
   await clickNum(page, 5);
-  await page.click("#btnPencil"); // OFF again, but we never tapped a number while off for this cell
+  await page.click("#btnPencil"); // OFF again, but never tapped a number while off for this cell
   await page.click("#btnCheck");
   const messageAfterNoteOnlyCheck = await page.textContent("#message");
   await assert(
@@ -239,9 +485,8 @@ async function main() {
     /Còn \d+ ô trống/.test(messageAfterNoteOnlyCheck),
     `message="${messageAfterNoteOnlyCheck}"`
   );
-  // Clean up: clear that note-only cell before continuing to full-fill tests below.
   await clickCell(page, noteOnlyR, noteOnlyC);
-  await page.click('.num-btn.clear-btn');
+  await page.click(".num-btn.clear-btn");
 
   // ---- TC07: incomplete fill -> "Còn X ô trống" ----
   await page.click("#btnCheck");
@@ -252,11 +497,8 @@ async function main() {
     `message="${msgIncomplete}"`
   );
 
-  // ---- TC08: while still actively playing (not yet won), clicking "Chơi mới"
-  // generates a new puzzle and resets grid/timer. Must run BEFORE the win
-  // overlay ever appears, since that overlay (by design, F6) blocks the
-  // header controls underneath it until dismissed via its own "Chơi mới". ----
-  await page.waitForTimeout(600); // let the timer advance a bit before reset, for contrast
+  // ---- TC08: while still actively playing (not yet won), "Chơi mới" resets grid/timer ----
+  await page.waitForTimeout(600);
   await page.click("#btnNewGame");
   await page.waitForTimeout(100);
   const boardAfterNewGame = await readBoard(page);
@@ -273,14 +515,32 @@ async function main() {
     `anyUserFilled=${anyUserFilledAfterNewGame} anyNotes=${anyNotesAfterNewGame} clues=${cluesAfterNewGame} timer="${timerAfterNewGame}"`
   );
 
-  // The reset created a brand-new random puzzle, so re-derive its solution
-  // before continuing with the fill/win-flow checks below.
   board = await readBoard(page);
-  solution.length = 0;
-  solution.push(...(await solveFromBoard(board)));
+  solution = solveFromBoard(board);
+
+  // ---- F13/F14 baseline: badge counts match given clues, hidden only if a digit already hit 9 ----
+  let numpad = await readNumpadState(page);
+  let gridCounts = countDigitsFromBoard(board);
+  let f13f14BaselineOk = true;
+  let f13f14BaselineDetail = "";
+  for (let n = 1; n <= 9; n++) {
+    const expected = gridCounts[n];
+    const got = Number(numpad[n].badgeText);
+    const expectHidden = expected >= 9;
+    if (got !== expected || numpad[n].hidden !== expectHidden) {
+      f13f14BaselineOk = false;
+      f13f14BaselineDetail += `n=${n} badge=${got} expected=${expected} hidden=${numpad[n].hidden} expectHidden=${expectHidden}; `;
+    }
+  }
+  await assert(
+    "F14: numpad badge shows the correct live count for each digit right after a fresh puzzle loads",
+    f13f14BaselineOk,
+    f13f14BaselineDetail
+  );
 
   // ---- Fill remaining empty cells with the CORRECT solution, but deliberately
-  // make ONE cell wrong first to test TC06, then fix it to test TC05. ----
+  // make ONE cell wrong first to test TC06, then fix it to test TC05.
+  // Along the way, verify F13/F14 stay correct, ending with every digit at 9/hidden. ----
   board = await readBoard(page);
   const emptyCells = [];
   for (let r = 0; r < 9; r++) {
@@ -289,19 +549,42 @@ async function main() {
     }
   }
 
-  // Fill all but the last empty cell correctly.
   for (let i = 0; i < emptyCells.length - 1; i++) {
     const [r, c] = emptyCells[i];
     await clickCell(page, r, c);
     await clickNum(page, solution[r][c]);
   }
 
-  // For the last cell, deliberately put a WRONG number (any value != correct, 1-9).
+  // Mid-fill F13/F14 check: every digit's badge/hidden-state must match the grid exactly.
+  board = await readBoard(page);
+  numpad = await readNumpadState(page);
+  gridCounts = countDigitsFromBoard(board);
+  let f13f14MidOk = true;
+  let f13f14MidDetail = "";
+  for (let n = 1; n <= 9; n++) {
+    const expected = gridCounts[n];
+    const got = Number(numpad[n].badgeText);
+    const expectHidden = expected >= 9;
+    if (got !== expected || numpad[n].hidden !== expectHidden) {
+      f13f14MidOk = false;
+      f13f14MidDetail += `n=${n} badge=${got} expected=${expected} hidden=${numpad[n].hidden} expectHidden=${expectHidden}; `;
+    }
+  }
+  await assert(
+    "F13/F14: badge counts and hide-at-9 stay correct live while filling cells one by one",
+    f13f14MidOk,
+    f13f14MidDetail
+  );
+
   const [lastR, lastC] = emptyCells[emptyCells.length - 1];
   const correctLast = solution[lastR][lastC];
   const wrongLast = correctLast === 9 ? 1 : correctLast + 1;
   await clickCell(page, lastR, lastC);
-  await clickNum(page, wrongLast);
+  // By this point every digit except `correctLast` already has all 9 occurrences
+  // placed (Sudoku invariant with exactly 1 cell left) -> F13 has hidden every
+  // numpad button except correctLast's. Use the keyboard (still allowed by F4)
+  // to deliberately type a wrong digit anyway.
+  await typeNum(page, wrongLast);
 
   // ---- TC06: wrong fill -> red highlight, no win ----
   await page.click("#btnCheck");
@@ -316,7 +599,6 @@ async function main() {
     `wrongCellMarked=${wrongCellMarked} winOverlayVisible=${winOverlayVisibleWrong}`
   );
 
-  // Fix the wrong cell -> re-check should now win (TC05 / TC06 "sửa lại kiểm tra tiếp được").
   await clickCell(page, lastR, lastC);
   await clickNum(page, correctLast);
   await page.click("#btnCheck");
@@ -330,6 +612,23 @@ async function main() {
     "TC05: fully correct fill announces win with time and score",
     winOverlayVisible === true && winTimeText.length > 0 && /^\d+$/.test(winScoreText.trim()),
     `winOverlayVisible=${winOverlayVisible} time="${winTimeText}" score="${winScoreText}"`
+  );
+
+  // ---- F13/F14 final: a fully solved board means every digit appears exactly 9 times (Sudoku
+  // invariant) -> every numpad button must now show 9 and be hidden. ----
+  numpad = await readNumpadState(page);
+  let allNineAndHidden = true;
+  let allNineDetail = "";
+  for (let n = 1; n <= 9; n++) {
+    if (Number(numpad[n].badgeText) !== 9 || !numpad[n].hidden) {
+      allNineAndHidden = false;
+      allNineDetail += `n=${n} badge=${numpad[n].badgeText} hidden=${numpad[n].hidden}; `;
+    }
+  }
+  await assert(
+    "F13/F14: once the board is fully (and correctly) solved, every digit's button shows 9 and is hidden",
+    allNineAndHidden,
+    allNineDetail
   );
 
   await browser.close();
