@@ -858,11 +858,12 @@ if (typeof document !== "undefined") {
     }
 
     // F4/F11(b): click 1 ô.
-    // - Ô gợi ý (không bao giờ sửa được): chỉ tô sáng mọi ô KHÁC cùng số (F11b).
-    // - Ô đã điền (do người chơi, không phải gợi ý): giữ nguyên khả năng chọn để
-    //   sửa như F4 cũ (bấm số khác để ghi đè, Xoá để xoá — cần cho TC06 "sửa lại
-    //   kiểm tra tiếp được"), ĐỒNG THỜI tô sáng mọi ô khác cùng số (F11b) — chỉ
-    //   thêm hành vi mới, không bỏ hành vi sửa đã có.
+    // - Ô gợi ý (không bao giờ sửa được): chỉ tô sáng mọi ô KHÁC cùng số.
+    // - Ô đã điền (do người chơi, không phải gợi ý): CHỈ tô sáng mọi ô khác
+    //   cùng số, KHÔNG cho gõ số mới trực tiếp (xem inputNumber). `state.selected`
+    //   vẫn được set để nút Xoá biết ô nào cần xoá — muốn sửa thì bấm Xoá trước
+    //   (đưa ô về trống), sau đó ô đã sẵn đang chọn và trống, bấm số mới bình
+    //   thường (TC06 "sửa lại kiểm tra tiếp được" đi qua luồng Xoá -> điền lại).
     // - Ô trống: luồng F4 bình thường (chọn ô trước, bấm số sau); tắt tô sáng cũ.
     function selectCell(row, col) {
       if (state.phase !== "playing") return;
@@ -891,10 +892,14 @@ if (typeof document !== "undefined") {
       renderBoard();
     }
 
-    // F4 + F9 + F11(a): chọn ô trước, bấm số sau — TRỪ 1 trường hợp mới:
-    // - num === 0 (Xoá): chỉ có tác dụng khi đang có ô trống được chọn; xoá cả
-    //   đáp án chính thức và ghi chú của ô đó.
+    // F4 + F9 + F11: chọn ô trước, bấm số sau — TRỪ các trường hợp đặc biệt:
+    // - num === 0 (Xoá): tác dụng trên ô đang chọn (nếu có), bất kể ô đó trống
+    //   hay đã có đáp án — xoá cả đáp án chính thức và ghi chú của ô đó. Đây là
+    //   cách duy nhất để "mở lại" 1 ô đã điền cho sửa số mới.
     // - Không có ô nào đang chọn + bấm số 1-9 -> F11(a): chỉ tô sáng xem, không điền gì.
+    // - Ô đang chọn đã có đáp án chính thức (do click vào ô đã điền, xem
+    //   selectCell) -> F11(b) chặt: bàn phím không có tác dụng, không ghi đè,
+    //   không thêm/bỏ ghi chú. Phải Xoá trước rồi mới điền lại được.
     // - Có ô trống đang chọn + Bút chì BẬT: bấm số -> thêm/bỏ ghi chú (không đụng đáp án).
     // - Có ô trống đang chọn + Bút chì TẮT: bấm số -> điền đáp án chính thức (ghi đè,
     //   xoá hết ghi chú của ô đó), rồi F12 tự xoá ghi chú N ở các ô cùng dòng/cột/khối.
@@ -925,6 +930,10 @@ if (typeof document !== "undefined") {
 
       const { row, col } = state.selected;
       if (state.puzzle[row][col] !== 0) return; // an toàn: ô gợi ý không bao giờ được set selected
+      // F11(b) (chặt): ô đã có đáp án chính thức (do người chơi điền) thì bàn
+      // phím không có tác dụng gì nữa (không ghi đè, không thêm/bỏ ghi chú).
+      // Muốn sửa phải bấm Xoá trước (đưa ô về trống) rồi mới điền số mới.
+      if (state.userGrid[row][col] !== 0) return;
 
       if (state.pencilMode) {
         state.notesGrid[row][col][num] = !state.notesGrid[row][col][num];

@@ -310,7 +310,9 @@ async function main() {
     `isGiven=${board[givenR][givenC].isGiven} value=${board[givenR][givenC].text} expectedValue=${givenValue}`
   );
 
-  // ---- F11(b) on a USER-FILLED cell: existing F4 edit flow must still work (not just highlight) ----
+  // ---- F11(b) on a USER-FILLED cell (strict): highlight only, number pad has NO
+  // effect on it at all -- must press Xoá first to empty it, then it can be
+  // filled normally again. ----
   [emptyR, emptyC] = findFirstEmptyCell(board);
   await clickCell(page, emptyR, emptyC);
   await clickNum(page, 5); // fill with an arbitrary value (filling is unconstrained until "Kiểm tra")
@@ -330,18 +332,34 @@ async function main() {
     `selected=${board[emptyR][emptyC].isSelected} otherFives=${otherFivesHighlighted} expected=${countsAfterFillWith5 - 1}`
   );
 
-  await clickNum(page, 7); // overwrite with a different value
+  await clickNum(page, 7); // attempt to type over it directly -> must be ignored (strict F11(b))
   board = await readBoard(page);
   await assert(
-    "F11(b) + F4: an already-filled cell can still be overwritten via the numpad (existing flow unchanged)",
-    board[emptyR][emptyC].isUserFilled === true && board[emptyR][emptyC].text === "7",
+    "F11(b) strict: the number pad has no effect on an already-filled cell (cannot type over it directly)",
+    board[emptyR][emptyC].isUserFilled === true && board[emptyR][emptyC].text === "5",
+    `isUserFilled=${board[emptyR][emptyC].isUserFilled} text="${board[emptyR][emptyC].text}"`
+  );
+
+  await page.click(".num-btn.clear-btn"); // Xoá: the only way to "open" a filled cell back up
+  board = await readBoard(page);
+  await assert(
+    "F11(b) strict: pressing Xoá empties the filled cell, making it typeable again",
+    board[emptyR][emptyC].isUserFilled === false && board[emptyR][emptyC].text === "",
     `isUserFilled=${board[emptyR][emptyC].isUserFilled} text="${board[emptyR][emptyC].text}"`
   );
   const staleHighlightCount = board.flat().filter((c) => c.isSameNumber).length;
   await assert(
-    "F11: highlight clears after a fill changes the origin cell's value (no stale peer highlight)",
+    "F11: highlight clears after Xoá changes the origin cell's value (no stale peer highlight)",
     staleHighlightCount === 0,
     `staleHighlightCount=${staleHighlightCount}`
+  );
+
+  await clickNum(page, 7); // cell is now empty and still selected -> normal fill works again
+  board = await readBoard(page);
+  await assert(
+    "F11(b) + F4: after Xoá, the cell can be filled normally again with a new number",
+    board[emptyR][emptyC].isUserFilled === true && board[emptyR][emptyC].text === "7",
+    `isUserFilled=${board[emptyR][emptyC].isUserFilled} text="${board[emptyR][emptyC].text}"`
   );
   // Clean up: clear this scratch cell so it doesn't interfere with later full-fill tests.
   await clickCell(page, emptyR, emptyC);
@@ -599,8 +617,27 @@ async function main() {
     `wrongCellMarked=${wrongCellMarked} winOverlayVisible=${winOverlayVisibleWrong}`
   );
 
+  // ---- Fix the wrong cell (strict F11(b) flow): click it (highlight only),
+  // confirm the number pad can't type over it directly, then Xoá -> re-fill. ----
   await clickCell(page, lastR, lastC);
-  await clickNum(page, correctLast);
+  const wrongCellTextBeforeNoOp = (await readBoard(page))[lastR][lastC].text;
+  await clickNum(page, correctLast); // correctLast's button is still visible (only 8 occurrences so far)
+  const wrongCellTextAfterNoOp = (await readBoard(page))[lastR][lastC].text;
+  await assert(
+    "F11(b) strict: clicking the wrong filled cell only highlights it; tapping the correct digit does NOT fix it directly",
+    wrongCellTextAfterNoOp === wrongCellTextBeforeNoOp,
+    `before="${wrongCellTextBeforeNoOp}" after="${wrongCellTextAfterNoOp}"`
+  );
+
+  await page.click(".num-btn.clear-btn"); // Xoá: empties the cell, now selected+empty again
+  const lastCellAfterClear = (await readBoard(page))[lastR][lastC];
+  await assert(
+    "TC06 fix path: pressing Xoá on the wrong cell empties it so it can be re-entered",
+    lastCellAfterClear.isUserFilled === false && lastCellAfterClear.text === "",
+    `isUserFilled=${lastCellAfterClear.isUserFilled} text="${lastCellAfterClear.text}"`
+  );
+
+  await clickNum(page, correctLast); // now fills normally since the cell is empty again
   await page.click("#btnCheck");
 
   const winOverlayVisible = await page.evaluate(
