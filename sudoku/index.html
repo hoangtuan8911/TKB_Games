@@ -1,0 +1,936 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sudoku luyện trí não</title>
+<style>
+  :root {
+    --bg1: #1e1b4b;
+    --bg2: #312e81;
+    --panel: #ffffff;
+    --panel-border: #e2e8f0;
+    --text-dark: #1e293b;
+    --given-color: #0f172a;
+    --user-color: #2563eb;
+    --wrong-bg: #fecaca;
+    --wrong-text: #b91c1c;
+    --selected-bg: #fef08a;
+    --peer-bg: #e0e7ff;
+    --accent: #4f46e5;
+    --accent-dark: #4338ca;
+    --success: #16a34a;
+    --success-dark: #15803d;
+    --secondary: #64748b;
+    --secondary-dark: #475569;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: linear-gradient(135deg, var(--bg1), var(--bg2));
+    color: var(--text-dark);
+    display: flex;
+    justify-content: center;
+    padding: 20px;
+  }
+
+  .app {
+    max-width: 980px;
+    width: 100%;
+  }
+
+  header {
+    text-align: center;
+    color: #f1f5f9;
+    margin-bottom: 18px;
+  }
+
+  header h1 {
+    margin: 0 0 4px 0;
+    font-size: 1.8rem;
+  }
+
+  header .subtitle {
+    font-size: 1rem;
+    font-weight: 400;
+    opacity: 0.8;
+    display: block;
+  }
+
+  .top-controls {
+    margin-top: 14px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .difficulty-select {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    background: rgba(255,255,255,0.08);
+    padding: 8px 10px;
+    border-radius: 12px;
+  }
+
+  .diff-btn {
+    border: 2px solid transparent;
+    border-radius: 8px;
+    padding: 9px 14px;
+    font-size: 0.92rem;
+    font-weight: 600;
+    cursor: pointer;
+    background: rgba(255,255,255,0.14);
+    color: #f1f5f9;
+    transition: background 0.15s ease, border-color 0.15s ease;
+  }
+  .diff-btn:hover { background: rgba(255,255,255,0.26); }
+  .diff-btn.active {
+    background: #fff;
+    color: var(--accent-dark);
+    border-color: #fde68a;
+  }
+  .diff-btn .diff-sub {
+    display: block;
+    font-size: 0.72rem;
+    font-weight: 400;
+    opacity: 0.75;
+  }
+
+  .btn {
+    border: none;
+    border-radius: 10px;
+    padding: 10px 18px;
+    font-size: 0.95rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: transform 0.05s ease, opacity 0.15s ease;
+    color: #fff;
+  }
+  .btn:active { transform: scale(0.97); }
+  .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+  .btn-primary { background: var(--accent); }
+  .btn-primary:hover:not(:disabled) { background: var(--accent-dark); }
+  .btn-secondary { background: var(--secondary); }
+  .btn-secondary:hover:not(:disabled) { background: var(--secondary-dark); }
+  .btn-success { background: var(--success); }
+  .btn-success:hover:not(:disabled) { background: var(--success-dark); }
+
+  main {
+    display: flex;
+    gap: 22px;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: flex-start;
+  }
+
+  .board-wrap {
+    background: var(--panel);
+    padding: 14px;
+    border-radius: 16px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.25);
+  }
+
+  .hint-banner {
+    text-align: center;
+    font-weight: 600;
+    color: #475569;
+    padding: 6px 10px;
+    margin-bottom: 8px;
+    font-size: 0.9rem;
+  }
+
+  .board {
+    display: grid;
+    grid-template-columns: repeat(9, 1fr);
+    grid-template-rows: repeat(9, 1fr);
+    width: min(440px, 86vw);
+    height: min(440px, 86vw);
+    background: #334155;
+    border: 3px solid #1e293b;
+    border-radius: 4px;
+    overflow: hidden;
+  }
+
+  .cell {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
+    font-size: clamp(1rem, 3.2vw, 1.4rem);
+    font-weight: 600;
+    cursor: pointer;
+    user-select: none;
+  }
+  .cell.locked { cursor: default; }
+  .cell.border-left-thick { border-left: 2.5px solid #334155; }
+  .cell.border-top-thick { border-top: 2.5px solid #334155; }
+  .cell.border-right-thick { border-right: 2.5px solid #334155; }
+  .cell.border-bottom-thick { border-bottom: 2.5px solid #334155; }
+
+  .cell.given {
+    color: var(--given-color);
+    background: #e2e8f0;
+  }
+  .cell.user-filled {
+    color: var(--user-color);
+  }
+  .cell.selected {
+    background: var(--selected-bg) !important;
+  }
+  .cell.wrong {
+    background: var(--wrong-bg) !important;
+    color: var(--wrong-text) !important;
+  }
+
+  .notes-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    grid-template-rows: repeat(3, 1fr);
+    width: 100%;
+    height: 100%;
+    font-size: clamp(0.5rem, 1.5vw, 0.65rem);
+    font-weight: 700;
+    color: #7c8aa5;
+  }
+  .notes-grid span {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .pencil-btn {
+    border: 2px solid #cbd5e1;
+    background: #f8fafc;
+    color: #475569;
+  }
+  .pencil-btn.active {
+    background: #fde68a;
+    border-color: #f59e0b;
+    color: #92400e;
+  }
+
+  .side-panel {
+    background: var(--panel);
+    border-radius: 16px;
+    padding: 18px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.25);
+    width: 300px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .status-box {
+    background: #f1f5f9;
+    border-radius: 10px;
+    padding: 10px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    border: 1px solid var(--panel-border);
+  }
+  .status-row {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.95rem;
+  }
+  .status-row strong { font-size: 1.1rem; }
+  #timerDisplay { color: var(--accent-dark); }
+  #currentDiffDisplay { color: var(--success-dark); }
+
+  .action-buttons {
+    display: flex;
+    gap: 10px;
+  }
+  .action-buttons .btn { flex: 1; }
+
+  .numpad {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 6px;
+  }
+  .num-btn {
+    padding: 10px 0;
+    font-size: 1.1rem;
+    font-weight: 700;
+    border-radius: 8px;
+    border: 1px solid #cbd5e1;
+    background: #f8fafc;
+    color: var(--user-color);
+    cursor: pointer;
+  }
+  .num-btn:hover:not(:disabled) { background: #e2e8f0; }
+  .num-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+  .num-btn.clear-btn {
+    color: #b91c1c;
+    grid-column: span 2;
+  }
+
+  .message {
+    min-height: 22px;
+    font-weight: 600;
+    color: #b91c1c;
+    text-align: center;
+  }
+
+  .win-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.65);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 50;
+  }
+  .win-overlay.hidden { display: none; }
+  .win-card {
+    background: #fff;
+    border-radius: 16px;
+    padding: 30px 36px;
+    text-align: center;
+    box-shadow: 0 20px 50px rgba(0,0,0,0.4);
+    min-width: 260px;
+  }
+  .win-card h2 { margin: 0 0 10px 0; color: var(--success-dark); }
+  .win-card p { margin: 6px 0; font-size: 1.05rem; }
+  .win-card .btn { margin-top: 14px; width: 100%; }
+
+  @media (max-width: 760px) {
+    main { justify-content: center; }
+    .side-panel { width: min(440px, 86vw); }
+  }
+</style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <h1>🧩 Sudoku luyện trí não
+        <span class="subtitle">Đề luôn hiển thị, chọn mức độ để bắt đầu</span>
+      </h1>
+      <div class="top-controls">
+        <div class="difficulty-select" id="difficultySelect">
+          <button class="diff-btn" data-diff="medium">Trung bình<span class="diff-sub">~36 ô gợi ý</span></button>
+          <button class="diff-btn" data-diff="hard">Khó<span class="diff-sub">~30 ô gợi ý</span></button>
+          <button class="diff-btn" data-diff="expert">Siêu khó<span class="diff-sub">~24 ô gợi ý</span></button>
+        </div>
+        <button id="btnNewGame" class="btn btn-primary" disabled>🔄 Chơi mới</button>
+      </div>
+    </header>
+
+    <main>
+      <div class="board-wrap">
+        <div class="hint-banner" id="hintBanner">Chọn một mức độ ở trên để bắt đầu ván mới.</div>
+        <div id="board" class="board"></div>
+      </div>
+
+      <div class="side-panel">
+        <div class="status-box">
+          <div class="status-row"><span>⏱ Thời gian:</span><strong id="timerDisplay">00:00</strong></div>
+          <div class="status-row"><span>🎯 Mức độ:</span><strong id="currentDiffDisplay">—</strong></div>
+        </div>
+        <div class="action-buttons">
+          <button id="btnPencil" class="btn pencil-btn" disabled>✏️ Bút chì</button>
+          <button id="btnCheck" class="btn btn-success" disabled>✅ Kiểm tra</button>
+        </div>
+        <div class="numpad" id="numpad">
+          <button class="num-btn" data-num="1" disabled>1</button>
+          <button class="num-btn" data-num="2" disabled>2</button>
+          <button class="num-btn" data-num="3" disabled>3</button>
+          <button class="num-btn" data-num="4" disabled>4</button>
+          <button class="num-btn" data-num="5" disabled>5</button>
+          <button class="num-btn" data-num="6" disabled>6</button>
+          <button class="num-btn" data-num="7" disabled>7</button>
+          <button class="num-btn" data-num="8" disabled>8</button>
+          <button class="num-btn" data-num="9" disabled>9</button>
+          <button class="num-btn clear-btn" data-num="0" disabled>Xoá</button>
+        </div>
+        <div id="message" class="message"></div>
+      </div>
+    </main>
+  </div>
+
+  <div id="winOverlay" class="win-overlay hidden">
+    <div class="win-card">
+      <h2>🎉 Thắng!</h2>
+      <p>Mức độ: <strong id="winDiff"></strong></p>
+      <p>Thời gian: <strong id="winTime"></strong></p>
+      <p>Điểm số: <strong id="winScore"></strong></p>
+      <button id="btnPlayAgainWin" class="btn btn-primary">Chơi mới</button>
+    </div>
+  </div>
+
+<script>
+// =========================================================================
+// === PURE LOGIC START (không đụng DOM/window, dùng để sinh & giải đề) ===
+// Kế thừa từ bản prototype trước (flash-clue-sudoku) — thuật toán sinh đề
+// và kiểm tra nghiệm duy nhất được giữ nguyên vì đã đúng và đã test kỹ.
+// =========================================================================
+
+function isSafe(grid, row, col, num) {
+  for (let i = 0; i < 9; i++) {
+    if (grid[row][i] === num) return false;
+    if (grid[i][col] === num) return false;
+  }
+  const br = row - (row % 3);
+  const bc = col - (col % 3);
+  for (let r = br; r < br + 3; r++) {
+    for (let c = bc; c < bc + 3; c++) {
+      if (grid[r][c] === num) return false;
+    }
+  }
+  return true;
+}
+
+function shuffleArray(arr) {
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    const tmp = arr[i];
+    arr[i] = arr[j];
+    arr[j] = tmp;
+  }
+  return arr;
+}
+
+function emptyGrid() {
+  return Array.from({ length: 9 }, () => Array(9).fill(0));
+}
+
+function cloneGrid(grid) {
+  return grid.map((row) => row.slice());
+}
+
+// Sinh 1 lưới Sudoku 9x9 đầy đủ, hợp lệ, ngẫu nhiên bằng backtracking
+// với thứ tự thử số được xáo trộn (kỹ thuật chuẩn, luôn thành công với 9x9).
+function generateSolvedGrid() {
+  const grid = emptyGrid();
+
+  function fill(pos) {
+    if (pos === 81) return true;
+    const row = Math.floor(pos / 9);
+    const col = pos % 9;
+    const nums = shuffleArray([1, 2, 3, 4, 5, 6, 7, 8, 9]);
+    for (let i = 0; i < nums.length; i++) {
+      const num = nums[i];
+      if (isSafe(grid, row, col, num)) {
+        grid[row][col] = num;
+        if (fill(pos + 1)) return true;
+        grid[row][col] = 0;
+      }
+    }
+    return false;
+  }
+
+  fill(0);
+  return grid;
+}
+
+// Đếm số nghiệm của 1 lưới (có thể chưa đầy đủ), dừng sớm khi đạt `limit`.
+// Dùng heuristic MRV (ô có ít lựa chọn nhất trước) để chạy nhanh và không bị treo.
+function countSolutions(grid, limit) {
+  const g = cloneGrid(grid);
+  let count = 0;
+
+  function findMRVCell() {
+    let best = null;
+    for (let row = 0; row < 9; row++) {
+      for (let col = 0; col < 9; col++) {
+        if (g[row][col] === 0) {
+          const candidates = [];
+          for (let num = 1; num <= 9; num++) {
+            if (isSafe(g, row, col, num)) candidates.push(num);
+          }
+          if (candidates.length === 0) {
+            return { row, col, candidates }; // ngõ cụt, trả về ngay
+          }
+          if (best === null || candidates.length < best.candidates.length) {
+            best = { row, col, candidates };
+            if (candidates.length === 1) return best;
+          }
+        }
+      }
+    }
+    return best; // null nếu không còn ô trống => đã giải xong
+  }
+
+  function solve() {
+    if (count >= limit) return;
+    const cell = findMRVCell();
+    if (cell === null) {
+      count++;
+      return;
+    }
+    if (cell.candidates.length === 0) return;
+    for (let i = 0; i < cell.candidates.length; i++) {
+      g[cell.row][cell.col] = cell.candidates[i];
+      solve();
+      g[cell.row][cell.col] = 0;
+      if (count >= limit) return;
+    }
+  }
+
+  solve();
+  return count;
+}
+
+// Sinh đề Sudoku có đúng 1 nghiệm duy nhất, khoảng `targetClues` số gợi ý.
+// BR2: dùng thuật toán sinh kèm giải để kiểm tra nghiệm duy nhất.
+// Nếu vì lý do nào đó thất bại (hiếm), tự thử lại tối đa `maxAttempts` lần.
+function generatePuzzle(targetClues, maxAttempts) {
+  targetClues = targetClues || 30;
+  maxAttempts = maxAttempts || 40;
+  let lastError = null;
+  let bestEffort = null; // fallback nếu không đạt đúng targetClues sau mọi lần thử
+
+  for (let attempt = 0; attempt < maxAttempts; attempt++) {
+    try {
+      const solution = generateSolvedGrid();
+      const puzzle = cloneGrid(solution);
+      const positions = shuffleArray(
+        Array.from({ length: 81 }, (_, i) => i)
+      );
+      let cluesLeft = 81;
+
+      for (let i = 0; i < positions.length; i++) {
+        if (cluesLeft <= targetClues) break;
+        const pos = positions[i];
+        const row = Math.floor(pos / 9);
+        const col = pos % 9;
+        if (puzzle[row][col] === 0) continue;
+        const backup = puzzle[row][col];
+        puzzle[row][col] = 0;
+        const solCount = countSolutions(puzzle, 2);
+        if (solCount === 1) {
+          cluesLeft--;
+        } else {
+          puzzle[row][col] = backup;
+        }
+      }
+
+      // Kiểm tra lại lần cuối cho chắc (BR2).
+      const finalCount = countSolutions(puzzle, 2);
+      if (finalCount !== 1) {
+        throw new Error("Đề sinh ra không có nghiệm duy nhất, thử lại.");
+      }
+
+      const result = { puzzle, solution, clueCount: cluesLeft };
+
+      // Thứ tự xoá ô ngẫu nhiên đôi khi "kẹt" sớm và không xoá được tới đúng
+      // targetClues (vẫn giữ nghiệm duy nhất nhưng còn dư vài ô gợi ý).
+      // Nếu đúng target thì nhận ngay; nếu không, giữ làm phương án dự phòng
+      // và thử lại với một lưới + thứ tự xoá mới để cố đạt đúng số ô gợi ý.
+      if (cluesLeft <= targetClues) {
+        return result;
+      }
+      if (!bestEffort || result.clueCount < bestEffort.clueCount) {
+        bestEffort = result;
+      }
+    } catch (e) {
+      lastError = e;
+    }
+  }
+
+  if (bestEffort) return bestEffort;
+
+  throw new Error(
+    "Không thể sinh đề hợp lệ sau " + maxAttempts + " lần thử: " +
+      (lastError ? lastError.message : "")
+  );
+}
+
+// =========================================================================
+// === PURE LOGIC END ===
+// =========================================================================
+
+// Cho phép Node.js require() file này để test logic sinh/giải đề độc lập,
+// không ảnh hưởng gì khi file được mở trực tiếp bằng trình duyệt.
+if (typeof module !== "undefined" && module.exports) {
+  module.exports = {
+    isSafe,
+    shuffleArray,
+    emptyGrid,
+    cloneGrid,
+    generateSolvedGrid,
+    countSolutions,
+    generatePuzzle,
+  };
+}
+
+// =========================================================================
+// === UI / GAME STATE (phụ thuộc DOM, chỉ chạy trong trình duyệt) ========
+// =========================================================================
+
+if (typeof document !== "undefined") {
+  (function () {
+    // BR3: số ô gợi ý theo mức độ. BR4: hệ số tính điểm theo mức độ.
+    const DIFFICULTIES = {
+      medium: { label: "Trung bình", clues: 36, coef: 1 },
+      hard: { label: "Khó", clues: 30, coef: 1.5 },
+      expert: { label: "Siêu khó", clues: 24, coef: 2 },
+    };
+
+    let cellEls = [];
+
+    const state = {
+      difficulty: null, // 'medium' | 'hard' | 'expert'
+      solution: null,
+      puzzle: null, // đề gốc (0 = ô trống cần điền)
+      userGrid: null, // số người chơi điền chính thức (0 = chưa điền) — đây mới là đáp án được chấm
+      notesGrid: null, // F9: mỗi ô là Array(10) bool, index 1-9 = có ghi chú số đó hay không
+      pencilMode: false, // F9: true = đang ở chế độ ghi chú (bút chì)
+      wrongCells: null,
+      selected: null,
+      phase: "idle", // 'idle' | 'playing' | 'won'
+      timerStartMs: null,
+      timerIntervalId: null,
+    };
+
+    function emptyBoolGrid() {
+      return Array.from({ length: 9 }, () => Array(9).fill(false));
+    }
+
+    function emptyNotesGrid() {
+      return Array.from({ length: 9 }, () =>
+        Array.from({ length: 9 }, () => Array(10).fill(false))
+      );
+    }
+
+    function clearNotesAt(row, col) {
+      state.notesGrid[row][col] = Array(10).fill(false);
+    }
+
+    function formatTime(totalSeconds) {
+      const s = Math.max(0, Math.floor(totalSeconds));
+      const m = Math.floor(s / 60);
+      const sec = s % 60;
+      return String(m).padStart(2, "0") + ":" + String(sec).padStart(2, "0");
+    }
+
+    function createBoardDOM() {
+      const boardEl = document.getElementById("board");
+      boardEl.innerHTML = "";
+      cellEls = [];
+      for (let r = 0; r < 9; r++) {
+        cellEls[r] = [];
+        for (let c = 0; c < 9; c++) {
+          const cell = document.createElement("div");
+          cell.className = "cell";
+          if (c % 3 === 0) cell.classList.add("border-left-thick");
+          if (c === 8) cell.classList.add("border-right-thick");
+          if (r % 3 === 0) cell.classList.add("border-top-thick");
+          if (r === 8) cell.classList.add("border-bottom-thick");
+          cell.dataset.row = String(r);
+          cell.dataset.col = String(c);
+          cell.addEventListener("click", () => selectCell(r, c));
+          boardEl.appendChild(cell);
+          cellEls[r][c] = cell;
+        }
+      }
+    }
+
+    // F3: Toàn bộ ô gợi ý hiện xuyên suốt ván, không ẩn/flash.
+    // F9: ô trống chưa có đáp án chính thức nhưng có ghi chú thì hiện lưới 3x3 mini.
+    function renderBoard() {
+      for (let r = 0; r < 9; r++) {
+        for (let c = 0; c < 9; c++) {
+          const cell = cellEls[r][c];
+          cell.classList.remove("selected", "wrong", "given", "user-filled", "locked");
+          cell.innerHTML = "";
+
+          if (!state.puzzle) {
+            continue;
+          }
+
+          const isGiven = state.puzzle[r][c] !== 0;
+          let value;
+          if (isGiven) {
+            value = state.puzzle[r][c];
+            cell.classList.add("given", "locked");
+            cell.textContent = String(value);
+          } else {
+            value = state.userGrid[r][c];
+            if (value !== 0) {
+              cell.classList.add("user-filled");
+              cell.textContent = String(value);
+            } else {
+              const notes = state.notesGrid ? state.notesGrid[r][c] : null;
+              const hasNotes = notes && notes.some((n) => n);
+              if (hasNotes) {
+                const notesEl = document.createElement("div");
+                notesEl.className = "notes-grid";
+                for (let n = 1; n <= 9; n++) {
+                  const span = document.createElement("span");
+                  span.textContent = notes[n] ? String(n) : "";
+                  notesEl.appendChild(span);
+                }
+                cell.appendChild(notesEl);
+              }
+            }
+          }
+
+          if (
+            state.phase === "playing" &&
+            state.selected &&
+            state.selected.row === r &&
+            state.selected.col === c
+          ) {
+            cell.classList.add("selected");
+          }
+
+          if (state.wrongCells && state.wrongCells[r][c]) {
+            cell.classList.add("wrong");
+          }
+        }
+      }
+    }
+
+    function setPlayingControlsEnabled(enabled) {
+      document.getElementById("btnCheck").disabled = !enabled;
+      document.getElementById("btnPencil").disabled = !enabled;
+      document.querySelectorAll(".num-btn").forEach((b) => {
+        b.disabled = !enabled;
+      });
+    }
+
+    function updatePencilButtonUI() {
+      document.getElementById("btnPencil").classList.toggle("active", state.pencilMode);
+    }
+
+    function showMessage(text) {
+      document.getElementById("message").textContent = text;
+    }
+    function clearMessage() {
+      showMessage("");
+    }
+
+    function showWinOverlay() {
+      document.getElementById("winOverlay").classList.remove("hidden");
+    }
+    function hideWinOverlay() {
+      document.getElementById("winOverlay").classList.add("hidden");
+    }
+
+    function clearAllTimers() {
+      clearInterval(state.timerIntervalId);
+      state.timerIntervalId = null;
+    }
+
+    function currentElapsedSeconds() {
+      if (!state.timerStartMs) return 0;
+      return (Date.now() - state.timerStartMs) / 1000;
+    }
+
+    function updateTimerDisplay() {
+      document.getElementById("timerDisplay").textContent = formatTime(
+        currentElapsedSeconds()
+      );
+    }
+
+    function startTimerInterval() {
+      clearInterval(state.timerIntervalId);
+      updateTimerDisplay();
+      state.timerIntervalId = setInterval(updateTimerDisplay, 250);
+    }
+
+    function updateDifficultyButtonsUI() {
+      document.querySelectorAll(".diff-btn").forEach((btn) => {
+        btn.classList.toggle("active", btn.dataset.diff === state.difficulty);
+      });
+      const diffInfo = state.difficulty ? DIFFICULTIES[state.difficulty] : null;
+      document.getElementById("currentDiffDisplay").textContent = diffInfo
+        ? diffInfo.label
+        : "—";
+    }
+
+    // F1 + F7: chọn mức độ (trước ván hoặc ngay trong màn chơi) → sinh đề mới.
+    function selectDifficultyAndStartNewGame(diffKey) {
+      state.difficulty = diffKey;
+      updateDifficultyButtonsUI();
+      startNewGame();
+    }
+
+    // F2 + F7: Sinh đề mới theo mức độ hiện tại, reset đồng hồ/lưới.
+    function startNewGame() {
+      if (!state.difficulty) return;
+      clearAllTimers();
+      hideWinOverlay();
+      clearMessage();
+
+      const diffInfo = DIFFICULTIES[state.difficulty];
+      let gen;
+      try {
+        gen = generatePuzzle(diffInfo.clues);
+      } catch (e) {
+        showMessage("Không sinh được đề, vui lòng thử lại.");
+        console.error(e);
+        return;
+      }
+
+      state.solution = gen.solution;
+      state.puzzle = gen.puzzle;
+      state.userGrid = emptyGrid();
+      state.notesGrid = emptyNotesGrid();
+      state.pencilMode = false;
+      state.wrongCells = emptyBoolGrid();
+      state.selected = null;
+      state.phase = "playing";
+      state.timerStartMs = Date.now();
+      updatePencilButtonUI();
+
+      document.getElementById("hintBanner").textContent =
+        "Mức " + diffInfo.label + " — " + gen.clueCount + " ô gợi ý. Chơi như Sudoku bình thường.";
+      document.getElementById("btnNewGame").disabled = false;
+
+      renderBoard();
+      setPlayingControlsEnabled(true);
+      startTimerInterval();
+    }
+
+    function selectCell(row, col) {
+      if (state.phase !== "playing") return;
+      if (state.puzzle[row][col] !== 0) return; // ô gợi ý, không cho sửa
+      state.selected = { row, col };
+      renderBoard();
+    }
+
+    // F4 + F9: chọn ô trước, bấm số sau.
+    // - num === 0 (Xoá): xoá cả đáp án chính thức và ghi chú của ô đang chọn.
+    // - Bút chì BẬT: bấm số 1-9 → thêm/bỏ số đó như ghi chú (không đụng đáp án chính thức).
+    // - Bút chì TẮT: bấm số 1-9 → điền đáp án chính thức (ghi đè), xoá hết ghi chú của ô đó.
+    function inputNumber(num) {
+      if (state.phase !== "playing" || !state.selected) return;
+      const { row, col } = state.selected;
+      if (state.puzzle[row][col] !== 0) return; // ô gợi ý, không cho sửa
+
+      if (num === 0) {
+        state.userGrid[row][col] = 0;
+        clearNotesAt(row, col);
+        if (state.wrongCells) state.wrongCells[row][col] = false;
+        renderBoard();
+        return;
+      }
+
+      if (state.pencilMode) {
+        state.notesGrid[row][col][num] = !state.notesGrid[row][col][num];
+      } else {
+        state.userGrid[row][col] = num;
+        clearNotesAt(row, col); // TC10: điền đáp án chính thức → xoá hết ghi chú của ô đó
+        if (state.wrongCells) state.wrongCells[row][col] = false;
+      }
+      renderBoard();
+    }
+
+    // F9: bật/tắt chế độ ghi chú (bút chì).
+    function togglePencilMode() {
+      if (state.phase !== "playing") return;
+      state.pencilMode = !state.pencilMode;
+      updatePencilButtonUI();
+    }
+
+    // F6: Kiểm tra kết quả.
+    function doCheck() {
+      if (state.phase !== "playing") return;
+
+      let blanks = 0;
+      for (let r = 0; r < 9; r++) {
+        for (let c = 0; c < 9; c++) {
+          if (state.puzzle[r][c] === 0 && state.userGrid[r][c] === 0) blanks++;
+        }
+      }
+
+      if (blanks > 0) {
+        showMessage("Còn " + blanks + " ô trống");
+        return;
+      }
+
+      let allCorrect = true;
+      state.wrongCells = emptyBoolGrid();
+      for (let r = 0; r < 9; r++) {
+        for (let c = 0; c < 9; c++) {
+          if (state.puzzle[r][c] !== 0) continue; // ô gợi ý luôn đúng
+          if (state.userGrid[r][c] !== state.solution[r][c]) {
+            state.wrongCells[r][c] = true;
+            allCorrect = false;
+          }
+        }
+      }
+      renderBoard();
+
+      if (allCorrect) {
+        winGame();
+      } else {
+        showMessage("Có ô sai (tô đỏ). Hãy sửa lại rồi kiểm tra tiếp.");
+      }
+    }
+
+    // F8 / BR4: Điểm = hệ số mức độ × 1000 − thời gian(giây) × 2, tối thiểu 0.
+    function computeScore(diffKey, elapsedSeconds) {
+      const coef = DIFFICULTIES[diffKey].coef;
+      const raw = coef * 1000 - Math.floor(elapsedSeconds) * 2;
+      return Math.max(0, Math.round(raw));
+    }
+
+    function winGame() {
+      state.phase = "won";
+      clearAllTimers();
+      clearMessage();
+
+      const finalTime = currentElapsedSeconds();
+      const score = computeScore(state.difficulty, finalTime);
+      const diffInfo = DIFFICULTIES[state.difficulty];
+
+      setPlayingControlsEnabled(false);
+
+      document.getElementById("winDiff").textContent = diffInfo.label;
+      document.getElementById("winTime").textContent =
+        formatTime(finalTime) + " (" + Math.floor(finalTime) + "s)";
+      document.getElementById("winScore").textContent = String(score);
+      showWinOverlay();
+    }
+
+    function handleKeydown(e) {
+      if (state.phase !== "playing") return;
+      if (e.key >= "1" && e.key <= "9") {
+        inputNumber(Number(e.key));
+      } else if (e.key === "Backspace" || e.key === "Delete" || e.key === "0") {
+        inputNumber(0);
+      }
+    }
+
+    document.addEventListener("DOMContentLoaded", () => {
+      createBoardDOM();
+
+      document.querySelectorAll(".diff-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          selectDifficultyAndStartNewGame(btn.dataset.diff);
+        });
+      });
+
+      document.getElementById("btnNewGame").addEventListener("click", startNewGame);
+      document.getElementById("btnCheck").addEventListener("click", doCheck);
+      document.getElementById("btnPencil").addEventListener("click", togglePencilMode);
+      document
+        .getElementById("btnPlayAgainWin")
+        .addEventListener("click", startNewGame);
+
+      document.querySelectorAll(".num-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          inputNumber(Number(btn.dataset.num));
+        });
+      });
+
+      document.addEventListener("keydown", handleKeydown);
+    });
+  })();
+}
+</script>
+</body>
+</html>
