@@ -1,0 +1,14 @@
+{
+  "name": "sudoku-tests",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Automated tests for the Sudoku luyện trí não game (generator/solver logic + Playwright UI tests)",
+  "scripts": {
+    "test:generator": "node test-generator.js",
+    "test:ui": "node test-ui.spec.js",
+    "test": "npm run test:generator && npm run test:ui"
+  },
+  "devDependencies": {
+    "playwright": "^1.48.0"
+  }
+}
