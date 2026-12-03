@@ -1,8 +1,10 @@
 /**
  * UI-driven tests for sudoku/index.html using Playwright, run headlessly
- * against the real page (no mocking) to verify TC01-TC11 plus F10-F14
- * (full-screen layout, same-number highlight, auto-clear notes, numpad
- * badge/hide-at-9).
+ * against the real page (no mocking) to verify TC01-TC11, F10-F14 (layout,
+ * same-number highlight, auto-clear notes, numpad badge/hide-at-9), and the
+ * newer navigation/persistence features F16-F20 (home screen, difficulty
+ * select + saved-game resume prompt, localStorage autosave, completion
+ * history, and the locked-difficulty/back-navigation game screen).
  *
  * Opens the file directly (file:// URL) since the game is a fully
  * self-contained, offline HTML file with zero network requests. Uses a
@@ -94,9 +96,47 @@ async function readNumpadState(page) {
   });
 }
 
-async function clickDifficulty(page, diffKey) {
-  await page.click(`.diff-btn[data-diff="${diffKey}"]`);
+async function visibleScreen(page) {
+  return page.evaluate(() => {
+    const isHidden = (id) => document.getElementById(id).classList.contains("hidden");
+    if (!isHidden("homeScreen")) return "home";
+    if (!isHidden("selectScreen")) return "select";
+    if (!isHidden("app")) return "game";
+    return "none";
+  });
+}
+
+async function goHome(page) {
+  await page.goto(FILE_URL);
   await page.waitForTimeout(50);
+}
+
+// F16: trang chủ -> màn chọn mức độ.
+async function goToSelectScreen(page) {
+  const screen = await visibleScreen(page);
+  if (screen === "select") return;
+  if (screen === "game") {
+    await page.click("#btnBackToSelect");
+  } else {
+    await page.click("#gameCardSudoku");
+  }
+  await page.waitForTimeout(50);
+}
+
+// F17: chọn 1 mức độ và luôn vào ván MỚI (nếu có hỏi tiếp tục/mới do còn ván
+// lưu dở từ 1 test trước, tự động chọn "Chơi ván mới" để test còn lại xác
+// định được -- các test muốn verify chính luồng "tiếp tục" tự mở prompt riêng).
+async function startFreshDifficulty(page, diffKey) {
+  await goToSelectScreen(page);
+  await page.click(`.diff-pick-btn[data-diff="${diffKey}"]`);
+  await page.waitForTimeout(50);
+  const promptVisible = await page.evaluate(
+    () => !document.getElementById("continuePrompt").classList.contains("hidden")
+  );
+  if (promptVisible) {
+    await page.click("#btnStartFreshDiscard");
+    await page.waitForTimeout(50);
+  }
 }
 
 async function clickCell(page, r, c) {
@@ -121,6 +161,28 @@ async function getRect(page, selector) {
     const r = el.getBoundingClientRect();
     return { top: r.top, bottom: r.bottom, left: r.left, right: r.right, width: r.width, height: r.height };
   }, selector);
+}
+
+async function readSavedGame(page, diffKey) {
+  return page.evaluate((key) => {
+    try {
+      const raw = localStorage.getItem("sudoku_save_v1_" + key);
+      return raw ? JSON.parse(raw) : null;
+    } catch (e) {
+      return null;
+    }
+  }, diffKey);
+}
+
+async function readHistory(page) {
+  return page.evaluate(() => {
+    try {
+      const raw = localStorage.getItem("sudoku_history_v1");
+      return raw ? JSON.parse(raw) : [];
+    } catch (e) {
+      return [];
+    }
+  });
 }
 
 function findFirstEmptyCell(board, exclude) {
@@ -183,18 +245,51 @@ async function main() {
     if (msg.type() === "error") record("no console errors", false, msg.text());
   });
 
-  await page.goto(FILE_URL);
+  await goHome(page);
+
+  // ---- F16: trang chủ hiện danh sách game (hiện tại chỉ Sudoku); click vào -> màn chọn mức ----
+  let screen = await visibleScreen(page);
+  await assert("F16: page loads on the home screen", screen === "home", `screen=${screen}`);
+
+  const gameCardText = await page.textContent("#gameCardSudoku");
+  await assert(
+    "F16: home screen lists the Sudoku game entry",
+    /Sudoku/i.test(gameCardText || ""),
+    `gameCardText="${gameCardText}"`
+  );
+
+  await page.click("#gameCardSudoku");
+  await page.waitForTimeout(50);
+  screen = await visibleScreen(page);
+  await assert("F16: clicking the game entry goes to the difficulty-select screen", screen === "select", `screen=${screen}`);
+
+  // ---- F17: picking a difficulty with NO saved game goes straight into the game (no prompt) ----
+  let promptVisible = await page.evaluate(
+    () => !document.getElementById("continuePrompt").classList.contains("hidden")
+  );
+  await assert("F17 setup: no continue-prompt before any game has been played", promptVisible === false);
+
+  await page.click('.diff-pick-btn[data-diff="medium"]');
+  await page.waitForTimeout(50);
+  promptVisible = await page.evaluate(
+    () => !document.getElementById("continuePrompt").classList.contains("hidden")
+  );
+  screen = await visibleScreen(page);
+  await assert(
+    "F17: picking a difficulty with no saved game skips the prompt and starts directly",
+    promptVisible === false && screen === "game",
+    `promptVisible=${promptVisible} screen=${screen}`
+  );
 
   // ---- TC01-03: clue count per difficulty ----
-  await clickDifficulty(page, "medium");
   let clues = await countGivenClues(page);
   await assert("TC01: Trung bình shows 36 given clues", clues === 36, `got ${clues}`);
 
-  await clickDifficulty(page, "hard");
+  await startFreshDifficulty(page, "hard");
   clues = await countGivenClues(page);
   await assert("TC02: Khó shows 30 given clues", clues === 30, `got ${clues}`);
 
-  await clickDifficulty(page, "expert");
+  await startFreshDifficulty(page, "expert");
   clues = await countGivenClues(page);
   await assert("TC03: Siêu khó shows 24 given clues", clues === 24, `got ${clues}`);
 
@@ -206,6 +301,20 @@ async function main() {
     `before=${clues} after=${cluesAfterWait}`
   );
 
+  // ---- F20: inside the game, there is no difficulty-switcher anymore (locked) ----
+  const diffSwitcherCountInGame = await page.evaluate(
+    () => document.querySelectorAll("#app .diff-pick-btn, #app .diff-btn").length
+  );
+  await assert(
+    "F20: no difficulty-switch control exists inside the active game screen",
+    diffSwitcherCountInGame === 0,
+    `count=${diffSwitcherCountInGame}`
+  );
+  const hasBackAndReplay = await page.evaluate(
+    () => !!document.getElementById("btnBackToSelect") && !!document.getElementById("btnNewGame")
+  );
+  await assert("F20: back button and 'Chơi lại' button exist in the game header", hasBackAndReplay);
+
   // ---- F10: full-screen layout, order grid -> numpad -> (bottom) pencil+check, no scroll ----
   const boardRect = await getRect(page, "#board");
   const numpadRect = await getRect(page, "#numpad");
@@ -214,7 +323,6 @@ async function main() {
   const scrollInfo = await page.evaluate(() => ({
     scrollHeight: document.documentElement.scrollHeight,
     innerHeight: window.innerHeight,
-    bodyOverflow: getComputedStyle(document.body).overflow,
   }));
   await assert(
     "F10: top-to-bottom order is board -> numpad -> bottom (pencil+check)",
@@ -227,13 +335,13 @@ async function main() {
     `bottom.bottom=${bottomRect.bottom} viewportH=${viewportH}`
   );
   await assert(
-    "F10: no page scroll needed on a phone screen",
+    "F10: no page scroll needed on a phone screen while the game is active",
     scrollInfo.scrollHeight <= scrollInfo.innerHeight + 2,
     `scrollHeight=${scrollInfo.scrollHeight} innerHeight=${scrollInfo.innerHeight}`
   );
 
   // Switch to medium (36 clues) for the rest of the deterministic UI checks.
-  await clickDifficulty(page, "medium");
+  await startFreshDifficulty(page, "medium");
 
   // ---- F11(a): tap a number with NO cell selected -> highlight all matching cells, fill nothing ----
   let board = await readBoard(page);
@@ -515,7 +623,126 @@ async function main() {
     `message="${msgIncomplete}"`
   );
 
-  // ---- TC08: while still actively playing (not yet won), "Chơi mới" resets grid/timer ----
+  // ---- F18: autosave -- fill a couple of cells, go back to select screen (saves + pauses),
+  // confirm localStorage actually holds those fills, then come back via "Tiếp tục ván cũ"
+  // and confirm the grid/notes/elapsed-time all survived the round trip. ----
+  board = await readBoard(page);
+  const [f18R, f18C] = findFirstEmptyCell(board);
+  const f18Value = solution[f18R][f18C];
+  await clickCell(page, f18R, f18C);
+  await clickNum(page, f18Value);
+  await page.waitForTimeout(1100); // let >=1s of elapsed time accrue before leaving
+
+  let savedMedium = await readSavedGame(page, "medium");
+  await assert(
+    "F18: autosave writes the just-filled cell to localStorage immediately",
+    !!savedMedium && savedMedium.userGrid[f18R][f18C] === f18Value,
+    `saved=${JSON.stringify(savedMedium && savedMedium.userGrid[f18R][f18C])}`
+  );
+
+  await page.click("#btnBackToSelect");
+  await page.waitForTimeout(50);
+  screen = await visibleScreen(page);
+  await assert("F20: back button returns to the difficulty-select screen", screen === "select", `screen=${screen}`);
+
+  const mediumBadgeHiddenAfterBack = await page.evaluate(
+    () => document.querySelector('.diff-pick-btn[data-diff="medium"] .diff-pick-badge').classList.contains("hidden")
+  );
+  await assert(
+    "F17: the difficulty-select screen shows an 'in-progress' badge for a difficulty with a saved game",
+    mediumBadgeHiddenAfterBack === false
+  );
+
+  // Re-fetch the save right after leaving -- elapsed time should have been flushed on the way out.
+  savedMedium = await readSavedGame(page, "medium");
+  await assert(
+    "F18: leaving the game via the back button flushes the current elapsed time to the save",
+    !!savedMedium && savedMedium.elapsedSeconds >= 1,
+    `elapsedSeconds=${savedMedium && savedMedium.elapsedSeconds}`
+  );
+
+  // ---- F17: picking the same difficulty again now shows the continue-or-new prompt ----
+  await page.click('.diff-pick-btn[data-diff="medium"]');
+  await page.waitForTimeout(50);
+  promptVisible = await page.evaluate(
+    () => !document.getElementById("continuePrompt").classList.contains("hidden")
+  );
+  const promptDiffText = await page.textContent("#continuePromptDiff").catch(() => "");
+  await assert(
+    "F17: picking a difficulty with a saved game shows the continue-or-new prompt",
+    promptVisible === true && /Trung bình/.test(promptDiffText),
+    `promptVisible=${promptVisible} diffText="${promptDiffText}"`
+  );
+
+  // Cancel should stay on the select screen and leave the saved game untouched.
+  await page.click("#btnCancelPrompt");
+  await page.waitForTimeout(50);
+  screen = await visibleScreen(page);
+  const savedAfterCancel = await readSavedGame(page, "medium");
+  await assert(
+    "F17: cancelling the prompt stays on the select screen and keeps the saved game intact",
+    screen === "select" && !!savedAfterCancel && savedAfterCancel.userGrid[f18R][f18C] === f18Value,
+    `screen=${screen}`
+  );
+
+  // ---- F18: resume via "Tiếp tục ván cũ" restores the exact grid/notes that were saved ----
+  await page.click('.diff-pick-btn[data-diff="medium"]');
+  await page.waitForTimeout(50);
+  await page.click("#btnContinueSaved");
+  await page.waitForTimeout(50);
+  screen = await visibleScreen(page);
+  board = await readBoard(page);
+  await assert(
+    "F18: 'Tiếp tục ván cũ' resumes into the game screen with the previously-filled cell intact",
+    screen === "game" && board[f18R][f18C].isUserFilled === true && Number(board[f18R][f18C].text) === f18Value,
+    `screen=${screen} cellText="${board[f18R][f18C].text}"`
+  );
+  const diffLabelAfterResume = await page.textContent("#diffLabel");
+  await assert(
+    "F18: resumed game's label mentions resuming an old game",
+    /tiếp tục/i.test(diffLabelAfterResume || ""),
+    `diffLabel="${diffLabelAfterResume}"`
+  );
+
+  // ---- F18: persistence survives an actual page reload (not just an in-session screen change) ----
+  await page.reload();
+  await page.waitForTimeout(100);
+  screen = await visibleScreen(page);
+  await assert("F18: after a page reload, the app lands back on the home screen (screen state itself isn't persisted)", screen === "home", `screen=${screen}`);
+
+  await page.click("#gameCardSudoku");
+  await page.waitForTimeout(50);
+  await page.click('.diff-pick-btn[data-diff="medium"]');
+  await page.waitForTimeout(50);
+  await page.click("#btnContinueSaved");
+  await page.waitForTimeout(50);
+  board = await readBoard(page);
+  await assert(
+    "F18: the saved game's data (the filled cell) survives a real page reload",
+    board[f18R][f18C].isUserFilled === true && Number(board[f18R][f18C].text) === f18Value,
+    `cellText="${board[f18R][f18C].text}"`
+  );
+
+  // ---- F17: discarding via "Chơi ván mới" throws away the old progress ----
+  await page.click("#btnBackToSelect");
+  await page.waitForTimeout(50);
+  await page.click('.diff-pick-btn[data-diff="medium"]');
+  await page.waitForTimeout(50);
+  await page.click("#btnStartFreshDiscard");
+  await page.waitForTimeout(50);
+  board = await readBoard(page);
+  await assert(
+    "F17: 'Chơi ván mới' discards the old saved progress (the previously-filled cell is gone)",
+    board[f18R][f18C].isUserFilled === false,
+    `cellText="${board[f18R][f18C].text}" isUserFilled=${board[f18R][f18C].isUserFilled}`
+  );
+
+  // Re-derive solution against the brand-new puzzle generated by the discard above.
+  solution = solveFromBoard(board);
+
+  // ---- TC08: while still actively playing (not yet won), "Chơi lại" resets grid/timer,
+  // and keeps the SAME difficulty (F20) ----
+  await clickCell(page, 0, 0);
   await page.waitForTimeout(600);
   await page.click("#btnNewGame");
   await page.waitForTimeout(100);
@@ -524,13 +751,15 @@ async function main() {
   const cluesAfterNewGame = await countGivenClues(page);
   const anyUserFilledAfterNewGame = boardAfterNewGame.some((row) => row.some((cell) => cell.isUserFilled));
   const anyNotesAfterNewGame = boardAfterNewGame.some((row) => row.some((cell) => cell.hasNotes));
+  const diffLabelAfterReplay = await page.textContent("#diffLabel");
   await assert(
-    "TC08: 'Chơi mới' while playing generates a new puzzle and resets grid/timer",
+    "TC08/F20: 'Chơi lại' generates a new puzzle, resets grid/timer, and keeps the same difficulty",
     anyUserFilledAfterNewGame === false &&
       anyNotesAfterNewGame === false &&
       cluesAfterNewGame === 36 &&
+      /Trung bình/.test(diffLabelAfterReplay || "") &&
       (timerAfterNewGame === "00:00" || timerAfterNewGame === "00:01"),
-    `anyUserFilled=${anyUserFilledAfterNewGame} anyNotes=${anyNotesAfterNewGame} clues=${cluesAfterNewGame} timer="${timerAfterNewGame}"`
+    `anyUserFilled=${anyUserFilledAfterNewGame} anyNotes=${anyNotesAfterNewGame} clues=${cluesAfterNewGame} diffLabel="${diffLabelAfterReplay}" timer="${timerAfterNewGame}"`
   );
 
   board = await readBoard(page);
@@ -666,6 +895,46 @@ async function main() {
     "F13/F14: once the board is fully (and correctly) solved, every digit's button shows 9 and is hidden",
     allNineAndHidden,
     allNineDetail
+  );
+
+  // ---- F18: winning clears the saved-game slot for that difficulty ----
+  const savedMediumAfterWin = await readSavedGame(page, "medium");
+  await assert(
+    "F18: winning a game clears the saved-progress slot for that difficulty",
+    savedMediumAfterWin === null,
+    `saved=${JSON.stringify(savedMediumAfterWin)}`
+  );
+
+  // ---- F19: winning appends a record to the completion history, shown on the select screen ----
+  const historyAfterWin = await readHistory(page);
+  const lastHistoryEntry = historyAfterWin[historyAfterWin.length - 1];
+  await assert(
+    "F19: winning appends a new entry to localStorage history with the right difficulty and a score",
+    !!lastHistoryEntry && lastHistoryEntry.difficulty === "medium" && Number(lastHistoryEntry.score) === Number(winScoreText.trim()),
+    `lastEntry=${JSON.stringify(lastHistoryEntry)} winScoreText="${winScoreText}"`
+  );
+
+  await page.click("#btnBackToSelectFromWin");
+  await page.waitForTimeout(50);
+  screen = await visibleScreen(page);
+  const mediumBadgeAfterWin = await page.evaluate(
+    () => document.querySelector('.diff-pick-btn[data-diff="medium"] .diff-pick-badge').classList.contains("hidden")
+  );
+  const historyRowCountOnSelect = await page.evaluate(
+    () => document.querySelectorAll("#historyList .history-row").length
+  );
+  const firstHistoryRowText = await page.evaluate(() => {
+    const row = document.querySelector("#historyList .history-row");
+    return row ? row.textContent : "";
+  });
+  await assert(
+    "F19: the select screen shows at least one history row (the one just recorded) after a win",
+    screen === "select" && historyRowCountOnSelect >= 1 && /Trung bình/.test(firstHistoryRowText),
+    `screen=${screen} rowCount=${historyRowCountOnSelect} firstRow="${firstHistoryRowText}"`
+  );
+  await assert(
+    "F17/F18: after winning, that difficulty no longer shows the 'in-progress' badge (its save was cleared)",
+    mediumBadgeAfterWin === true
   );
 
   await browser.close();

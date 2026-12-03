@@ -33,16 +33,149 @@
   }
 
   body {
-    overflow: hidden; /* F10: toàn màn hình, không cuộn trang */
+    min-height: 100%;
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
     background: linear-gradient(135deg, var(--bg1), var(--bg2));
     color: var(--text-dark);
   }
 
-  /* F10: bố cục toàn màn hình sau khi chọn độ khó.
-     Cột flex duy nhất, từ trên xuống: topbar (điều khiển phụ) → lưới 9x9
-     (chiếm hết khoảng trống còn lại, flex:1) → bàn phím số → (dưới cùng)
-     nút Bút chì + Kiểm tra. Không có margin/padding thừa, không cuộn. */
+  .hidden { display: none !important; }
+
+  /* F16/F17: màn hình tĩnh (trang chủ, chọn mức độ) -- cuộn bình thường theo
+     nội dung nếu dài (ví dụ lịch sử nhiều dòng). Khác với màn chơi (#app),
+     vốn cố định toàn màn hình, không cuộn (F10). */
+  .screen-static {
+    min-height: 100vh;
+    min-height: 100dvh;
+    display: flex;
+    justify-content: center;
+    padding: 28px 16px 40px;
+  }
+  .screen-inner {
+    width: 100%;
+    max-width: 480px;
+    color: #f1f5f9;
+  }
+  .screen-inner h1 {
+    font-size: 1.35rem;
+    margin: 4px 0 4px;
+  }
+  .screen-sub {
+    opacity: 0.8;
+    font-size: 0.88rem;
+    margin: 0 0 16px;
+  }
+  .link-back {
+    background: none;
+    border: none;
+    color: #c7d2fe;
+    font-size: 0.85rem;
+    cursor: pointer;
+    padding: 0 0 16px;
+    text-align: left;
+    display: block;
+  }
+  .link-back:hover { color: #fff; }
+
+  /* F16: danh sách game ở trang chủ. */
+  .game-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .game-card {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    background: rgba(255,255,255,0.08);
+    border: 2px solid rgba(255,255,255,0.1);
+    border-radius: 14px;
+    padding: 16px 18px;
+    color: #fff;
+    font-size: 1.05rem;
+    font-weight: 600;
+    text-align: left;
+    cursor: pointer;
+    transition: background 0.15s ease, border-color 0.15s ease;
+    width: 100%;
+  }
+  .game-card:hover { background: rgba(255,255,255,0.16); border-color: #a5b4fc; }
+  .game-card-icon { font-size: 1.8rem; }
+
+  /* F17: 3 nút chọn mức độ. */
+  .diff-pick-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-bottom: 28px;
+  }
+  .diff-pick-btn {
+    position: relative;
+    background: rgba(255,255,255,0.1);
+    border: 2px solid rgba(255,255,255,0.12);
+    border-radius: 12px;
+    padding: 14px 16px;
+    color: #fff;
+    font-size: 1rem;
+    font-weight: 700;
+    text-align: left;
+    cursor: pointer;
+    transition: background 0.15s ease, border-color 0.15s ease;
+    width: 100%;
+  }
+  .diff-pick-btn:hover { background: rgba(255,255,255,0.18); border-color: #a5b4fc; }
+  .diff-pick-btn small {
+    display: block;
+    font-weight: 400;
+    opacity: 0.75;
+    font-size: 0.78rem;
+    margin-top: 2px;
+  }
+  .diff-pick-badge {
+    position: absolute;
+    top: 10px;
+    right: 14px;
+    background: #fde68a;
+    color: #92400e;
+    font-size: 0.65rem;
+    font-weight: 700;
+    padding: 3px 8px;
+    border-radius: 999px;
+  }
+
+  /* F19: lịch sử hoàn thành. */
+  .history-section h2 {
+    font-size: 1rem;
+    margin: 0 0 10px;
+    opacity: 0.9;
+  }
+  .history-empty {
+    opacity: 0.6;
+    font-size: 0.85rem;
+  }
+  .history-list {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .history-row {
+    display: grid;
+    grid-template-columns: 1fr auto auto;
+    gap: 4px 10px;
+    background: rgba(255,255,255,0.06);
+    border-radius: 8px;
+    padding: 8px 10px;
+    font-size: 0.78rem;
+  }
+  .history-diff { font-weight: 700; }
+  .history-score { color: #fde68a; text-align: right; }
+  .history-time { opacity: 0.85; }
+  .history-date { opacity: 0.55; grid-column: 1 / -1; font-size: 0.72rem; }
+
+  /* F10: bố cục toàn màn hình của màn chơi. Cột flex duy nhất, từ trên
+     xuống: topbar (điều khiển phụ) → lưới 9x9 (chiếm hết khoảng trống còn
+     lại, flex:1) → bàn phím số → (dưới cùng) nút Bút chì + nút Kiểm tra.
+     Không có margin/padding thừa, không cuộn. */
   .app {
     height: 100vh;
     height: 100dvh;
@@ -67,36 +200,6 @@
     align-items: center;
     gap: 8px;
     flex-wrap: wrap;
-  }
-
-  .difficulty-select {
-    display: flex;
-    gap: 6px;
-    flex-wrap: wrap;
-    flex: 1;
-    background: rgba(255,255,255,0.08);
-    padding: 5px 6px;
-    border-radius: 10px;
-  }
-
-  .diff-btn {
-    border: 2px solid transparent;
-    border-radius: 7px;
-    padding: 6px 9px;
-    font-size: 0.8rem;
-    font-weight: 600;
-    cursor: pointer;
-    background: rgba(255,255,255,0.14);
-    color: #f1f5f9;
-    transition: background 0.15s ease, border-color 0.15s ease;
-    flex: 1;
-    white-space: nowrap;
-  }
-  .diff-btn:hover { background: rgba(255,255,255,0.26); }
-  .diff-btn.active {
-    background: #fff;
-    color: var(--accent-dark);
-    border-color: #fde68a;
   }
 
   .hint-banner {
@@ -135,6 +238,7 @@
   .btn-success:hover:not(:disabled) { background: var(--success-dark); }
 
   .message {
+    flex: 1;
     min-height: 18px;
     font-weight: 600;
     font-size: 0.85rem;
@@ -288,6 +392,7 @@
     align-items: center;
     justify-content: center;
     z-index: 50;
+    padding: 16px;
   }
   .win-overlay.hidden { display: none; }
   .win-card {
@@ -297,17 +402,21 @@
     text-align: center;
     box-shadow: 0 20px 50px rgba(0,0,0,0.4);
     min-width: 260px;
+    max-width: 340px;
+    max-height: 90vh;
+    overflow-y: auto;
   }
   .win-card h2 { margin: 0 0 10px 0; color: var(--success-dark); }
+  .prompt-card h2 { color: var(--text-dark); }
   .win-card p { margin: 6px 0; font-size: 1.05rem; }
   .win-card .btn { margin-top: 14px; width: 100%; }
 
   /* F15: nhãn nhỏ, mờ, không chiếm nhiều chỗ -- chỉ để biết bản đang chạy có
-     mới không sau khi merge + auto-publish. Không phải phần tử tương tác. */
+     mới không sau khi merge + auto-publish. Không phải phần tử tương tác.
+     Đặt ở trang chủ (F16) vì đó là màn hình đầu tiên luôn đi qua. */
   .build-info {
-    font-size: 0.55rem;
+    font-size: 0.6rem;
     line-height: 1;
-    text-align: right;
     color: rgba(255, 255, 255, 0.3);
     user-select: none;
     pointer-events: none;
@@ -315,26 +424,78 @@
 </style>
 </head>
 <body>
-  <div class="app" id="app">
-    <!-- F10: topbar gọn (chọn mức độ, chơi mới, đồng hồ, thông báo) nằm trên lưới,
-         không tính vào thứ tự 3 khối chính (lưới → bàn phím → Bút chì/Kiểm tra). -->
-    <div class="topbar">
-      <div class="topbar-row">
-        <div class="difficulty-select" id="difficultySelect">
-          <button class="diff-btn" data-diff="medium">Trung bình</button>
-          <button class="diff-btn" data-diff="hard">Khó</button>
-          <button class="diff-btn" data-diff="expert">Siêu khó</button>
-        </div>
-        <button id="btnNewGame" class="btn btn-primary btn-compact" disabled title="Chơi mới">🔄</button>
+  <!-- F16: trang chủ -- danh sách game có trong repo (hiện tại chỉ có Sudoku). -->
+  <div id="homeScreen" class="screen-static">
+    <div class="screen-inner">
+      <h1>🎮 TKB Games</h1>
+      <p class="screen-sub">Chọn 1 game để chơi:</p>
+      <div class="game-list">
+        <button class="game-card" id="gameCardSudoku" type="button">
+          <span class="game-card-icon">🔢</span>
+          <span>Sudoku luyện trí não</span>
+        </button>
       </div>
-      <div class="topbar-row">
-        <span class="hint-banner" id="hintBanner">Chọn một mức độ ở trên để bắt đầu ván mới.</span>
-        <strong id="timerDisplay">00:00</strong>
-      </div>
-      <div id="message" class="message"></div>
       <!-- F15: dấu bản build (ngày + short-SHA của commit nền trước đó), hardcode
            lúc commit -- để nhìn lướt qua là biết site đang chạy bản mới nhất chưa. -->
-      <div id="buildInfo" class="build-info" aria-hidden="true">v2026-12-03 · 4eacf5b</div>
+      <div id="buildInfo" class="build-info" aria-hidden="true" style="margin-top:22px;">v2026-12-03 · 6cb28a3</div>
+    </div>
+  </div>
+
+  <!-- F17: màn chọn mức độ của Sudoku. F19: lịch sử hoàn thành hiện ở đây. -->
+  <div id="selectScreen" class="screen-static hidden">
+    <div class="screen-inner">
+      <button class="link-back" id="btnSelectBackHome" type="button">⬅ Trang chủ</button>
+      <h1>Sudoku luyện trí não</h1>
+      <p class="screen-sub">Chọn mức độ để bắt đầu:</p>
+      <div class="diff-pick-list" id="diffPickList">
+        <button class="diff-pick-btn" data-diff="medium" type="button">
+          Trung bình<small>36 ô gợi ý</small>
+          <span class="diff-pick-badge hidden">Đang chơi dở</span>
+        </button>
+        <button class="diff-pick-btn" data-diff="hard" type="button">
+          Khó<small>30 ô gợi ý</small>
+          <span class="diff-pick-badge hidden">Đang chơi dở</span>
+        </button>
+        <button class="diff-pick-btn" data-diff="expert" type="button">
+          Siêu khó<small>24 ô gợi ý</small>
+          <span class="diff-pick-badge hidden">Đang chơi dở</span>
+        </button>
+      </div>
+
+      <div class="history-section">
+        <h2>🏆 Lịch sử hoàn thành</h2>
+        <div id="historyList" class="history-list">
+          <p class="history-empty">Chưa có ván nào hoàn thành.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- F17: hỏi tiếp tục ván cũ hay chơi ván mới (chỉ hiện khi mức được chọn có ván lưu dở). -->
+  <div id="continuePrompt" class="win-overlay hidden">
+    <div class="win-card prompt-card">
+      <h2>Có ván chơi dở</h2>
+      <p>Mức <strong id="continuePromptDiff"></strong> đang có 1 ván chưa xong, đã chơi <strong id="continuePromptTime"></strong>.</p>
+      <p style="font-size:0.95rem;">Tiếp tục ván đó, hay chơi ván mới (ván cũ sẽ bị xoá)?</p>
+      <button id="btnContinueSaved" class="btn btn-primary" type="button">Tiếp tục ván cũ</button>
+      <button id="btnStartFreshDiscard" class="btn" style="background:var(--secondary);" type="button">Chơi ván mới (xoá ván cũ)</button>
+      <button id="btnCancelPrompt" class="btn" style="background:transparent;color:#94a3b8;" type="button">Huỷ</button>
+    </div>
+  </div>
+
+  <!-- F10/F20: màn chơi toàn màn hình. Mức độ đã khoá (không đổi được trong
+       ván); chỉ có nút Back (về màn chọn mức) và Chơi lại (ván mới, giữ mức). -->
+  <div class="app hidden" id="app">
+    <div class="topbar">
+      <div class="topbar-row">
+        <button id="btnBackToSelect" class="btn btn-compact" title="Về màn chọn mức độ" type="button">⬅</button>
+        <span class="hint-banner" id="diffLabel"></span>
+        <button id="btnNewGame" class="btn btn-primary btn-compact" title="Chơi lại (ván mới, cùng mức độ)" type="button">🔁</button>
+      </div>
+      <div class="topbar-row">
+        <span class="message" id="message"></span>
+        <strong id="timerDisplay">00:00</strong>
+      </div>
     </div>
 
     <!-- F10 khối 1: lưới 9x9 -->
@@ -344,22 +505,22 @@
 
     <!-- F10 khối 2: bàn phím số 1-9 -->
     <div class="numpad" id="numpad">
-      <button class="num-btn" data-num="1" disabled><span class="num-label">1</span><span class="num-count">0</span></button>
-      <button class="num-btn" data-num="2" disabled><span class="num-label">2</span><span class="num-count">0</span></button>
-      <button class="num-btn" data-num="3" disabled><span class="num-label">3</span><span class="num-count">0</span></button>
-      <button class="num-btn" data-num="4" disabled><span class="num-label">4</span><span class="num-count">0</span></button>
-      <button class="num-btn" data-num="5" disabled><span class="num-label">5</span><span class="num-count">0</span></button>
-      <button class="num-btn" data-num="6" disabled><span class="num-label">6</span><span class="num-count">0</span></button>
-      <button class="num-btn" data-num="7" disabled><span class="num-label">7</span><span class="num-count">0</span></button>
-      <button class="num-btn" data-num="8" disabled><span class="num-label">8</span><span class="num-count">0</span></button>
-      <button class="num-btn" data-num="9" disabled><span class="num-label">9</span><span class="num-count">0</span></button>
-      <button class="num-btn clear-btn" data-num="0" disabled>Xoá</button>
+      <button class="num-btn" data-num="1" type="button"><span class="num-label">1</span><span class="num-count">0</span></button>
+      <button class="num-btn" data-num="2" type="button"><span class="num-label">2</span><span class="num-count">0</span></button>
+      <button class="num-btn" data-num="3" type="button"><span class="num-label">3</span><span class="num-count">0</span></button>
+      <button class="num-btn" data-num="4" type="button"><span class="num-label">4</span><span class="num-count">0</span></button>
+      <button class="num-btn" data-num="5" type="button"><span class="num-label">5</span><span class="num-count">0</span></button>
+      <button class="num-btn" data-num="6" type="button"><span class="num-label">6</span><span class="num-count">0</span></button>
+      <button class="num-btn" data-num="7" type="button"><span class="num-label">7</span><span class="num-count">0</span></button>
+      <button class="num-btn" data-num="8" type="button"><span class="num-label">8</span><span class="num-count">0</span></button>
+      <button class="num-btn" data-num="9" type="button"><span class="num-label">9</span><span class="num-count">0</span></button>
+      <button class="num-btn clear-btn" data-num="0" type="button">Xoá</button>
     </div>
 
     <!-- F10 khối 3 (dưới cùng): Bút chì + Kiểm tra -->
     <div class="bottom-actions">
-      <button id="btnPencil" class="btn pencil-btn" disabled>✏️ Bút chì</button>
-      <button id="btnCheck" class="btn btn-success" disabled>✅ Kiểm tra</button>
+      <button id="btnPencil" class="btn pencil-btn" type="button">✏️ Bút chì</button>
+      <button id="btnCheck" class="btn btn-success" type="button">✅ Kiểm tra</button>
     </div>
   </div>
 
@@ -369,7 +530,8 @@
       <p>Mức độ: <strong id="winDiff"></strong></p>
       <p>Thời gian: <strong id="winTime"></strong></p>
       <p>Điểm số: <strong id="winScore"></strong></p>
-      <button id="btnPlayAgainWin" class="btn btn-primary">Chơi mới</button>
+      <button id="btnPlayAgainWin" class="btn btn-primary" type="button">Chơi lại (ván mới)</button>
+      <button id="btnBackToSelectFromWin" class="btn" style="background:var(--secondary);" type="button">Về màn chọn mức</button>
     </div>
   </div>
 
@@ -582,9 +744,18 @@ if (typeof document !== "undefined") {
       expert: { label: "Siêu khó", clues: 24, coef: 2 },
     };
 
+    // F18: tiền tố key lưu ván chơi dở theo từng mức độ.
+    const SAVE_KEY_PREFIX = "sudoku_save_v1_";
+    // F19: key lưu danh sách lịch sử hoàn thành.
+    const HISTORY_KEY = "sudoku_history_v1";
+    const HISTORY_MAX_STORED = 200; // chặn phình vô hạn, không có yêu cầu xoá lịch sử
+    const HISTORY_MAX_SHOWN = 15; // chỉ hiện gần nhất, tránh màn chọn mức quá dài
+
     let cellEls = [];
+    let pendingDiffChoice = null; // F17: mức độ đang chờ chọn "tiếp tục hay mới"
 
     const state = {
+      screen: "home", // F16/F17/F20: 'home' | 'select' | 'game'
       difficulty: null, // 'medium' | 'hard' | 'expert'
       solution: null,
       puzzle: null, // đề gốc (0 = ô trống cần điền)
@@ -612,6 +783,149 @@ if (typeof document !== "undefined") {
 
     function clearNotesAt(row, col) {
       state.notesGrid[row][col] = Array(10).fill(false);
+    }
+
+    function countPuzzleClues(puzzle) {
+      let n = 0;
+      for (let r = 0; r < 9; r++) {
+        for (let c = 0; c < 9; c++) {
+          if (puzzle[r][c] !== 0) n++;
+        }
+      }
+      return n;
+    }
+
+    // ---------------------------------------------------------------------
+    // F18: lưu/đọc/xoá ván chơi dở theo từng mức độ (localStorage).
+    // Chủ động bọc try/catch vì localStorage có thể bị tắt/đầy trên 1 số
+    // trình duyệt/chế độ riêng tư -- không để lỗi lưu làm crash ván đang chơi.
+    // Không lưu `pencilMode` (luôn khôi phục về tắt) và `wrongCells` (luôn
+    // khôi phục về chưa kiểm tra) -- đây là trạng thái UI tạm, không phải
+    // tiến trình thật của ván, nên không cần giữ qua phiên.
+    // ---------------------------------------------------------------------
+    function saveKeyFor(diffKey) {
+      return SAVE_KEY_PREFIX + diffKey;
+    }
+
+    function loadSavedGame(diffKey) {
+      try {
+        const raw = localStorage.getItem(saveKeyFor(diffKey));
+        if (!raw) return null;
+        const data = JSON.parse(raw);
+        if (!data || !data.puzzle || !data.solution || !data.userGrid || !data.notesGrid) {
+          return null;
+        }
+        return data;
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function saveCurrentGame() {
+      if (!state.puzzle || state.phase !== "playing" || !state.difficulty) return;
+      try {
+        const data = {
+          difficulty: state.difficulty,
+          puzzle: state.puzzle,
+          solution: state.solution,
+          userGrid: state.userGrid,
+          notesGrid: state.notesGrid,
+          elapsedSeconds: currentElapsedSeconds(),
+          savedAt: new Date().toISOString(),
+        };
+        localStorage.setItem(saveKeyFor(state.difficulty), JSON.stringify(data));
+      } catch (e) {
+        // Bỏ qua -- không chặn chơi nếu localStorage lỗi.
+      }
+    }
+
+    function clearSavedGame(diffKey) {
+      try {
+        localStorage.removeItem(saveKeyFor(diffKey));
+      } catch (e) {
+        // Bỏ qua.
+      }
+    }
+
+    // ---------------------------------------------------------------------
+    // F19: lịch sử hoàn thành (localStorage), tối đa HISTORY_MAX_STORED dòng
+    // (cắt bớt dòng cũ nhất khi vượt -- không có yêu cầu xoá/giới hạn cụ thể,
+    // tự thêm để tránh phình vô hạn qua nhiều năm dùng).
+    // ---------------------------------------------------------------------
+    function loadHistory() {
+      try {
+        const raw = localStorage.getItem(HISTORY_KEY);
+        const arr = raw ? JSON.parse(raw) : [];
+        return Array.isArray(arr) ? arr : [];
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function appendHistoryEntry(diffKey, elapsedSeconds, score) {
+      try {
+        const list = loadHistory();
+        list.push({
+          difficulty: diffKey,
+          elapsedSeconds: Math.floor(elapsedSeconds),
+          score: score,
+          dateISO: new Date().toISOString(),
+        });
+        while (list.length > HISTORY_MAX_STORED) list.shift();
+        localStorage.setItem(HISTORY_KEY, JSON.stringify(list));
+      } catch (e) {
+        // Bỏ qua.
+      }
+    }
+
+    function formatHistoryDate(iso) {
+      const d = new Date(iso);
+      if (isNaN(d.getTime())) return "";
+      const pad = (n) => String(n).padStart(2, "0");
+      return (
+        pad(d.getDate()) + "/" + pad(d.getMonth() + 1) + "/" + d.getFullYear() +
+        " " + pad(d.getHours()) + ":" + pad(d.getMinutes())
+      );
+    }
+
+    function escapeHtml(s) {
+      return String(s).replace(/[&<>"']/g, (ch) => {
+        return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch];
+      });
+    }
+
+    // F19: vẽ lại danh sách lịch sử hoàn thành ở màn chọn mức độ.
+    function renderHistoryList() {
+      const container = document.getElementById("historyList");
+      const list = loadHistory();
+      if (list.length === 0) {
+        container.innerHTML = '<p class="history-empty">Chưa có ván nào hoàn thành.</p>';
+        return;
+      }
+      const recent = list.slice(-HISTORY_MAX_SHOWN).reverse(); // mới nhất trước
+      container.innerHTML = recent
+        .map((item) => {
+          const diffInfo = DIFFICULTIES[item.difficulty] || { label: item.difficulty };
+          return (
+            '<div class="history-row">' +
+            '<span class="history-diff">' + escapeHtml(diffInfo.label) + "</span>" +
+            '<span class="history-time">' + formatTime(item.elapsedSeconds) + "</span>" +
+            '<span class="history-score">' + Number(item.score || 0) + " điểm</span>" +
+            '<span class="history-date">' + escapeHtml(formatHistoryDate(item.dateISO)) + "</span>" +
+            "</div>"
+          );
+        })
+        .join("");
+    }
+
+    // F17: hiện badge "Đang chơi dở" trên nút mức độ nào đang có ván lưu.
+    function renderDiffPickBadges() {
+      document.querySelectorAll(".diff-pick-btn").forEach((btn) => {
+        const diffKey = btn.dataset.diff;
+        const saved = loadSavedGame(diffKey);
+        const badge = btn.querySelector(".diff-pick-badge");
+        if (badge) badge.classList.toggle("hidden", !saved);
+      });
     }
 
     // F12: khi (row,col) vừa được điền đáp án chính thức N, N không còn là
@@ -804,12 +1118,6 @@ if (typeof document !== "undefined") {
       state.timerIntervalId = setInterval(updateTimerDisplay, 250);
     }
 
-    function updateDifficultyButtonsUI() {
-      document.querySelectorAll(".diff-btn").forEach((btn) => {
-        btn.classList.toggle("active", btn.dataset.diff === state.difficulty);
-      });
-    }
-
     // F10: canh lưới 9x9 vừa khít khoảng trống còn lại (giữa topbar và bàn
     // phím/nút dưới cùng), luôn là hình vuông, không cần cuộn trang.
     function fitBoard() {
@@ -823,21 +1131,30 @@ if (typeof document !== "undefined") {
       board.style.height = size + "px";
     }
 
-    // F1 + F7: chọn mức độ (trước ván hoặc ngay trong màn chơi) → sinh đề mới.
-    function selectDifficultyAndStartNewGame(diffKey) {
-      state.difficulty = diffKey;
-      updateDifficultyButtonsUI();
-      startNewGame();
+    // F16/F17/F20: chuyển màn hình (trang chủ / chọn mức độ / đang chơi).
+    function showScreen(name) {
+      document.getElementById("homeScreen").classList.toggle("hidden", name !== "home");
+      document.getElementById("selectScreen").classList.toggle("hidden", name !== "select");
+      document.getElementById("app").classList.toggle("hidden", name !== "game");
+      state.screen = name;
+      if (name === "select") {
+        renderDiffPickBadges();
+        renderHistoryList();
+      }
+      if (name === "game") {
+        fitBoard();
+      }
     }
 
-    // F2 + F7: Sinh đề mới theo mức độ hiện tại, reset đồng hồ/lưới.
-    function startNewGame() {
-      if (!state.difficulty) return;
+    // F2 + F7/F20 ("Chơi lại"): sinh đề mới cho `diffKey`, reset đồng hồ/lưới.
+    // Lưu ngay 1 bản (ghi đè/xoá tiến trình cũ của mức này nếu có) -- xem F18.
+    function startFreshGameForDifficulty(diffKey) {
+      state.difficulty = diffKey;
       clearAllTimers();
       hideWinOverlay();
       clearMessage();
 
-      const diffInfo = DIFFICULTIES[state.difficulty];
+      const diffInfo = DIFFICULTIES[diffKey];
       let gen;
       try {
         gen = generatePuzzle(diffInfo.clues);
@@ -860,15 +1177,74 @@ if (typeof document !== "undefined") {
       state.timerStartMs = Date.now();
       updatePencilButtonUI();
 
-      document.getElementById("hintBanner").textContent =
-        "Mức " + diffInfo.label + " — " + gen.clueCount + " ô gợi ý. Chơi như Sudoku bình thường.";
-      document.getElementById("btnNewGame").disabled = false;
+      document.getElementById("diffLabel").textContent =
+        "Mức " + diffInfo.label + " — " + gen.clueCount + " ô gợi ý";
 
       renderBoard();
       setPlayingControlsEnabled(true);
       updateNumpadUI();
-      fitBoard();
+      showScreen("game");
       startTimerInterval();
+
+      saveCurrentGame(); // F18: lưu ngay bản mới, ghi đè/xoá tiến trình cũ của mức này
+    }
+
+    // F17: tiếp tục ván đã lưu dở của `diffKey`. Không khôi phục `pencilMode`
+    // (luôn bắt đầu lại ở OFF) và không khôi phục `wrongCells` (luôn bắt đầu
+    // lại ở trạng thái "chưa kiểm tra") -- xem ghi chú ở phần lưu (F18).
+    function resumeSavedGame(diffKey, saved) {
+      state.difficulty = diffKey;
+      clearAllTimers();
+      hideWinOverlay();
+      clearMessage();
+
+      state.solution = saved.solution;
+      state.puzzle = saved.puzzle;
+      state.userGrid = saved.userGrid;
+      state.notesGrid = saved.notesGrid;
+      state.pencilMode = false;
+      state.wrongCells = emptyBoolGrid();
+      state.selected = null;
+      state.highlightNumber = null;
+      state.highlightOriginCell = null;
+      state.phase = "playing";
+      state.timerStartMs = Date.now() - Math.max(0, saved.elapsedSeconds || 0) * 1000;
+      updatePencilButtonUI();
+
+      const diffInfo = DIFFICULTIES[diffKey];
+      const clueCount = countPuzzleClues(saved.puzzle);
+      document.getElementById("diffLabel").textContent =
+        "Mức " + diffInfo.label + " — " + clueCount + " ô gợi ý (tiếp tục ván cũ)";
+
+      renderBoard();
+      setPlayingControlsEnabled(true);
+      updateNumpadUI();
+      showScreen("game");
+      startTimerInterval();
+    }
+
+    // F17: bấm 1 nút mức độ ở màn chọn mức -- có ván lưu dở thì hỏi trước,
+    // không có thì vào thẳng ván mới.
+    function onPickDifficulty(diffKey) {
+      const saved = loadSavedGame(diffKey);
+      if (saved) {
+        pendingDiffChoice = diffKey;
+        showContinuePrompt(diffKey, saved);
+      } else {
+        startFreshGameForDifficulty(diffKey);
+      }
+    }
+
+    function showContinuePrompt(diffKey, saved) {
+      const diffInfo = DIFFICULTIES[diffKey];
+      document.getElementById("continuePromptDiff").textContent = diffInfo.label;
+      document.getElementById("continuePromptTime").textContent = formatTime(saved.elapsedSeconds || 0);
+      document.getElementById("continuePrompt").classList.remove("hidden");
+    }
+
+    function hideContinuePrompt() {
+      document.getElementById("continuePrompt").classList.add("hidden");
+      pendingDiffChoice = null;
     }
 
     // F4/F11(b): click 1 ô.
@@ -917,6 +1293,7 @@ if (typeof document !== "undefined") {
     // - Có ô trống đang chọn + Bút chì BẬT: bấm số -> thêm/bỏ ghi chú (không đụng đáp án).
     // - Có ô trống đang chọn + Bút chì TẮT: bấm số -> điền đáp án chính thức (ghi đè,
     //   xoá hết ghi chú của ô đó), rồi F12 tự xoá ghi chú N ở các ô cùng dòng/cột/khối.
+    // F18: mọi thay đổi có ý nghĩa (điền/ghi chú/xoá) đều autosave ngay sau đó.
     function inputNumber(num) {
       if (state.phase !== "playing") return;
 
@@ -931,6 +1308,7 @@ if (typeof document !== "undefined") {
         state.highlightOriginCell = null;
         renderBoard();
         updateNumpadUI();
+        saveCurrentGame();
         return;
       }
 
@@ -952,6 +1330,7 @@ if (typeof document !== "undefined") {
       if (state.pencilMode) {
         state.notesGrid[row][col][num] = !state.notesGrid[row][col][num];
         renderBoard();
+        saveCurrentGame();
         return;
       }
 
@@ -964,6 +1343,7 @@ if (typeof document !== "undefined") {
       state.highlightOriginCell = null;
       renderBoard();
       updateNumpadUI(); // F13/F14
+      saveCurrentGame();
     }
 
     // F9: bật/tắt chế độ ghi chú (bút chì).
@@ -1016,6 +1396,7 @@ if (typeof document !== "undefined") {
       return Math.max(0, Math.round(raw));
     }
 
+    // F18: thắng ván nào thì xoá lưu dở của mức đó. F19: ghi 1 dòng lịch sử mới.
     function winGame() {
       state.phase = "won";
       clearAllTimers();
@@ -1026,12 +1407,27 @@ if (typeof document !== "undefined") {
       const diffInfo = DIFFICULTIES[state.difficulty];
 
       setPlayingControlsEnabled(false);
+      clearSavedGame(state.difficulty); // F18
+      appendHistoryEntry(state.difficulty, finalTime, score); // F19
 
       document.getElementById("winDiff").textContent = diffInfo.label;
       document.getElementById("winTime").textContent =
         formatTime(finalTime) + " (" + Math.floor(finalTime) + "s)";
       document.getElementById("winScore").textContent = String(score);
       showWinOverlay();
+    }
+
+    // F20: rời ván đang chơi về màn chọn mức độ. Lưu lại thời gian đã trôi tại
+    // đúng lúc rời đi (autosave trước đó chỉ chốt lúc có thay đổi điền/ghi chú/xoá
+    // gần nhất, nên thời gian có thể hơi cũ nếu người chơi chỉ ngồi nhìn đồng hồ).
+    function backToSelectScreen() {
+      if (state.phase === "playing") {
+        saveCurrentGame();
+      }
+      clearAllTimers();
+      state.phase = "idle"; // F20: "tạm dừng" ván trong bộ nhớ -- tránh phím số lỡ tay
+      // đụng vào ván đang treo trong bộ nhớ khi người chơi đang ở màn khác.
+      showScreen("select");
     }
 
     function handleKeydown(e) {
@@ -1052,18 +1448,53 @@ if (typeof document !== "undefined") {
         new ResizeObserver(fitBoard).observe(document.getElementById("app"));
       }
 
-      document.querySelectorAll(".diff-btn").forEach((btn) => {
-        btn.addEventListener("click", () => {
-          selectDifficultyAndStartNewGame(btn.dataset.diff);
-        });
+      // F16: trang chủ -> màn chọn mức độ.
+      document.getElementById("gameCardSudoku").addEventListener("click", () => {
+        showScreen("select");
+      });
+      document.getElementById("btnSelectBackHome").addEventListener("click", () => {
+        showScreen("home");
       });
 
-      document.getElementById("btnNewGame").addEventListener("click", startNewGame);
+      // F17: chọn mức độ (có hỏi tiếp tục/mới nếu đang có ván lưu dở).
+      document.querySelectorAll(".diff-pick-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          onPickDifficulty(btn.dataset.diff);
+        });
+      });
+      document.getElementById("btnContinueSaved").addEventListener("click", () => {
+        const diffKey = pendingDiffChoice;
+        const saved = diffKey ? loadSavedGame(diffKey) : null;
+        hideContinuePrompt();
+        if (diffKey && saved) resumeSavedGame(diffKey, saved);
+      });
+      document.getElementById("btnStartFreshDiscard").addEventListener("click", () => {
+        const diffKey = pendingDiffChoice;
+        hideContinuePrompt();
+        if (diffKey) {
+          clearSavedGame(diffKey);
+          startFreshGameForDifficulty(diffKey);
+        }
+      });
+      document.getElementById("btnCancelPrompt").addEventListener("click", hideContinuePrompt);
+
+      // F20: back về màn chọn mức + "Chơi lại" (ván mới, giữ nguyên mức độ).
+      document.getElementById("btnBackToSelect").addEventListener("click", backToSelectScreen);
+      document.getElementById("btnNewGame").addEventListener("click", () => {
+        startFreshGameForDifficulty(state.difficulty);
+      });
+
       document.getElementById("btnCheck").addEventListener("click", doCheck);
       document.getElementById("btnPencil").addEventListener("click", togglePencilMode);
-      document
-        .getElementById("btnPlayAgainWin")
-        .addEventListener("click", startNewGame);
+
+      document.getElementById("btnPlayAgainWin").addEventListener("click", () => {
+        startFreshGameForDifficulty(state.difficulty);
+      });
+      document.getElementById("btnBackToSelectFromWin").addEventListener("click", () => {
+        hideWinOverlay();
+        state.phase = "idle";
+        showScreen("select");
+      });
 
       document.querySelectorAll(".num-btn").forEach((btn) => {
         btn.addEventListener("click", () => {
@@ -1072,6 +1503,8 @@ if (typeof document !== "undefined") {
       });
 
       document.addEventListener("keydown", handleKeydown);
+
+      showScreen("home"); // F16: luôn bắt đầu ở trang chủ
     });
   })();
 }
