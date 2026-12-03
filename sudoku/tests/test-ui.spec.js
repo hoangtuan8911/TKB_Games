@@ -469,7 +469,34 @@ async function main() {
     board[emptyR][emptyC].isUserFilled === true && board[emptyR][emptyC].text === "7",
     `isUserFilled=${board[emptyR][emptyC].isUserFilled} text="${board[emptyR][emptyC].text}"`
   );
-  // Clean up: clear this scratch cell so it doesn't interfere with later full-fill tests.
+
+  // ---- New behavior: committing a real answer auto-deselects the cell right
+  // afterwards -- no cell stays "selected" (dark highlight), and no stale
+  // same-number highlight either (view goes back to the neutral "no cell
+  // selected" baseline). ----
+  const selectedCountAfterFill = board.flat().filter((c) => c.isSelected).length;
+  const sameNumberCountAfterFill = board.flat().filter((c) => c.isSameNumber).length;
+  await assert(
+    "Deselect-after-entry: committing a real answer deselects the cell (no 'selected'/highlight left anywhere)",
+    selectedCountAfterFill === 0 && sameNumberCountAfterFill === 0,
+    `selectedCount=${selectedCountAfterFill} sameNumberCount=${sameNumberCountAfterFill}`
+  );
+
+  // Tapping a number right after that auto-deselect must behave exactly like
+  // F11(a) (nothing selected -> highlight-only, view mode), not edit anything.
+  const countsOf7BeforeTapAfterDeselect = countDigitsFromBoard(board)[7];
+  await clickNum(page, 7);
+  board = await readBoard(page);
+  const sameNumberCountAfterTap = board.flat().filter((c) => c.isSameNumber).length;
+  const selectedCountAfterTap = board.flat().filter((c) => c.isSelected).length;
+  await assert(
+    "Deselect-after-entry: tapping a number right after deselect falls into the F11(a) highlight-only case",
+    sameNumberCountAfterTap === countsOf7BeforeTapAfterDeselect && selectedCountAfterTap === 0,
+    `sameNumberCount=${sameNumberCountAfterTap} expected=${countsOf7BeforeTapAfterDeselect} selectedCount=${selectedCountAfterTap}`
+  );
+
+  // Clear highlight, then clean up this scratch cell so it doesn't interfere
+  // with later full-fill tests.
   await clickCell(page, emptyR, emptyC);
   await page.click(".num-btn.clear-btn");
 
@@ -505,6 +532,19 @@ async function main() {
 
   await clickCell(page, targetR, targetC);
   await clickNum(page, 2);
+
+  // ---- New behavior: a pencil-note entry also auto-deselects the cell
+  // right afterwards, same as a real-answer entry -- must re-select before
+  // adding a second note to the same cell. ----
+  let boardAfterFirstNote = await readBoard(page);
+  const selectedCountAfterNote = boardAfterFirstNote.flat().filter((c) => c.isSelected).length;
+  await assert(
+    "Deselect-after-entry: adding a pencil note also deselects the cell right afterwards",
+    selectedCountAfterNote === 0,
+    `selectedCount=${selectedCountAfterNote}`
+  );
+
+  await clickCell(page, targetR, targetC); // re-select to add a second note to the SAME cell
   await clickNum(page, 7);
   let cellState = (await readBoard(page))[targetR][targetC];
   await assert(

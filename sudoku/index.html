@@ -1329,6 +1329,12 @@ if (typeof document !== "undefined") {
 
       if (state.pencilMode) {
         state.notesGrid[row][col][num] = !state.notesGrid[row][col][num];
+        // Nhập xong (dù là ghi chú) -> bỏ chọn ô này luôn, về trạng thái
+        // "chưa chọn ô" (không còn ô nào active/tô vàng đậm). Tap số tiếp
+        // theo sẽ rơi vào nhánh "chưa chọn ô" ở trên (F11(a): chỉ tô sáng).
+        state.selected = null;
+        state.highlightNumber = null;
+        state.highlightOriginCell = null;
         renderBoard();
         saveCurrentGame();
         return;
@@ -1338,7 +1344,10 @@ if (typeof document !== "undefined") {
       clearNotesAt(row, col); // TC10: điền đáp án chính thức → xoá hết ghi chú của ô đó
       if (state.wrongCells) state.wrongCells[row][col] = false;
       clearRelatedNotesAfterFill(row, col, num); // F12
-      // Giá trị ở ô vừa điền đổi rồi -> tô sáng cũ (nếu bắt nguồn từ ô này) không còn đúng nữa.
+      // Nhập xong đáp án chính thức -> bỏ chọn ô này luôn, về trạng thái
+      // "chưa chọn ô" (không còn ô nào active/tô vàng đậm). Tap số tiếp theo
+      // sẽ rơi vào nhánh "chưa chọn ô" ở trên (F11(a): chỉ tô sáng).
+      state.selected = null;
       state.highlightNumber = null;
       state.highlightOriginCell = null;
       renderBoard();
