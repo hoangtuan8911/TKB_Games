@@ -23,10 +23,11 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Ghi commit + ngày hiện tại vào dòng build-info
+      - name: Ghi commit + ngày giờ hiện tại vào dòng build-info
         run: |
           SHORT_SHA=$(git rev-parse --short HEAD)
-          BUILD_DATE=$(date -u +%d/%m/%Y)
+          # Định dạng đã chốt: dd-mmm-yyyy; HH:mm:ss (ví dụ 04-Dec-2026; 20:15:30), giờ UTC.
+          BUILD_DATE=$(LC_TIME=C date -u +"%d-%b-%Y; %H:%M:%S")
           NEW_TEXT="Cập nhật lần cuối: ${BUILD_DATE} · ${SHORT_SHA}"
           sed -i -E "s|(<div id=\"buildInfo\"[^>]*>)[^<]*(</div>)|\1${NEW_TEXT}\2|" sudoku/index.html
 
