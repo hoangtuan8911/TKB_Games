@@ -3,6 +3,17 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<!-- Chống cache phía client (đặc biệt icon "Add to Home Screen" trên điện
+     thoại, vốn có xu hướng giữ cache riêng/cứng đầu hơn tab trình duyệt
+     thường) -- yêu cầu trình duyệt không dùng bản lưu cũ của CHÍNH trang
+     này cho lần mở sau. GitHub Pages không cho tuỳ biến HTTP header thật
+     (cache-control: max-age=600 cố định từ hạ tầng, không sửa được), nên
+     đây là lớp phòng vệ tốt nhất có thể làm ngay trong HTML. Không có
+     Service Worker nào trong app này (không dùng kỹ thuật PWA/offline) nên
+     không có tầng cache SW cần xử lý riêng. -->
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
 <title>Sudoku luyện trí não</title>
 <style>
   :root {
