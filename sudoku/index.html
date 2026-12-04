@@ -17,6 +17,7 @@
     --wrong-text: #b91c1c;
     --selected-bg: #f59e0b;
     --peer-bg: #fef08a;
+    --peer-note-bg: #fef9c3;
     --accent: #4f46e5;
     --accent-dark: #4338ca;
     --success: #16a34a;
@@ -298,6 +299,11 @@
   /* F11: tô sáng tất cả ô khác trên lưới đang chứa cùng 1 số. */
   .cell.same-number {
     background: var(--peer-bg) !important;
+  }
+  /* F11: ô chỉ có GHI CHÚ bút chì chứa số đó -> tô sáng mờ hơn ô đã điền thật,
+     để phân biệt "chỉ là ghi chú" với "đã điền chắc chắn". */
+  .cell.same-number-note {
+    background: var(--peer-note-bg) !important;
   }
   .cell.wrong {
     background: var(--wrong-bg) !important;
@@ -1010,7 +1016,15 @@ if (typeof document !== "undefined") {
       for (let r = 0; r < 9; r++) {
         for (let c = 0; c < 9; c++) {
           const cell = cellEls[r][c];
-          cell.classList.remove("selected", "wrong", "given", "user-filled", "locked", "same-number");
+          cell.classList.remove(
+            "selected",
+            "wrong",
+            "given",
+            "user-filled",
+            "locked",
+            "same-number",
+            "same-number-note"
+          );
           cell.innerHTML = "";
 
           if (!state.puzzle) {
@@ -1019,6 +1033,7 @@ if (typeof document !== "undefined") {
 
           const isGiven = state.puzzle[r][c] !== 0;
           let value;
+          let notes = null;
           if (isGiven) {
             value = state.puzzle[r][c];
             cell.classList.add("given", "locked");
@@ -1029,7 +1044,7 @@ if (typeof document !== "undefined") {
               cell.classList.add("user-filled");
               cell.textContent = String(value);
             } else {
-              const notes = state.notesGrid ? state.notesGrid[r][c] : null;
+              notes = state.notesGrid ? state.notesGrid[r][c] : null;
               const hasNotes = notes && notes.some((n) => n);
               if (hasNotes) {
                 const notesEl = document.createElement("div");
@@ -1054,13 +1069,22 @@ if (typeof document !== "undefined") {
           }
 
           // F11: tô sáng ô cùng số. Ô "gốc" (vừa click, nếu có) hiện như ô
-          // đang chọn; mọi ô KHÁC cùng số hiện màu tô sáng riêng.
+          // đang chọn; mọi ô KHÁC đã điền THẬT cùng số hiện màu tô sáng rõ;
+          // ô chỉ có GHI CHÚ bút chì chứa số đó hiện màu tô sáng mờ hơn, để
+          // phân biệt "chắc chắn" với "chỉ là ghi chú".
           if (state.highlightNumber !== null && value === state.highlightNumber) {
             const isOrigin =
               state.highlightOriginCell &&
               state.highlightOriginCell.row === r &&
               state.highlightOriginCell.col === c;
             cell.classList.add(isOrigin ? "selected" : "same-number");
+          } else if (
+            state.highlightNumber !== null &&
+            value === 0 &&
+            notes &&
+            notes[state.highlightNumber]
+          ) {
+            cell.classList.add("same-number-note");
           }
 
           if (state.wrongCells && state.wrongCells[r][c]) {

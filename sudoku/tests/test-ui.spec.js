@@ -48,6 +48,7 @@ async function readBoard(page) {
         isWrong: cell.classList.contains("wrong"),
         isSelected: cell.classList.contains("selected"),
         isSameNumber: cell.classList.contains("same-number"),
+        isSameNumberNote: cell.classList.contains("same-number-note"),
         hasNotes: !!cell.querySelector(".notes-grid"),
         notesText: cell.querySelector(".notes-grid")
           ? Array.from(cell.querySelectorAll(".notes-grid span")).map((s) => s.textContent.trim())
@@ -572,6 +573,77 @@ async function main() {
     cellState.hasNotes === false && cellState.isUserFilled === true && Number(cellState.text) === correctValue,
     `hasNotes=${cellState.hasNotes} isUserFilled=${cellState.isUserFilled} text="${cellState.text}" expected=${correctValue}`
   );
+
+  // ---- F11 extension: cells with only a PENCIL NOTE for the highlighted
+  // number get a paler highlight ("same-number-note") than cells with the
+  // REAL number ("same-number"), in both highlight-trigger cases: (a) tap a
+  // number with nothing selected, and (b) click an already-filled/given cell. ----
+  board = await readBoard(page);
+  const pencilHlCandidate = findFirstEmptyCell(board) || [];
+  const [pencilHlR, pencilHlC] = pencilHlCandidate;
+  const digitCounts = countDigitsFromBoard(board);
+  let noteDigit = -1;
+  for (let n = 1; n <= 9; n++) {
+    if (digitCounts[n] > 0) { noteDigit = n; break; }
+  } // a digit that already appears as a REAL value somewhere, for comparison
+  await assert(
+    "F11-note setup: found an empty cell and a digit already placed for real elsewhere",
+    pencilHlR !== undefined && noteDigit !== -1
+  );
+
+  await page.click("#btnPencil"); // ON
+  await clickCell(page, pencilHlR, pencilHlC);
+  await clickNum(page, noteDigit); // pencil note only, no real value
+  await page.click("#btnPencil"); // OFF
+
+  // Case (a): tap the digit with nothing selected -> highlight-only (F11a).
+  await clickNum(page, noteDigit);
+  board = await readBoard(page);
+  const noteCellTapCase = board[pencilHlR][pencilHlC];
+  let realCellTapCase = null;
+  for (let r = 0; r < 9 && !realCellTapCase; r++) {
+    for (let c = 0; c < 9; c++) {
+      if ((board[r][c].isGiven || board[r][c].isUserFilled) && board[r][c].text === String(noteDigit)) {
+        realCellTapCase = board[r][c];
+        break;
+      }
+    }
+  }
+  await assert(
+    "F11(a) extension: a note-only cell gets the paler 'same-number-note' highlight (not the bright one), while a real-value cell gets the bright one",
+    noteCellTapCase.isSameNumberNote === true &&
+      noteCellTapCase.isSameNumber === false &&
+      !!realCellTapCase &&
+      realCellTapCase.isSameNumber === true &&
+      realCellTapCase.isSameNumberNote === false,
+    `noteCell: sameNumber=${noteCellTapCase.isSameNumber} sameNumberNote=${noteCellTapCase.isSameNumberNote}; realCell: sameNumber=${realCellTapCase && realCellTapCase.isSameNumber} sameNumberNote=${realCellTapCase && realCellTapCase.isSameNumberNote}`
+  );
+
+  // Case (b): click an already-filled/given cell with that digit -> it becomes
+  // "selected" (origin), the note-only cell must still show the paler highlight.
+  let originR = -1, originC = -1;
+  for (let r = 0; r < 9 && originR === -1; r++) {
+    for (let c = 0; c < 9; c++) {
+      if ((board[r][c].isGiven || board[r][c].isUserFilled) && board[r][c].text === String(noteDigit)) {
+        originR = r; originC = c; break;
+      }
+    }
+  }
+  await clickCell(page, originR, originC);
+  board = await readBoard(page);
+  const noteCellClickCase = board[pencilHlR][pencilHlC];
+  await assert(
+    "F11(b) extension: clicking a cell with the real digit still shows the note-only cell with the paler highlight",
+    board[originR][originC].isSelected === true &&
+      noteCellClickCase.isSameNumberNote === true &&
+      noteCellClickCase.isSelected === false &&
+      noteCellClickCase.isSameNumber === false,
+    `origin.selected=${board[originR][originC].isSelected} noteCell: selected=${noteCellClickCase.isSelected} sameNumber=${noteCellClickCase.isSameNumber} sameNumberNote=${noteCellClickCase.isSameNumberNote}`
+  );
+
+  // Clean up the scratch pencil note so it doesn't interfere with the F12 test below.
+  await clickCell(page, pencilHlR, pencilHlC);
+  await page.click(".num-btn.clear-btn");
 
   // ---- F12: filling a cell auto-clears that number's pencil note from peers in the same row/col/box ----
   board = await readBoard(page);
