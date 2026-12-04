@@ -1156,8 +1156,11 @@ async function main() {
     board.flat().every((c) => c.isUserFilled === false || c.text !== "4" || c.isGiven)
   );
 
-  // ON: rồi tap vào 1 ô trống -> CHỐT LUÔN số 4 vào ô đó (flow mới), và tự
-  // bỏ chọn ngay sau khi điền (giữ đúng hành vi auto-deselect đã có).
+  // ON: rồi tap vào 1 ô trống -> CHỐT LUÔN số 4 vào ô đó (flow mới). KHÁC
+  // flow "chọn Ô trước": số 4 vẫn GIỮ NGUYÊN trạng thái đang chọn/armed sau
+  // khi điền (không tự bỏ chọn số) -- ô vừa điền thì KHÔNG còn "selected"
+  // (chỉ số vẫn "armed"), nhưng chính ô đó giờ cũng có giá trị 4 nên sẽ hiện
+  // "same-number" như mọi ô 4 khác (xem renderBoard()).
   await clickCell(page, onR, onC);
   board = await readBoard(page);
   await assert(
@@ -1167,25 +1170,80 @@ async function main() {
   );
   const selectedAfterDigitFirstFill = board.flat().filter((c) => c.isSelected).length;
   await assert(
-    "Digit First ON: the cell auto-deselects right after being filled (same as the normal select-first flow)",
+    "Digit First ON: no cell stays 'selected' after filling (only the cell itself deselects, not the digit)",
     selectedAfterDigitFirstFill === 0,
     `selectedCount=${selectedAfterDigitFirstFill}`
   );
+  // Xác nhận digit vẫn "armed" (không bị clear) bằng cách quan sát: ô 4
+  // vừa điền phải tự hiện "same-number" (đúng nếu highlightNumber vẫn = 4),
+  // và tap thêm vài ô trống khác phải điền được ngay số 4 mà KHÔNG cần
+  // bấm lại nút số 4 (xem test tiếp theo).
+  await assert(
+    "Digit First ON: the just-filled cell shows the 'same-number' tint, proving the digit is still armed (not cleared)",
+    board[onR][onC].isSameNumber === true,
+    `isSameNumber=${board[onR][onC].isSameNumber}`
+  );
 
-  // ON + Bút chì BẬT: tap số trước, tap ô trống -> phải thành GHI CHÚ, không
-  // phải đáp án chính thức (Digit First vẫn tôn trọng chế độ bút chì).
+  // Bấm liên tiếp 3 ô trống khác -- vì số 4 vẫn đang "armed", cả 3 ô đều
+  // phải được điền số 4 ngay, KHÔNG cần bấm lại nút số 4 giữa các lần.
+  board = await readBoard(page);
+  const [c1r, c1c] = findFirstEmptyCell(board);
+  await clickCell(page, c1r, c1c);
+  board = await readBoard(page);
+  const [c2r, c2c] = findFirstEmptyCell(board);
+  await clickCell(page, c2r, c2c);
+  board = await readBoard(page);
+  const [c3r, c3c] = findFirstEmptyCell(board);
+  await clickCell(page, c3r, c3c);
+  board = await readBoard(page);
+  await assert(
+    "Digit First ON: tapping 3 more empty cells in a row (without re-tapping the digit button) fills all 3 with the same armed digit",
+    board[c1r][c1c].isUserFilled === true &&
+      board[c1r][c1c].text === "4" &&
+      board[c2r][c2c].isUserFilled === true &&
+      board[c2r][c2c].text === "4" &&
+      board[c3r][c3c].isUserFilled === true &&
+      board[c3r][c3c].text === "4",
+    `cell1=${board[c1r][c1c].text} cell2=${board[c2r][c2c].text} cell3=${board[c3r][c3c].text}`
+  );
+
+  // Chọn 1 số KHÁC (5) -> số 4 hết "armed", từ giờ ô trống tiếp theo phải
+  // nhận số 5, không còn là 4.
+  board = await readBoard(page);
+  const [c4r, c4c] = findFirstEmptyCell(board);
+  await clickNum(page, 5);
+  await clickCell(page, c4r, c4c);
+  board = await readBoard(page);
+  await assert(
+    "Digit First ON: picking a different digit replaces the armed one for the next cell tapped",
+    board[c4r][c4c].isUserFilled === true && board[c4r][c4c].text === "5",
+    `isUserFilled=${board[c4r][c4c].isUserFilled} text="${board[c4r][c4c].text}"`
+  );
+
+  // ON + Bút chì BẬT: tap số trước, tap 2 ô trống liên tiếp -> cả 2 phải
+  // thành GHI CHÚ (không phải đáp án chính thức), và số vẫn giữ "armed"
+  // giữa 2 lần bấm ô (Digit First vẫn tôn trọng chế độ bút chì).
   await page.click("#btnPencil");
   board = await readBoard(page);
   let [noteR, noteC] = findFirstEmptyCell(board);
   await clickNum(page, 7);
   await clickCell(page, noteR, noteC);
   board = await readBoard(page);
+  // findFirstEmptyCell() chỉ loại given/user-filled, không biết ô (noteR,noteC)
+  // giờ đã có GHI CHÚ (vẫn "trống" theo nghĩa isUserFilled=false) -- phải loại
+  // tay ô đó ra, nếu không sẽ click trúng lại chính nó (tự bỏ ghi chú vừa thêm).
+  let [noteR2, noteC2] = findFirstEmptyCell(board, [[noteR, noteC]]);
+  await clickCell(page, noteR2, noteC2);
+  board = await readBoard(page);
   await assert(
-    "Digit First ON + Bút chì: tapping a digit then an empty cell adds a pencil note, not a committed answer",
+    "Digit First ON + Bút chì: tapping a digit then 2 empty cells in a row adds a pencil note to both, digit stays armed between them",
     board[noteR][noteC].isUserFilled === false &&
       board[noteR][noteC].hasNotes === true &&
-      board[noteR][noteC].notesText[6] === "7",
-    `isUserFilled=${board[noteR][noteC].isUserFilled} hasNotes=${board[noteR][noteC].hasNotes} notes=${JSON.stringify(board[noteR][noteC].notesText)}`
+      board[noteR][noteC].notesText[6] === "7" &&
+      board[noteR2][noteC2].isUserFilled === false &&
+      board[noteR2][noteC2].hasNotes === true &&
+      board[noteR2][noteC2].notesText[6] === "7",
+    `cell1 notes=${JSON.stringify(board[noteR][noteC].notesText)} cell2 notes=${JSON.stringify(board[noteR2][noteC2].notesText)}`
   );
   await page.click("#btnPencil"); // tắt lại bút chì cho sạch trạng thái
 

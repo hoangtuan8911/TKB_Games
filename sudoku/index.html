@@ -1383,13 +1383,20 @@ if (typeof document !== "undefined") {
       // "Digit First": nếu đang bật flow này VÀ đã có số đang được tô sáng
       // (tức người chơi vừa bấm số trước, chưa chọn ô) thì bấm vào 1 ô trống
       // lúc này = CHỐT LUÔN số đó vào ô này -- tái dùng toàn bộ inputNumber()
-      // (tôn trọng Bút chì, F12 tự xoá ghi chú liên quan, autosave, tự bỏ chọn
-      // sau khi nhập) bằng cách tạm chọn ô này rồi gọi inputNumber() như bình
-      // thường. Đây là flow THÊM, không thay thế flow "chọn Ô trước" cũ.
+      // (tôn trọng Bút chì, F12 tự xoá ghi chú liên quan, autosave) bằng cách
+      // tạm chọn ô này rồi gọi inputNumber() như bình thường. KHÁC với flow
+      // "chọn Ô trước" cũ: số vừa dùng vẫn GIỮ NGUYÊN trạng thái "đang chọn/
+      // armed" sau khi điền (không tự bỏ chọn như inputNumber() mặc định làm)
+      // -- để bấm tiếp nhiều ô khác cùng số này liên tục, tới khi người chơi
+      // tự chọn 1 số khác (hoặc bỏ chọn bằng cách bấm lại chính ô vừa điền).
       if (state.digitFirstMode && state.highlightNumber !== null) {
         const digit = state.highlightNumber;
         state.selected = { row, col };
-        inputNumber(digit);
+        inputNumber(digit); // tự renderBoard() + saveCurrentGame(), rồi auto-deselect số
+        state.highlightNumber = digit; // re-arm lại số -- Digit First không tự bỏ chọn số
+        state.highlightOriginCell = null;
+        state.selected = null;
+        renderBoard();
         return;
       }
 
