@@ -26,8 +26,12 @@ jobs:
       - name: Ghi commit + ngày giờ hiện tại vào dòng build-info
         run: |
           SHORT_SHA=$(git rev-parse --short HEAD)
-          # Định dạng đã chốt: dd-mmm-yyyy; HH:mm:ss (ví dụ 04-Dec-2026; 20:15:30), giờ UTC.
-          BUILD_DATE=$(LC_TIME=C date -u +"%d-%b-%Y; %H:%M:%S")
+          # Định dạng đã chốt: dd-mmm-yyyy; HH:mm:ss (ví dụ 04-Dec-2026; 20:15:30),
+          # giờ Việt Nam (UTC+7, Asia/Ho_Chi_Minh -- không có giờ mùa hè nên lệch
+          # cố định +7 giờ so với UTC). Dùng cộng giờ trực tiếp (+7 hours) thay vì
+          # đặt TZ=Asia/Saigon vì tên zone đó đã bị bỏ khỏi 1 số bản tzdata gần đây
+          # (chỉ còn Asia/Ho_Chi_Minh) -- cộng giờ trực tiếp không phụ thuộc tzdata.
+          BUILD_DATE=$(LC_TIME=C date -u -d '+7 hours' +"%d-%b-%Y; %H:%M:%S")
           NEW_TEXT="Cập nhật lần cuối: ${BUILD_DATE} · ${SHORT_SHA}"
           sed -i -E "s|(<div id=\"buildInfo\"[^>]*>)[^<]*(</div>)|\1${NEW_TEXT}\2|" sudoku/index.html
 
