@@ -15,9 +15,10 @@
     --user-color: #2563eb;
     --wrong-bg: #fecaca;
     --wrong-text: #b91c1c;
-    --selected-bg: #f59e0b;
-    --peer-bg: #fef08a;
-    --peer-note-bg: #fef9c3;
+    --selected-bg: #1d4ed8;
+    --region-bg: #fefebd;
+    --peer-bg: #b8e1fb;
+    --peer-note-bg: #c9eefe;
     --accent: #4f46e5;
     --accent-dark: #4338ca;
     --success: #16a34a;
@@ -235,6 +236,17 @@
   .btn-primary { background: var(--accent); }
   .btn-primary:hover:not(:disabled) { background: var(--accent-dark); }
   .btn-compact { padding: 8px 12px; font-size: 1rem; flex: 0 0 auto; }
+  /* Nút back hình tròn, giống ảnh tham khảo. */
+  #btnBackToSelect {
+    width: 36px;
+    height: 36px;
+    padding: 0;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(255, 255, 255, 0.12);
+  }
   .btn-success { background: var(--success); }
   .btn-success:hover:not(:disabled) { background: var(--success-dark); }
 
@@ -273,7 +285,7 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    background: #f8fafc;
+    background: #fdfcfb;
     border: 1px solid #cbd5e1;
     font-size: clamp(1rem, 3.2vw, 1.4rem);
     font-weight: 600;
@@ -288,20 +300,26 @@
 
   .cell.given {
     color: var(--given-color);
-    background: #e2e8f0;
+    background: #d1d1d1;
   }
   .cell.user-filled {
     color: var(--user-color);
   }
+  /* F11 (3 tầng) -- ô "gốc" đang chọn: xanh dương đậm, chữ trắng. */
   .cell.selected {
     background: var(--selected-bg) !important;
+    color: #ffffff !important;
   }
-  /* F11: tô sáng tất cả ô khác trên lưới đang chứa cùng 1 số. */
+  /* F11: mọi ô khác CÙNG hàng/cột/khối với ô gốc -> vàng nhạt. */
+  .cell.region-highlight {
+    background: var(--region-bg) !important;
+  }
+  /* F11: ô đã điền THẬT cùng giá trị với số đang tô sáng (ngoài vùng trên). */
   .cell.same-number {
     background: var(--peer-bg) !important;
   }
-  /* F11: ô chỉ có GHI CHÚ bút chì chứa số đó -> tô sáng mờ hơn ô đã điền thật,
-     để phân biệt "chỉ là ghi chú" với "đã điền chắc chắn". */
+  /* F11: ô chỉ có GHI CHÚ bút chì chứa số đó (ngoài vùng trên) -> tô mờ hơn
+     ô đã điền thật, để phân biệt "chỉ là ghi chú" với "đã điền chắc chắn". */
   .cell.same-number-note {
     background: var(--peer-note-bg) !important;
   }
@@ -335,6 +353,29 @@
     background: #fde68a;
     border-color: #f59e0b;
     color: #92400e;
+  }
+
+  /* Digit First: nút toggle nhỏ, sát góc phải, ngay trên bàn phím số. */
+  .numpad-toolbar {
+    flex: 0 0 auto;
+    display: flex;
+    justify-content: flex-end;
+    padding: 2px 10px 0;
+  }
+  .digit-first-btn {
+    padding: 5px 10px;
+    font-size: 0.68rem;
+    font-weight: 700;
+    border-radius: 7px;
+    border: 1.5px solid #cbd5e1;
+    background: #f1f5f9;
+    color: #475569;
+    cursor: pointer;
+  }
+  .digit-first-btn.active {
+    background: var(--selected-bg);
+    border-color: var(--selected-bg);
+    color: #ffffff;
   }
 
   /* F10: bàn phím số 1-9 — nằm ngay dưới lưới. */
@@ -515,6 +556,11 @@
     </div>
 
     <!-- F10 khối 2: bàn phím số 1-9 -->
+    <!-- "Digit First": bật thì chọn Số trước rồi chọn Ô, tắt thì chọn Ô trước
+         rồi chọn Số (flow cũ, không đổi). Đặt sát góc phải cạnh bàn phím số. -->
+    <div class="numpad-toolbar">
+      <button id="btnDigitFirst" class="btn digit-first-btn" type="button" title="Bật: chọn Số trước rồi chọn Ô. Tắt: chọn Ô trước rồi chọn Số (như cũ).">🔢 Digit First</button>
+    </div>
     <div class="numpad" id="numpad">
       <button class="num-btn" data-num="1" type="button"><span class="num-label">1</span><span class="num-count">0</span></button>
       <button class="num-btn" data-num="2" type="button"><span class="num-label">2</span><span class="num-count">0</span></button>
@@ -773,6 +819,7 @@ if (typeof document !== "undefined") {
       userGrid: null, // số người chơi điền chính thức (0 = chưa điền) — đây mới là đáp án được chấm
       notesGrid: null, // F9: mỗi ô là Array(10) bool, index 1-9 = có ghi chú số đó hay không
       pencilMode: false, // F9: true = đang ở chế độ ghi chú (bút chì)
+      digitFirstMode: false, // true = flow "chọn Số trước rồi chọn Ô" (thêm, không thay flow cũ)
       wrongCells: null,
       selected: null,
       highlightNumber: null, // F11: số đang được tô sáng (1-9) hoặc null
@@ -1018,6 +1065,12 @@ if (typeof document !== "undefined") {
     // F3: Toàn bộ ô gợi ý hiện xuyên suốt ván, không ẩn/flash.
     // F9: ô trống chưa có đáp án chính thức nhưng có ghi chú thì hiện lưới 3x3 mini.
     function renderBoard() {
+      // F11 (3 tầng): ô "gốc" đang chọn (given vừa click dùng highlightOriginCell,
+      // ô trống/đã điền vừa click dùng selected) -- dùng để tính vùng hàng/cột/khối
+      // cần tô vàng nhạt. null nếu không ở phase "playing" hoặc không có ô nào gốc.
+      const origin =
+        state.phase === "playing" ? state.highlightOriginCell || state.selected : null;
+
       for (let r = 0; r < 9; r++) {
         for (let c = 0; c < 9; c++) {
           const cell = cellEls[r][c];
@@ -1027,6 +1080,7 @@ if (typeof document !== "undefined") {
             "given",
             "user-filled",
             "locked",
+            "region-highlight",
             "same-number",
             "same-number-note"
           );
@@ -1064,26 +1118,37 @@ if (typeof document !== "undefined") {
             }
           }
 
-          if (
-            state.phase === "playing" &&
-            state.selected &&
-            state.selected.row === r &&
-            state.selected.col === c
-          ) {
-            cell.classList.add("selected");
-          }
+          // F11 (3 tầng), thứ tự ưu tiên:
+          // 1) chính ô gốc đang chọn -> xanh dương đậm, chữ trắng ("selected").
+          // 2) các ô khác CÙNG hàng/cột/khối với ô gốc -> vàng nhạt
+          //    ("region-highlight") -- áp dụng cho MỌI ô gốc, kể cả ô trống
+          //    (giúp thấy trước vùng bị giới hạn khi đang điền).
+          // 3) ô đã điền THẬT cùng giá trị với số đang tô sáng, nằm NGOÀI
+          //    vùng trên -> xanh nhạt ("same-number").
+          // 4) ô chỉ có GHI CHÚ bút chì chứa số đó, cũng nằm ngoài vùng trên
+          //    -> xanh nhạt hơn nữa ("same-number-note"), để phân biệt
+          //    "chắc chắn" với "chỉ là ghi chú".
+          const isOriginCell = origin && origin.row === r && origin.col === c;
+          const inRegion =
+            origin &&
+            !isOriginCell &&
+            (origin.row === r ||
+              origin.col === c ||
+              (Math.floor(origin.row / 3) === Math.floor(r / 3) &&
+                Math.floor(origin.col / 3) === Math.floor(c / 3)));
 
-          // F11: tô sáng ô cùng số. Ô "gốc" (vừa click, nếu có) hiện như ô
-          // đang chọn; mọi ô KHÁC đã điền THẬT cùng số hiện màu tô sáng rõ;
-          // ô chỉ có GHI CHÚ bút chì chứa số đó hiện màu tô sáng mờ hơn, để
-          // phân biệt "chắc chắn" với "chỉ là ghi chú".
-          if (state.highlightNumber !== null && value === state.highlightNumber) {
-            const isOrigin =
-              state.highlightOriginCell &&
-              state.highlightOriginCell.row === r &&
-              state.highlightOriginCell.col === c;
-            cell.classList.add(isOrigin ? "selected" : "same-number");
+          if (isOriginCell) {
+            cell.classList.add("selected");
+          } else if (inRegion) {
+            cell.classList.add("region-highlight");
           } else if (
+            state.phase === "playing" &&
+            state.highlightNumber !== null &&
+            value === state.highlightNumber
+          ) {
+            cell.classList.add("same-number");
+          } else if (
+            state.phase === "playing" &&
             state.highlightNumber !== null &&
             value === 0 &&
             notes &&
@@ -1102,6 +1167,7 @@ if (typeof document !== "undefined") {
     function setPlayingControlsEnabled(enabled) {
       document.getElementById("btnCheck").disabled = !enabled;
       document.getElementById("btnPencil").disabled = !enabled;
+      document.getElementById("btnDigitFirst").disabled = !enabled;
       document.querySelectorAll(".num-btn").forEach((b) => {
         b.disabled = !enabled;
       });
@@ -1109,6 +1175,10 @@ if (typeof document !== "undefined") {
 
     function updatePencilButtonUI() {
       document.getElementById("btnPencil").classList.toggle("active", state.pencilMode);
+    }
+
+    function updateDigitFirstButtonUI() {
+      document.getElementById("btnDigitFirst").classList.toggle("active", state.digitFirstMode);
     }
 
     function showMessage(text) {
@@ -1198,6 +1268,7 @@ if (typeof document !== "undefined") {
       state.userGrid = emptyGrid();
       state.notesGrid = emptyNotesGrid();
       state.pencilMode = false;
+      state.digitFirstMode = false;
       state.wrongCells = emptyBoolGrid();
       state.selected = null;
       state.highlightNumber = null;
@@ -1205,6 +1276,7 @@ if (typeof document !== "undefined") {
       state.phase = "playing";
       state.timerStartMs = Date.now();
       updatePencilButtonUI();
+      updateDigitFirstButtonUI();
 
       document.getElementById("diffLabel").textContent =
         "Mức " + diffInfo.label + " — " + gen.clueCount + " ô gợi ý";
@@ -1219,8 +1291,9 @@ if (typeof document !== "undefined") {
     }
 
     // F17: tiếp tục ván đã lưu dở của `diffKey`. Không khôi phục `pencilMode`
-    // (luôn bắt đầu lại ở OFF) và không khôi phục `wrongCells` (luôn bắt đầu
-    // lại ở trạng thái "chưa kiểm tra") -- xem ghi chú ở phần lưu (F18).
+    // hay `digitFirstMode` (luôn bắt đầu lại ở OFF) và không khôi phục
+    // `wrongCells` (luôn bắt đầu lại ở trạng thái "chưa kiểm tra") -- xem
+    // ghi chú ở phần lưu (F18).
     function resumeSavedGame(diffKey, saved) {
       state.difficulty = diffKey;
       clearAllTimers();
@@ -1232,6 +1305,7 @@ if (typeof document !== "undefined") {
       state.userGrid = saved.userGrid;
       state.notesGrid = saved.notesGrid;
       state.pencilMode = false;
+      state.digitFirstMode = false;
       state.wrongCells = emptyBoolGrid();
       state.selected = null;
       state.highlightNumber = null;
@@ -1239,6 +1313,7 @@ if (typeof document !== "undefined") {
       state.phase = "playing";
       state.timerStartMs = Date.now() - Math.max(0, saved.elapsedSeconds || 0) * 1000;
       updatePencilButtonUI();
+      updateDigitFirstButtonUI();
 
       const diffInfo = DIFFICULTIES[diffKey];
       const clueCount = countPuzzleClues(saved.puzzle);
@@ -1305,10 +1380,33 @@ if (typeof document !== "undefined") {
         return;
       }
 
+      // "Digit First": nếu đang bật flow này VÀ đã có số đang được tô sáng
+      // (tức người chơi vừa bấm số trước, chưa chọn ô) thì bấm vào 1 ô trống
+      // lúc này = CHỐT LUÔN số đó vào ô này -- tái dùng toàn bộ inputNumber()
+      // (tôn trọng Bút chì, F12 tự xoá ghi chú liên quan, autosave, tự bỏ chọn
+      // sau khi nhập) bằng cách tạm chọn ô này rồi gọi inputNumber() như bình
+      // thường. Đây là flow THÊM, không thay thế flow "chọn Ô trước" cũ.
+      if (state.digitFirstMode && state.highlightNumber !== null) {
+        const digit = state.highlightNumber;
+        state.selected = { row, col };
+        inputNumber(digit);
+        return;
+      }
+
       state.selected = { row, col };
       state.highlightNumber = null;
       state.highlightOriginCell = null;
       renderBoard();
+    }
+
+    // F11(a) MỞ RỘNG cho "Digit First": bật/tắt flow "chọn Số trước rồi chọn
+    // Ô". Không đụng flow "chọn Ô trước rồi chọn Số" cũ -- chỉ CHO PHÉP thêm
+    // 1 cách nhập mới: bấm số (chưa chọn ô, hoặc sau khi bỏ chọn) để "gắn"
+    // số đó, rồi bấm vào ô trống để điền/ghi chú ngay (xem selectCell()).
+    function toggleDigitFirstMode() {
+      if (state.phase !== "playing") return;
+      state.digitFirstMode = !state.digitFirstMode;
+      updateDigitFirstButtonUI();
     }
 
     // F4 + F9 + F11: chọn ô trước, bấm số sau — TRỪ các trường hợp đặc biệt:
@@ -1524,6 +1622,7 @@ if (typeof document !== "undefined") {
 
       document.getElementById("btnCheck").addEventListener("click", doCheck);
       document.getElementById("btnPencil").addEventListener("click", togglePencilMode);
+      document.getElementById("btnDigitFirst").addEventListener("click", toggleDigitFirstMode);
 
       document.getElementById("btnPlayAgainWin").addEventListener("click", () => {
         startFreshGameForDifficulty(state.difficulty);

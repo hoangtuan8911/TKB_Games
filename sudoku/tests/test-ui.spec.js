@@ -47,6 +47,7 @@ async function readBoard(page) {
         isUserFilled: cell.classList.contains("user-filled"),
         isWrong: cell.classList.contains("wrong"),
         isSelected: cell.classList.contains("selected"),
+        isRegionHighlight: cell.classList.contains("region-highlight"),
         isSameNumber: cell.classList.contains("same-number"),
         isSameNumberNote: cell.classList.contains("same-number-note"),
         hasNotes: !!cell.querySelector(".notes-grid"),
@@ -434,7 +435,13 @@ async function main() {
   await clickCell(page, emptyR, emptyC); // click the now-filled cell again
   board = await readBoard(page);
   const countsAfterFillWith5 = countDigitsFromBoard(board)[5];
-  const otherFivesHighlighted = board.flat().filter((c) => c.isSameNumber).length;
+  // F11 (3 tầng): mọi ô 5 KHÁC phải được tô sáng bằng 1 trong 2 cách --
+  // "same-number" (nằm NGOÀI hàng/cột/khối của ô gốc) hoặc "region-highlight"
+  // (nếu tình cờ cũng nằm TRONG vùng đó -- điền số ở đây không bị chặn trùng
+  // trước khi bấm "Kiểm tra" nên vẫn có thể xảy ra trùng số trong cùng vùng).
+  const otherFivesHighlighted = board
+    .flat()
+    .filter((c) => c.text === "5" && !c.isSelected && (c.isSameNumber || c.isRegionHighlight)).length;
   await assert(
     "F11(b): clicking an already-filled (non-given) cell highlights other cells with that number too",
     board[emptyR][emptyC].isSelected === true && otherFivesHighlighted === countsAfterFillWith5 - 1,
@@ -632,13 +639,16 @@ async function main() {
   await clickCell(page, originR, originC);
   board = await readBoard(page);
   const noteCellClickCase = board[pencilHlR][pencilHlC];
+  // Ô ghi chú phải được tô sáng: "same-number-note" (nhạt hơn) nếu nằm NGOÀI
+  // vùng hàng/cột/khối của ô gốc, hoặc "region-highlight" (vàng nhạt) nếu
+  // tình cờ nằm TRONG vùng đó -- vùng luôn ưu tiên hơn ghi chú trùng số.
   await assert(
-    "F11(b) extension: clicking a cell with the real digit still shows the note-only cell with the paler highlight",
+    "F11(b) extension: clicking a cell with the real digit still shows the note-only cell with a highlight",
     board[originR][originC].isSelected === true &&
-      noteCellClickCase.isSameNumberNote === true &&
       noteCellClickCase.isSelected === false &&
-      noteCellClickCase.isSameNumber === false,
-    `origin.selected=${board[originR][originC].isSelected} noteCell: selected=${noteCellClickCase.isSelected} sameNumber=${noteCellClickCase.isSameNumber} sameNumberNote=${noteCellClickCase.isSameNumberNote}`
+      noteCellClickCase.isSameNumber === false &&
+      (noteCellClickCase.isSameNumberNote === true || noteCellClickCase.isRegionHighlight === true),
+    `origin.selected=${board[originR][originC].isSelected} noteCell: selected=${noteCellClickCase.isSelected} sameNumber=${noteCellClickCase.isSameNumber} sameNumberNote=${noteCellClickCase.isSameNumberNote} region=${noteCellClickCase.isRegionHighlight}`
   );
 
   // Clean up the scratch pencil note so it doesn't interfere with the F12 test below.
@@ -1048,6 +1058,136 @@ async function main() {
     "F17/F18: after winning, that difficulty no longer shows the 'in-progress' badge (its save was cleared)",
     mediumBadgeAfterWin === true
   );
+
+  // ========================================================================
+  // F11 (3 tầng) MỞ RỘNG: chọn 1 ô (trống hoặc đã có số) phải tô vàng nhạt
+  // toàn bộ hàng + cột + khối 3x3 chứa nó (trừ chính ô đó, luôn là "selected"
+  // xanh dương đậm). Union hàng+cột+khối của 1 ô (trừ chính nó) luôn có đúng
+  // 20 ô khác trên lưới 9x9 -- đây là bất biến hình học, không phụ thuộc đề.
+  // ========================================================================
+  await startFreshDifficulty(page, "medium");
+  board = await readBoard(page);
+  const [regionR, regionC] = findFirstEmptyCell(board);
+  await clickCell(page, regionR, regionC);
+  board = await readBoard(page);
+  let regionCount = 0;
+  let regionMismatch = false;
+  for (let r = 0; r < 9; r++) {
+    for (let c = 0; c < 9; c++) {
+      if (r === regionR && c === regionC) continue;
+      const expectRegion =
+        r === regionR ||
+        c === regionC ||
+        (Math.floor(r / 3) === Math.floor(regionR / 3) && Math.floor(c / 3) === Math.floor(regionC / 3));
+      if (board[r][c].isRegionHighlight) {
+        regionCount++;
+        if (!expectRegion) regionMismatch = true;
+      } else if (expectRegion) {
+        regionMismatch = true;
+      }
+    }
+  }
+  await assert(
+    "F11 region: selecting a cell highlights exactly its row+column+block (20 other cells), nothing else",
+    board[regionR][regionC].isSelected === true && regionCount === 20 && !regionMismatch,
+    `selected=${board[regionR][regionC].isSelected} regionCount=${regionCount} mismatch=${regionMismatch}`
+  );
+
+  // A cell clearly outside the region (different row, different column, different box)
+  // must show neither "selected" nor "region-highlight".
+  const farR = (regionR + 4) % 9;
+  const farC = (regionC + 4) % 9;
+  const isFarOutsideBox =
+    Math.floor(farR / 3) !== Math.floor(regionR / 3) || Math.floor(farC / 3) !== Math.floor(regionC / 3);
+  await assert(
+    "F11 region: a cell outside the row/column/block of the selected cell is not region-highlighted",
+    isFarOutsideBox && board[farR][farC].isRegionHighlight === false && board[farR][farC].isSelected === false,
+    `farCell=(${farR},${farC}) isFarOutsideBox=${isFarOutsideBox} regionHighlight=${board[farR][farC].isRegionHighlight} selected=${board[farR][farC].isSelected}`
+  );
+
+  // ========================================================================
+  // "Digit First": nút toggle thêm flow "chọn Số trước rồi chọn Ô", KHÔNG
+  // thay thế flow cũ "chọn Ô trước rồi chọn Số".
+  // ========================================================================
+  await startFreshDifficulty(page, "medium");
+  const digitFirstInactiveAtStart = await page.evaluate(
+    () => !document.getElementById("btnDigitFirst").classList.contains("active")
+  );
+  await assert(
+    "Digit First: toggle starts OFF on a fresh game",
+    digitFirstInactiveAtStart === true
+  );
+
+  // OFF (flow cũ): tap số trước (chỉ xem), rồi tap ô trống -> ô đó CHỈ được
+  // chọn, KHÔNG bị điền số đã tap trước đó.
+  board = await readBoard(page);
+  let [offR, offC] = findFirstEmptyCell(board);
+  await clickNum(page, 4);
+  await clickCell(page, offR, offC);
+  board = await readBoard(page);
+  await assert(
+    "Digit First OFF: tapping a digit then an empty cell only selects the cell (old select-first flow unchanged)",
+    board[offR][offC].isSelected === true && board[offR][offC].isUserFilled === false,
+    `isSelected=${board[offR][offC].isSelected} isUserFilled=${board[offR][offC].isUserFilled} text="${board[offR][offC].text}"`
+  );
+
+  // Bắt đầu ván mới sạch (Xoá không bỏ chọn ô, nên dọn trạng thái bằng cách
+  // vào ván mới thay vì cố "dọn tay" -- tránh để sót state.selected cũ).
+  await startFreshDifficulty(page, "medium");
+
+  // Bật Digit First.
+  await page.click("#btnDigitFirst");
+  await page.waitForTimeout(30);
+  const digitFirstActiveAfterToggle = await page.evaluate(
+    () => document.getElementById("btnDigitFirst").classList.contains("active")
+  );
+  await assert(
+    "Digit First: clicking the toggle turns it ON (active style)",
+    digitFirstActiveAfterToggle === true
+  );
+
+  // ON: tap số 4 trước (chưa chọn ô) -> chỉ tô sáng xem (F11a), chưa điền gì.
+  board = await readBoard(page);
+  let [onR, onC] = findFirstEmptyCell(board);
+  await clickNum(page, 4);
+  board = await readBoard(page);
+  await assert(
+    "Digit First ON: tapping a digit alone still only highlights (view-only), nothing filled yet",
+    board.flat().every((c) => c.isUserFilled === false || c.text !== "4" || c.isGiven)
+  );
+
+  // ON: rồi tap vào 1 ô trống -> CHỐT LUÔN số 4 vào ô đó (flow mới), và tự
+  // bỏ chọn ngay sau khi điền (giữ đúng hành vi auto-deselect đã có).
+  await clickCell(page, onR, onC);
+  board = await readBoard(page);
+  await assert(
+    "Digit First ON: tapping an empty cell right after arming a digit fills that cell with the armed digit",
+    board[onR][onC].isUserFilled === true && board[onR][onC].text === "4",
+    `isUserFilled=${board[onR][onC].isUserFilled} text="${board[onR][onC].text}"`
+  );
+  const selectedAfterDigitFirstFill = board.flat().filter((c) => c.isSelected).length;
+  await assert(
+    "Digit First ON: the cell auto-deselects right after being filled (same as the normal select-first flow)",
+    selectedAfterDigitFirstFill === 0,
+    `selectedCount=${selectedAfterDigitFirstFill}`
+  );
+
+  // ON + Bút chì BẬT: tap số trước, tap ô trống -> phải thành GHI CHÚ, không
+  // phải đáp án chính thức (Digit First vẫn tôn trọng chế độ bút chì).
+  await page.click("#btnPencil");
+  board = await readBoard(page);
+  let [noteR, noteC] = findFirstEmptyCell(board);
+  await clickNum(page, 7);
+  await clickCell(page, noteR, noteC);
+  board = await readBoard(page);
+  await assert(
+    "Digit First ON + Bút chì: tapping a digit then an empty cell adds a pencil note, not a committed answer",
+    board[noteR][noteC].isUserFilled === false &&
+      board[noteR][noteC].hasNotes === true &&
+      board[noteR][noteC].notesText[6] === "7",
+    `isUserFilled=${board[noteR][noteC].isUserFilled} hasNotes=${board[noteR][noteC].hasNotes} notes=${JSON.stringify(board[noteR][noteC].notesText)}`
+  );
+  await page.click("#btnPencil"); // tắt lại bút chì cho sạch trạng thái
 
   await browser.close();
 
