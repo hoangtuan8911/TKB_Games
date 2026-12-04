@@ -1,0 +1,43 @@
+name: Update build-info line
+
+# Giữ dòng "Cập nhật lần cuối" ở trang chủ (sudoku/index.html, #buildInfo)
+# luôn khớp với commit/ngày mới nhất, mà không cần ai sửa tay. Chạy sau mỗi
+# lần push vào main: ghi lại đúng commit + ngày build thẳng vào index.html
+# (không fetch file ngoài ở runtime -- app vẫn là 1 file HTML tự chứa, mở
+# trực tiếp bằng file:// vẫn hoạt động bình thường), rồi commit lại.
+#
+# Commit tự động dùng message có "[skip ci]" để KHÔNG tự kích hoạt lại chính
+# workflow này (tránh lặp vô hạn). Vì vậy job cũng bỏ qua khi commit kích
+# hoạt nó đã có "[skip ci]" (phòng trường hợp ai đó push tay kèm tag đó).
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: write
+
+jobs:
+  update-build-info:
+    if: "!contains(github.event.head_commit.message, '[skip ci]')"
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Ghi commit + ngày hiện tại vào dòng build-info
+        run: |
+          SHORT_SHA=$(git rev-parse --short HEAD)
+          BUILD_DATE=$(date -u +%d/%m/%Y)
+          NEW_TEXT="Cập nhật lần cuối: ${BUILD_DATE} · ${SHORT_SHA}"
+          sed -i -E "s|(<div id=\"buildInfo\"[^>]*>)[^<]*(</div>)|\1${NEW_TEXT}\2|" sudoku/index.html
+
+      - name: Commit nếu có thay đổi
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          if ! git diff --quiet -- sudoku/index.html; then
+            git add sudoku/index.html
+            git commit -m "chore: update build-info line [skip ci]"
+            git push
+          else
+            echo "Không có thay đổi, bỏ qua commit."
+          fi
