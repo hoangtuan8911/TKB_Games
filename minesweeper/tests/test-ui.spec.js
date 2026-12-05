@@ -198,6 +198,44 @@ async function main() {
     JSON.stringify(lose)
   );
 
+  const loseViewAgain = await page.evaluate(() => {
+    const btn = document.getElementById("btnViewAgain");
+    if (!btn) return { hasBtn: false };
+    btn.click();
+    const st = window.__minesweeperTest.getState();
+    const openedBefore = st.opened.map((row) => row.slice());
+    // Thử mở ô khác — phase lost phải bỏ qua
+    window.__minesweeperTest.revealCell(0, 0);
+    window.__minesweeperTest.toggleFlag(0, 1);
+    const after = window.__minesweeperTest.getState();
+    let unchanged = true;
+    for (let r = 0; r < openedBefore.length; r++) {
+      for (let c = 0; c < openedBefore[r].length; c++) {
+        if (openedBefore[r][c] !== after.opened[r][c]) unchanged = false;
+      }
+    }
+    return {
+      hasBtn: true,
+      overlayHidden: document.getElementById("endOverlay").classList.contains("hidden"),
+      phase: after.phase,
+      modeDisabled: document.getElementById("btnModeOpen").disabled,
+      newGamePresent: !!document.getElementById("btnNewGame"),
+      unchanged,
+      msg: document.getElementById("message").textContent,
+    };
+  });
+  await assert(
+    "Xem lại (thua): đóng popup, giữ board kết quả, không chỉnh, 🔁 trên toolbar",
+    loseViewAgain.hasBtn &&
+      loseViewAgain.overlayHidden &&
+      loseViewAgain.phase === "lost" &&
+      loseViewAgain.modeDisabled &&
+      loseViewAgain.newGamePresent &&
+      loseViewAgain.unchanged &&
+      /xem lại/i.test(loseViewAgain.msg || ""),
+    JSON.stringify(loseViewAgain)
+  );
+
   // Win + best times persist
   const win = await page.evaluate(() => {
     const t = window.__minesweeperTest;
@@ -239,6 +277,39 @@ async function main() {
       win.remaining === 0 &&
       win.best.includes(42),
     JSON.stringify(win)
+  );
+
+  const winViewAgain = await page.evaluate(() => {
+    document.getElementById("btnViewAgain").click();
+    const st = window.__minesweeperTest.getState();
+    const flaggedBefore = st.flagged.map((row) => row.slice());
+    const openedBefore = st.opened.map((row) => row.slice());
+    window.__minesweeperTest.toggleFlag(0, 0);
+    window.__minesweeperTest.revealCell(1, 1);
+    const after = window.__minesweeperTest.getState();
+    let unchanged = true;
+    for (let r = 0; r < flaggedBefore.length; r++) {
+      for (let c = 0; c < flaggedBefore[r].length; c++) {
+        if (flaggedBefore[r][c] !== after.flagged[r][c]) unchanged = false;
+        if (openedBefore[r][c] !== after.opened[r][c]) unchanged = false;
+      }
+    }
+    return {
+      overlayHidden: document.getElementById("endOverlay").classList.contains("hidden"),
+      phase: after.phase,
+      modeDisabled: document.getElementById("btnModeFlag").disabled,
+      newGamePresent: !!document.getElementById("btnNewGame"),
+      unchanged,
+    };
+  });
+  await assert(
+    "Xem lại (thắng): đóng popup, giữ board, không chỉnh, 🔁 trên toolbar",
+    winViewAgain.overlayHidden &&
+      winViewAgain.phase === "won" &&
+      winViewAgain.modeDisabled &&
+      winViewAgain.newGamePresent &&
+      winViewAgain.unchanged,
+    JSON.stringify(winViewAgain)
   );
 
   await page.reload();

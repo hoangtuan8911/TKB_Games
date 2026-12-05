@@ -340,7 +340,8 @@
       <h2 id="endTitle">🎉 Thắng!</h2>
       <p>Thời gian: <strong id="endTime">00:00</strong></p>
       <p id="endBestNote" class="hidden" style="font-size:0.88rem;color:#0f766e;"></p>
-      <button id="btnPlayAgain" class="btn btn-primary" type="button">Chơi lại</button>
+      <button id="btnViewAgain" class="btn btn-primary" type="button">👁 Xem lại</button>
+      <button id="btnPlayAgain" class="btn" type="button">Chơi lại</button>
       <button id="btnBackFromEnd" class="btn" type="button">Về trang Minesweeper</button>
     </div>
   </div>
@@ -708,6 +709,7 @@
         note.classList.add("hidden");
       }
       document.getElementById("endOverlay").classList.remove("hidden");
+      setPlayingControlsEnabled(false);
       setMessage("Thắng!");
       renderBoard();
       renderBestList();
@@ -724,6 +726,7 @@
     document.getElementById("endTime").textContent = formatTime(state.elapsedSec);
     document.getElementById("endBestNote").classList.add("hidden");
     document.getElementById("endOverlay").classList.remove("hidden");
+    setPlayingControlsEnabled(false);
     setMessage("Dính mìn!");
     renderBoard();
   }
@@ -804,6 +807,8 @@
     state.explodedC = -1;
     document.getElementById("timerDisplay").textContent = "00:00";
     document.getElementById("endOverlay").classList.add("hidden");
+    setPlayingControlsEnabled(true);
+    setMode("open");
     setMessage("");
     updateMineDisplay();
     renderBoard();
@@ -880,9 +885,15 @@
   }
 
   function setMode(mode) {
+    if (state.phase === "won" || state.phase === "lost") return;
     state.mode = mode;
     document.getElementById("btnModeOpen").classList.toggle("active", mode === "open");
     document.getElementById("btnModeFlag").classList.toggle("active", mode === "flag");
+  }
+
+  function setPlayingControlsEnabled(enabled) {
+    document.getElementById("btnModeOpen").disabled = !enabled;
+    document.getElementById("btnModeFlag").disabled = !enabled;
   }
 
   function openHelp() {
@@ -1081,6 +1092,15 @@
   document.getElementById("btnStart").addEventListener("click", showGame);
   document.getElementById("btnBackHome").addEventListener("click", showHome);
   document.getElementById("btnNewGame").addEventListener("click", resetGame);
+  // Xem lại: đóng popup, giữ board kết quả (phase won/lost → không mở/cắm cờ). Chơi lại qua 🔁.
+  document.getElementById("btnViewAgain").addEventListener("click", () => {
+    document.getElementById("endOverlay").classList.add("hidden");
+    setMessage(
+      state.phase === "won"
+        ? "Đang xem lại — nhấn 🔁 để chơi ván mới"
+        : "Đang xem lại kết quả — nhấn 🔁 để chơi ván mới"
+    );
+  });
   document.getElementById("btnPlayAgain").addEventListener("click", () => {
     document.getElementById("endOverlay").classList.add("hidden");
     resetGame();

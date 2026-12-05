@@ -1338,6 +1338,56 @@ async function main() {
     `before=${historyCountBeforeCleanWin} after=${historyAfterCleanWin.length} lastEntry=${JSON.stringify(lastCleanHistoryEntry)}`
   );
 
+  // Xem lại: đóng popup, giữ board kết quả (phase=won → không chỉnh); 🔁 vẫn trên toolbar.
+  const viewAgainBtnVisible = await page.evaluate(() => {
+    const btn = document.getElementById("btnViewAgainWin");
+    return !!(btn && !document.getElementById("winOverlay").classList.contains("hidden"));
+  });
+  await assert("Xem lại: nút có trên popup thắng", viewAgainBtnVisible);
+  await page.click("#btnViewAgainWin");
+  await page.waitForTimeout(40);
+  const afterViewAgain = await page.evaluate(() => {
+    const overlayHidden = document.getElementById("winOverlay").classList.contains("hidden");
+    const appVisible = !document.getElementById("app").classList.contains("hidden");
+    const checkDisabled = document.getElementById("btnCheck").disabled;
+    const numsDisabled = Array.from(document.querySelectorAll(".num-btn")).every((b) => b.disabled);
+    const newGamePresent = !!document.getElementById("btnNewGame");
+    const msg = document.getElementById("message").textContent || "";
+    // Snapshot board trước khi thử chỉnh
+    const before = Array.from(document.querySelectorAll("#board .cell")).map((c) => c.textContent.trim());
+    // Thử chọn ô + gõ số (controls đã disabled / phase won)
+    const cell = document.querySelector("#board .cell:not(.given)");
+    if (cell) cell.click();
+    const numBtn = document.querySelector(".num-btn:not([disabled])") || document.querySelector(".num-btn");
+    if (numBtn) numBtn.click();
+    const after = Array.from(document.querySelectorAll("#board .cell")).map((c) => c.textContent.trim());
+    const unchanged = before.length === after.length && before.every((v, i) => v === after[i]);
+    return {
+      overlayHidden,
+      appVisible,
+      checkDisabled,
+      numsDisabled,
+      newGamePresent,
+      unchanged,
+      msgHasReview: /xem lại/i.test(msg),
+    };
+  });
+  await assert(
+    "Xem lại: đóng popup, giữ board thắng, không chỉnh được, 🔁 vẫn trên toolbar",
+    afterViewAgain.overlayHidden === true &&
+      afterViewAgain.appVisible === true &&
+      afterViewAgain.checkDisabled === true &&
+      afterViewAgain.numsDisabled === true &&
+      afterViewAgain.newGamePresent === true &&
+      afterViewAgain.unchanged === true &&
+      afterViewAgain.msgHasReview === true,
+    JSON.stringify(afterViewAgain)
+  );
+  // Mở lại popup để các bước sau vẫn dùng btnBackToSelectFromWin như trước
+  await page.evaluate(() => {
+    document.getElementById("winOverlay").classList.remove("hidden");
+  });
+
   await page.click("#btnBackToSelectFromWin");
   await page.waitForTimeout(50);
   const historyRowCountOnSelect = await page.evaluate(

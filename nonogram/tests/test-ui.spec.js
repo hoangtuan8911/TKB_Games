@@ -473,6 +473,56 @@ async function main() {
   );
   await assert("filling the full solution auto-wins", winVisible);
 
+  const viewAgainPresent = await page.evaluate(() => !!document.getElementById("btnViewAgainWin"));
+  await assert("Xem lại: nút có trên popup thắng", viewAgainPresent);
+  await page.click("#btnViewAgainWin");
+  await page.waitForTimeout(40);
+  const afterViewAgain = await page.evaluate(() => {
+    const st = window.__nonogramTest.getState();
+    const overlayHidden = document.getElementById("winOverlay").classList.contains("hidden");
+    const appVisible = !document.getElementById("app").classList.contains("hidden");
+    const paintDisabled = document.getElementById("btnModePaint").disabled;
+    const checkDisabled = document.getElementById("btnCheck").disabled;
+    const newGamePresent = !!document.getElementById("btnNewGame");
+    const before = st.player.map((row) => row.slice());
+    // Thử tô lại một ô — phase won phải bỏ qua
+    window.__nonogramTest.tryApplyCell
+      ? window.__nonogramTest.tryApplyCell(0, 0, 1, { allowToggle: true })
+      : null;
+    // fallback: click cell
+    const td = document.querySelector("td.cell[data-row='0'][data-col='0']");
+    if (td) td.click();
+    const after = window.__nonogramTest.getState().player;
+    let unchanged = true;
+    for (let r = 0; r < before.length; r++) {
+      for (let c = 0; c < before[r].length; c++) {
+        if (before[r][c] !== after[r][c]) unchanged = false;
+      }
+    }
+    return {
+      overlayHidden,
+      appVisible,
+      phase: st.phase,
+      paintDisabled,
+      checkDisabled,
+      newGamePresent,
+      unchanged,
+    };
+  });
+  await assert(
+    "Xem lại: đóng popup, giữ board thắng, không chỉnh được, 🔁 vẫn trên toolbar",
+    afterViewAgain.overlayHidden &&
+      afterViewAgain.appVisible &&
+      afterViewAgain.phase === "won" &&
+      afterViewAgain.paintDisabled &&
+      afterViewAgain.checkDisabled &&
+      afterViewAgain.newGamePresent &&
+      afterViewAgain.unchanged,
+    JSON.stringify(afterViewAgain)
+  );
+  // Mở lại popup để giữ flow test cũ (back từ win)
+  await page.evaluate(() => document.getElementById("winOverlay").classList.remove("hidden"));
+
   await page.click("#btnBackFromWin");
   const backSelect = await page.evaluate(
     () => !document.getElementById("selectScreen").classList.contains("hidden")

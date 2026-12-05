@@ -814,7 +814,8 @@
       <p>Thời gian: <strong id="winTime"></strong></p>
       <p>Điểm số: <strong id="winScore"></strong></p>
       <p id="winHistoryNote" class="win-history-note hidden">⚠️ Ván này đã dùng Kiểm tra hoặc Gợi ý nên KHÔNG được lưu vào lịch sử thành tích.</p>
-      <button id="btnPlayAgainWin" class="btn btn-primary" type="button">Chơi lại (ván mới)</button>
+      <button id="btnViewAgainWin" class="btn btn-primary" type="button">👁 Xem lại</button>
+      <button id="btnPlayAgainWin" class="btn" style="background:var(--secondary);" type="button">Chơi lại (ván mới)</button>
       <button id="btnBackToSelectFromWin" class="btn" style="background:var(--secondary);" type="button">Về màn chọn mức</button>
     </div>
   </div>
@@ -2959,6 +2960,12 @@ if (typeof document !== "undefined") {
       document.getElementById("btnModeDigits").addEventListener("click", () => setDigitFirstMode(true));
       document.getElementById("btnModeCell").addEventListener("click", () => setDigitFirstMode(false));
 
+      // Xem lại: đóng popup, giữ board kết quả cuối (phase=won → không chỉnh).
+      // Chơi lại / ván mới vẫn dùng nút 🔁 trên toolbar (hoặc nút trong popup).
+      document.getElementById("btnViewAgainWin").addEventListener("click", () => {
+        hideWinOverlay();
+        showMessage("Đang xem lại — nhấn 🔁 để chơi ván mới");
+      });
       document.getElementById("btnPlayAgainWin").addEventListener("click", () => {
         startFreshGameForDifficulty(state.difficulty);
       });
