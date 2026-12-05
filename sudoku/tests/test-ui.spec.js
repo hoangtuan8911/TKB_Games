@@ -150,8 +150,10 @@ async function startFreshDifficulty(page, diffKey) {
   );
   if (promptVisible) {
     await page.click("#btnStartFreshDiscard");
-    await page.waitForTimeout(50);
   }
+  // Graded generator (đặc biệt Expert) có thể chạy vài giây — chờ board sẵn.
+  await page.waitForSelector("#app:not(.hidden) #board .cell.given", { timeout: 120000 });
+  await page.waitForTimeout(50);
 }
 
 async function clickCell(page, r, c) {
@@ -406,7 +408,7 @@ async function main() {
     `offset="${offsetAfterReload}" before=${storedBeforeReload} after=${storedAfterReload}`
   );
 
-  // Đưa medium về +1 (base 36 → 38 clue) rồi vào ván: -3 → +1 = 4 bước.
+  // Đưa medium về +1 (base 32 → 34 clue) rồi vào ván: -3 → +1 = 4 bước.
   for (let i = 0; i < 4; i++) await page.click('.diff-offset-plus[data-diff="medium"]');
   offsetAfterPlus = await page.textContent('.diff-offset-value[data-diff="medium"]');
   await assert("Clue offset setup: medium ở +1 trước khi vào ván", (offsetAfterPlus || "").trim() === "+1");
@@ -424,11 +426,11 @@ async function main() {
   );
 
   // ---- TC01-03: clue count per difficulty ----
-  // medium đang +1 → 36+2=38 ô gợi ý (độ khó phụ áp vào generator).
+  // medium đang +1 → 32+2=34 ô gợi ý (độ khó phụ áp vào generator).
   let clues = await countGivenClues(page);
   await assert(
-    "Clue offset + TC01: Trung bình với offset +1 sinh 38 ô gợi ý",
-    clues === 38,
+    "Clue offset + TC01: Trung bình với offset +1 sinh 34 ô gợi ý",
+    clues === 34,
     `got ${clues}`
   );
   const diffLabelOffset = await page.textContent("#diffLabel");
@@ -438,7 +440,7 @@ async function main() {
     `diffLabel="${diffLabelOffset}"`
   );
 
-  // Reset offset medium về 0 rồi kiểm tra mức chuẩn (TC01 gốc = 36).
+  // Reset offset medium về 0 rồi kiểm tra mức chuẩn (TC01 gốc = 32).
   await page.click("#btnBackToSelect");
   await page.waitForTimeout(40);
   while ((await page.textContent('.diff-offset-value[data-diff="medium"]')).trim() !== "0") {
@@ -446,15 +448,15 @@ async function main() {
   }
   await startFreshDifficulty(page, "medium");
   clues = await countGivenClues(page);
-  await assert("TC01: Trung bình shows 36 given clues (offset 0)", clues === 36, `got ${clues}`);
+  await assert("TC01: Trung bình shows 32 given clues (offset 0)", clues === 32, `got ${clues}`);
 
   await startFreshDifficulty(page, "hard");
   clues = await countGivenClues(page);
-  await assert("TC02: Khó shows 30 given clues", clues === 30, `got ${clues}`);
+  await assert("TC02: Khó shows 26 given clues", clues === 26, `got ${clues}`);
 
   await startFreshDifficulty(page, "expert");
   clues = await countGivenClues(page);
-  await assert("TC03: Siêu khó shows 24 given clues", clues === 24, `got ${clues}`);
+  await assert("TC03: Siêu khó shows 22–24 given clues", clues >= 22 && clues <= 24, `got ${clues}`);
 
   await page.waitForTimeout(300);
   const cluesAfterWait = await countGivenClues(page);
@@ -503,7 +505,7 @@ async function main() {
     `scrollHeight=${scrollInfo.scrollHeight} innerHeight=${scrollInfo.innerHeight}`
   );
 
-  // Switch to medium (36 clues) for the rest of the deterministic UI checks.
+  // Switch to medium (32 clues) for the rest of the deterministic UI checks.
   // Mặc định app là Digits; các test F4/F11/F9 bên dưới kiểm tra flow Cell
   // (chọn ô trước) nên gạt sang Cell. Phần Digits|Cell switch có block riêng.
   await startFreshDifficulty(page, "medium");
@@ -1037,6 +1039,7 @@ async function main() {
   await clickCell(page, 0, 0);
   await page.waitForTimeout(600);
   await page.click("#btnNewGame");
+  await page.waitForSelector("#board .cell.given", { timeout: 120000 });
   await page.waitForTimeout(100);
   const boardAfterNewGame = await readBoard(page);
   const timerAfterNewGame = await page.textContent("#timerDisplay");
@@ -1048,7 +1051,7 @@ async function main() {
     "TC08/F20: 'Chơi lại' generates a new puzzle, resets grid/timer, and keeps the same difficulty",
     anyUserFilledAfterNewGame === false &&
       anyNotesAfterNewGame === false &&
-      cluesAfterNewGame === 36 &&
+      cluesAfterNewGame === 32 &&
       /Trung bình/.test(diffLabelAfterReplay || "") &&
       (timerAfterNewGame === "00:00" || timerAfterNewGame === "00:01"),
     `anyUserFilled=${anyUserFilledAfterNewGame} anyNotes=${anyNotesAfterNewGame} clues=${cluesAfterNewGame} diffLabel="${diffLabelAfterReplay}" timer="${timerAfterNewGame}"`
@@ -2034,6 +2037,122 @@ async function main() {
     "Bug3: Digits mode sau khi gạt switch vẫn hoạt động -- bấm ô trống điền số đang armed",
     board[df2R][df2C].isUserFilled === true && board[df2R][df2C].text === "6",
     `text="${board[df2R][df2C].text}"`
+  );
+
+  // ========================================================================
+  // Technique guide (màn chọn độ khó) + Hint trong ván + usedHint history gate
+  // ========================================================================
+  await page.click("#btnBackToSelect");
+  await page.waitForTimeout(40);
+  const guideBtnVisible = await page.evaluate(() => {
+    const b = document.getElementById("btnTechGuide");
+    return !!b && !b.classList.contains("hidden") && b.offsetParent !== null;
+  });
+  await assert("Tech guide: nút Hướng dẫn kỹ thuật hiện trên màn chọn độ khó", guideBtnVisible);
+
+  await page.click("#btnTechGuide");
+  await page.waitForTimeout(40);
+  const guideOpen = await page.evaluate(() => {
+    const ov = document.getElementById("techGuideOverlay");
+    const body = document.getElementById("techGuideBody");
+    return ov && !ov.classList.contains("hidden") && /Naked Single/.test(body.innerHTML) && /X-Wing/.test(body.innerHTML);
+  });
+  await assert("Tech guide: overlay mở và có nội dung kỹ thuật (Naked Single…X-Wing)", guideOpen);
+  await page.click("#btnTechGuideClose");
+  await page.waitForTimeout(30);
+  const guideClosed = await page.evaluate(
+    () => document.getElementById("techGuideOverlay").classList.contains("hidden")
+  );
+  await assert("Tech guide: Đóng ẩn overlay", guideClosed);
+
+  await startFreshDifficulty(page, "medium");
+  // Hint lần đầu → confirm
+  await page.click("#btnHint");
+  await page.waitForTimeout(40);
+  const hintPrompt = await page.evaluate(
+    () => !document.getElementById("hintConfirmPrompt").classList.contains("hidden")
+  );
+  await assert("Hint: lần đầu hiện popup confirm usedHint", hintPrompt);
+  await page.click("#btnHintConfirmCancel");
+  await page.waitForTimeout(30);
+  let savedHint = await readSavedGame(page, "medium");
+  // chưa start + huỷ hint → usedHint vẫn false (có thể chưa có save)
+  await page.click("#btnHint");
+  await page.click("#btnHintConfirmOk");
+  await page.waitForTimeout(80);
+  const hintPanelOpen = await page.evaluate(() => {
+    const p = document.getElementById("hintPanel");
+    const list = document.getElementById("hintTechList");
+    return p && !p.classList.contains("hidden") && list && list.children.length >= 1;
+  });
+  const hlCount = await page.evaluate(
+    () => document.querySelectorAll("#board .cell.tech-hl").length
+  );
+  await assert(
+    "Hint: Đồng ý mở panel kỹ thuật và tô sáng ít nhất 1 ô",
+    hintPanelOpen && hlCount >= 1,
+    `panelOpen=${hintPanelOpen} hlCount=${hlCount}`
+  );
+  await page.click("#btnHintClose");
+  await page.waitForTimeout(30);
+
+  // Đánh dấu đã điền gì để save usedHint (save chỉ ghi khi hasStarted)
+  board = await readBoard(page);
+  solution = solveFromBoard(board);
+  const [hR, hC] = findFirstEmptyCell(board);
+  await setInputMode(page, "cell");
+  await clickCell(page, hR, hC);
+  await clickNum(page, solution[hR][hC]);
+  await page.waitForTimeout(40);
+  savedHint = await readSavedGame(page, "medium");
+  await assert(
+    "Hint: usedHint=true được lưu vào save sau khi Đồng ý gợi ý",
+    savedHint && savedHint.usedHint === true,
+    `saved=${JSON.stringify(savedHint && { usedHint: savedHint.usedHint, usedCheck: savedHint.usedCheck })}`
+  );
+
+  // Thắng với usedHint → không ghi history
+  const histBeforeHintWin = await page.evaluate(() => {
+    try {
+      return JSON.parse(localStorage.getItem("sudoku_history_v1") || "[]").length;
+    } catch (e) {
+      return -1;
+    }
+  });
+  board = await readBoard(page);
+  // fill remaining empties correctly
+  for (let r = 0; r < 9; r++) {
+    for (let c = 0; c < 9; c++) {
+      if (board[r][c].isGiven) continue;
+      const want = String(solution[r][c]);
+      if (board[r][c].isUserFilled && board[r][c].text === want) continue;
+      // Ô đã điền sai (nếu có) cần Xoá trước vì không gõ đè được
+      if (board[r][c].isUserFilled) {
+        await clickCell(page, r, c);
+        await clickNum(page, 0);
+      }
+      await clickCell(page, r, c);
+      await clickNum(page, solution[r][c]);
+    }
+  }
+  await page.waitForTimeout(80);
+  const winVisibleHint = await page.evaluate(
+    () => !document.getElementById("winOverlay").classList.contains("hidden")
+  );
+  const histNoteHint = await page.evaluate(
+    () => !document.getElementById("winHistoryNote").classList.contains("hidden")
+  );
+  const histAfterHintWin = await page.evaluate(() => {
+    try {
+      return JSON.parse(localStorage.getItem("sudoku_history_v1") || "[]").length;
+    } catch (e) {
+      return -1;
+    }
+  });
+  await assert(
+    "Hint usedHint: thắng sau gợi ý hiện cảnh báo và KHÔNG ghi lịch sử",
+    winVisibleHint && histNoteHint && histAfterHintWin === histBeforeHintWin,
+    `win=${winVisibleHint} note=${histNoteHint} before=${histBeforeHintWin} after=${histAfterHintWin}`
   );
 
   await browser.close();

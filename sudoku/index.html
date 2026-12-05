@@ -416,6 +416,28 @@
     background: var(--peer-note-bg) !important;
   }
   /* Ô sai sau Kiểm tra: tô NỀN đỏ (không chỉ viền). */
+  .cell.tech-hl {
+    outline: 3px solid #f59e0b !important;
+    outline-offset: -3px;
+    background: #fef3c7 !important;
+  }
+  .cell.tech-elim {
+    outline: 2px dashed #ef4444 !important;
+    outline-offset: -2px;
+  }
+  .hint-tech-btn {
+    text-align: left;
+    width: 100%;
+    padding: 10px 12px;
+    border-radius: 10px;
+    border: 2px solid #93c5fd;
+    background: #eff6ff;
+    color: #1e3a8a;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .hint-tech-btn:hover { background: #dbeafe; }
+
   .cell.wrong {
     background: #ef4444 !important;
     color: #fff !important;
@@ -634,7 +656,7 @@
       <div class="diff-pick-list" id="diffPickList">
         <div class="diff-pick-row" data-diff="medium">
           <button class="diff-pick-btn" data-diff="medium" type="button">
-            Trung bình<small class="diff-clue-label">36 ô gợi ý</small>
+            Trung bình<small class="diff-clue-label">32 ô gợi ý</small>
             <span class="diff-pick-badge hidden">Đang chơi dở</span>
           </button>
           <div class="diff-offset-bar">
@@ -646,7 +668,7 @@
         </div>
         <div class="diff-pick-row" data-diff="hard">
           <button class="diff-pick-btn" data-diff="hard" type="button">
-            Khó<small class="diff-clue-label">30 ô gợi ý</small>
+            Khó<small class="diff-clue-label">26 ô gợi ý</small>
             <span class="diff-pick-badge hidden">Đang chơi dở</span>
           </button>
           <div class="diff-offset-bar">
@@ -658,7 +680,7 @@
         </div>
         <div class="diff-pick-row" data-diff="expert">
           <button class="diff-pick-btn" data-diff="expert" type="button">
-            Siêu khó<small class="diff-clue-label">24 ô gợi ý</small>
+            Siêu khó<small class="diff-clue-label">22 ô gợi ý</small>
             <span class="diff-pick-badge hidden">Đang chơi dở</span>
           </button>
           <div class="diff-offset-bar">
@@ -669,6 +691,8 @@
           </div>
         </div>
       </div>
+
+      <button id="btnTechGuide" class="btn btn-primary" type="button" style="width:100%;margin:8px 0 16px;">📖 Hướng dẫn kỹ thuật Sudoku</button>
 
       <div class="history-section">
         <h2>🏆 Lịch sử hoàn thành</h2>
@@ -699,6 +723,33 @@
       <p style="font-size:0.95rem;">Anh vẫn muốn kiểm tra chứ?</p>
       <button id="btnCheckConfirmOk" class="btn btn-success" type="button">Đồng ý</button>
       <button id="btnCheckConfirmCancel" class="btn" style="background:transparent;color:#94a3b8;" type="button">Huỷ</button>
+    </div>
+  </div>
+
+  <div id="hintConfirmPrompt" class="win-overlay hidden">
+    <div class="win-card prompt-card">
+      <h2>Dùng Gợi ý?</h2>
+      <p>Nếu thắng sau khi dùng gợi ý kỹ thuật, kết quả sẽ <strong>KHÔNG</strong> được lưu vào lịch sử thành tích.</p>
+      <button id="btnHintConfirmOk" class="btn btn-primary" type="button">Đồng ý</button>
+      <button id="btnHintConfirmCancel" class="btn" style="background:transparent;color:#94a3b8;" type="button">Huỷ</button>
+    </div>
+  </div>
+
+  <div id="hintPanel" class="win-overlay hidden">
+    <div class="win-card prompt-card" style="text-align:left;">
+      <h2>Gợi ý kỹ thuật</h2>
+      <p id="hintPanelSub" style="font-size:0.9rem;">Chọn một kỹ thuật để tô sáng trên lưới:</p>
+      <div id="hintTechList" style="display:flex;flex-direction:column;gap:8px;margin:12px 0;"></div>
+      <p id="hintDetail" style="font-size:0.88rem;color:#334155;min-height:2.5em;"></p>
+      <button id="btnHintClose" class="btn btn-primary" type="button">Đóng</button>
+    </div>
+  </div>
+
+  <div id="techGuideOverlay" class="win-overlay hidden">
+    <div class="win-card" style="text-align:left;max-height:85vh;overflow:auto;width:min(420px,100%);">
+      <h2>Hướng dẫn kỹ thuật</h2>
+      <div id="techGuideBody" class="help-body"></div>
+      <button id="btnTechGuideClose" class="btn btn-primary" type="button" style="width:100%;margin-top:12px;">Đóng</button>
     </div>
   </div>
 
@@ -747,6 +798,7 @@
     <!-- F10 khối 3 (dưới cùng): Bút chì + Kiểm tra -->
     <div class="bottom-actions">
       <button id="btnPencil" class="btn pencil-btn" type="button">✏️ Bút chì</button>
+      <button id="btnHint" class="btn btn-primary" type="button">💡 Gợi ý</button>
       <button id="btnCheck" class="btn btn-success" type="button">✅ Kiểm tra</button>
     </div>
   </div>
@@ -757,7 +809,7 @@
       <p>Mức độ: <strong id="winDiff"></strong></p>
       <p>Thời gian: <strong id="winTime"></strong></p>
       <p>Điểm số: <strong id="winScore"></strong></p>
-      <p id="winHistoryNote" class="win-history-note hidden">⚠️ Ván này đã dùng "Kiểm tra" nên KHÔNG được lưu vào lịch sử thành tích.</p>
+      <p id="winHistoryNote" class="win-history-note hidden">⚠️ Ván này đã dùng Kiểm tra hoặc Gợi ý nên KHÔNG được lưu vào lịch sử thành tích.</p>
       <button id="btnPlayAgainWin" class="btn btn-primary" type="button">Chơi lại (ván mới)</button>
       <button id="btnBackToSelectFromWin" class="btn" style="background:var(--secondary);" type="button">Về màn chọn mức</button>
     </div>
@@ -876,12 +928,494 @@ function countSolutions(grid, limit) {
   return count;
 }
 
+
+// ----- Technique-based human solver (grading + hints) -----
+const TECH_DEFS = {
+  naked_single: { id: "naked_single", rank: 1, labelVi: "Naked Single", label: "Naked Single" },
+  hidden_single: { id: "hidden_single", rank: 2, labelVi: "Hidden Single", label: "Hidden Single" },
+  naked_pair: { id: "naked_pair", rank: 3, labelVi: "Naked Pair", label: "Naked Pair" },
+  hidden_pair: { id: "hidden_pair", rank: 4, labelVi: "Hidden Pair", label: "Hidden Pair" },
+  pointing: { id: "pointing", rank: 5, labelVi: "Pointing (Box→Line)", label: "Pointing Pair/Triple" },
+  box_line: { id: "box_line", rank: 5, labelVi: "Box-Line Reduction", label: "Box-Line Reduction" },
+  x_wing: { id: "x_wing", rank: 6, labelVi: "X-Wing", label: "X-Wing" },
+};
+
+function buildCandidates(grid) {
+  const cand = Array.from({ length: 9 }, () => Array(9).fill(null));
+  for (let r = 0; r < 9; r++) {
+    for (let c = 0; c < 9; c++) {
+      if (grid[r][c] !== 0) {
+        cand[r][c] = null;
+        continue;
+      }
+      const set = [];
+      for (let n = 1; n <= 9; n++) if (isSafe(grid, r, c, n)) set.push(n);
+      cand[r][c] = set;
+    }
+  }
+  return cand;
+}
+
+function unitCellsRow(r) {
+  return Array.from({ length: 9 }, (_, c) => [r, c]);
+}
+function unitCellsCol(c) {
+  return Array.from({ length: 9 }, (_, r) => [r, c]);
+}
+function unitCellsBox(br, bc) {
+  const out = [];
+  for (let r = br; r < br + 3; r++) for (let c = bc; c < bc + 3; c++) out.push([r, c]);
+  return out;
+}
+
+function findNakedSingle(grid, cand) {
+  for (let r = 0; r < 9; r++) {
+    for (let c = 0; c < 9; c++) {
+      if (!cand[r][c] || cand[r][c].length !== 1) continue;
+      const n = cand[r][c][0];
+      return {
+        tech: "naked_single",
+        placements: [{ r: r, c: c, n: n }],
+        eliminations: [],
+        cells: [[r, c]],
+        digits: [n],
+        message: "Ô (" + (r + 1) + "," + (c + 1) + ") chỉ còn ứng viên " + n + " → điền " + n + ".",
+      };
+    }
+  }
+  return null;
+}
+
+function findHiddenSingle(grid, cand) {
+  function scan(unit, kind) {
+    const loc = Array.from({ length: 10 }, () => []);
+    for (let i = 0; i < unit.length; i++) {
+      const r = unit[i][0], c = unit[i][1];
+      if (!cand[r][c]) continue;
+      cand[r][c].forEach(function (n) { loc[n].push([r, c]); });
+    }
+    for (let n = 1; n <= 9; n++) {
+      if (loc[n].length !== 1) continue;
+      const r = loc[n][0][0], c = loc[n][0][1];
+      return {
+        tech: "hidden_single",
+        placements: [{ r: r, c: c, n: n }],
+        eliminations: [],
+        cells: [[r, c]],
+        digits: [n],
+        message: "Trong " + kind + ", số " + n + " chỉ còn đúng 1 ô (" + (r + 1) + "," + (c + 1) + ").",
+      };
+    }
+    return null;
+  }
+  for (let r = 0; r < 9; r++) {
+    const hit = scan(unitCellsRow(r), "hàng " + (r + 1));
+    if (hit) return hit;
+  }
+  for (let c = 0; c < 9; c++) {
+    const hit = scan(unitCellsCol(c), "cột " + (c + 1));
+    if (hit) return hit;
+  }
+  for (let br = 0; br < 9; br += 3) {
+    for (let bc = 0; bc < 9; bc += 3) {
+      const hit = scan(unitCellsBox(br, bc), "khối");
+      if (hit) return hit;
+    }
+  }
+  return null;
+}
+
+function findNakedPair(grid, cand) {
+  function scan(unit, kind) {
+    const pairs = [];
+    for (let i = 0; i < unit.length; i++) {
+      const r = unit[i][0], c = unit[i][1];
+      if (!cand[r][c] || cand[r][c].length !== 2) continue;
+      pairs.push({ r: r, c: c, key: cand[r][c].slice().sort().join(",") });
+    }
+    for (let i = 0; i < pairs.length; i++) {
+      for (let j = i + 1; j < pairs.length; j++) {
+        if (pairs[i].key !== pairs[j].key) continue;
+        const digits = pairs[i].key.split(",").map(Number);
+        const elim = [];
+        for (let k = 0; k < unit.length; k++) {
+          const r = unit[k][0], c = unit[k][1];
+          if ((r === pairs[i].r && c === pairs[i].c) || (r === pairs[j].r && c === pairs[j].c)) continue;
+          if (!cand[r][c]) continue;
+          digits.forEach(function (n) {
+            if (cand[r][c].indexOf(n) >= 0) elim.push({ r: r, c: c, n: n });
+          });
+        }
+        if (!elim.length) continue;
+        return {
+          tech: "naked_pair",
+          placements: [],
+          eliminations: elim,
+          cells: [[pairs[i].r, pairs[i].c], [pairs[j].r, pairs[j].c]],
+          digits: digits,
+          message: "Naked Pair {" + digits.join(",") + "} trong " + kind + " → loại khỏi ô khác cùng đơn vị.",
+        };
+      }
+    }
+    return null;
+  }
+  for (let r = 0; r < 9; r++) {
+    const hit = scan(unitCellsRow(r), "hàng " + (r + 1));
+    if (hit) return hit;
+  }
+  for (let c = 0; c < 9; c++) {
+    const hit = scan(unitCellsCol(c), "cột " + (c + 1));
+    if (hit) return hit;
+  }
+  for (let br = 0; br < 9; br += 3) {
+    for (let bc = 0; bc < 9; bc += 3) {
+      const hit = scan(unitCellsBox(br, bc), "khối");
+      if (hit) return hit;
+    }
+  }
+  return null;
+}
+
+function findHiddenPair(grid, cand) {
+  function scan(unit, kind) {
+    const loc = Array.from({ length: 10 }, () => []);
+    for (let i = 0; i < unit.length; i++) {
+      const r = unit[i][0], c = unit[i][1];
+      if (!cand[r][c]) continue;
+      cand[r][c].forEach(function (n) { loc[n].push(r + "," + c); });
+    }
+    for (let a = 1; a <= 9; a++) {
+      if (loc[a].length !== 2) continue;
+      for (let b = a + 1; b <= 9; b++) {
+        if (loc[b].length !== 2) continue;
+        if (loc[a][0] !== loc[b][0] || loc[a][1] !== loc[b][1]) continue;
+        const cells = loc[a].map(function (s) {
+          const p = s.split(",");
+          return [Number(p[0]), Number(p[1])];
+        });
+        const elim = [];
+        cells.forEach(function (cell) {
+          const r = cell[0], c = cell[1];
+          cand[r][c].forEach(function (n) {
+            if (n !== a && n !== b) elim.push({ r: r, c: c, n: n });
+          });
+        });
+        if (!elim.length) continue;
+        return {
+          tech: "hidden_pair",
+          placements: [],
+          eliminations: elim,
+          cells: cells,
+          digits: [a, b],
+          message: "Hidden Pair {" + a + "," + b + "} trong " + kind + " → chỉ giữ 2 số đó ở 2 ô.",
+        };
+      }
+    }
+    return null;
+  }
+  for (let r = 0; r < 9; r++) {
+    const hit = scan(unitCellsRow(r), "hàng " + (r + 1));
+    if (hit) return hit;
+  }
+  for (let c = 0; c < 9; c++) {
+    const hit = scan(unitCellsCol(c), "cột " + (c + 1));
+    if (hit) return hit;
+  }
+  for (let br = 0; br < 9; br += 3) {
+    for (let bc = 0; bc < 9; bc += 3) {
+      const hit = scan(unitCellsBox(br, bc), "khối");
+      if (hit) return hit;
+    }
+  }
+  return null;
+}
+
+function findPointing(grid, cand) {
+  for (let br = 0; br < 9; br += 3) {
+    for (let bc = 0; bc < 9; bc += 3) {
+      for (let n = 1; n <= 9; n++) {
+        const cells = [];
+        for (let r = br; r < br + 3; r++) {
+          for (let c = bc; c < bc + 3; c++) {
+            if (cand[r][c] && cand[r][c].indexOf(n) >= 0) cells.push([r, c]);
+          }
+        }
+        if (cells.length < 2) continue;
+        const sameRow = cells.every(function (p) { return p[0] === cells[0][0]; });
+        const sameCol = cells.every(function (p) { return p[1] === cells[0][1]; });
+        if (!sameRow && !sameCol) continue;
+        const elim = [];
+        if (sameRow) {
+          const r = cells[0][0];
+          for (let c = 0; c < 9; c++) {
+            if (c >= bc && c < bc + 3) continue;
+            if (cand[r][c] && cand[r][c].indexOf(n) >= 0) elim.push({ r: r, c: c, n: n });
+          }
+        } else {
+          const c = cells[0][1];
+          for (let r = 0; r < 9; r++) {
+            if (r >= br && r < br + 3) continue;
+            if (cand[r][c] && cand[r][c].indexOf(n) >= 0) elim.push({ r: r, c: c, n: n });
+          }
+        }
+        if (!elim.length) continue;
+        return {
+          tech: "pointing",
+          placements: [],
+          eliminations: elim,
+          cells: cells,
+          digits: [n],
+          message: "Pointing: số " + n + " trong khối chỉ nằm trên 1 " + (sameRow ? "hàng" : "cột") + " → loại ngoài khối.",
+        };
+      }
+    }
+  }
+  return null;
+}
+
+function findBoxLine(grid, cand) {
+  // Line → Box: digit in a row/col confined to one box → eliminate rest of box
+  for (let r = 0; r < 9; r++) {
+    for (let n = 1; n <= 9; n++) {
+      const cols = [];
+      for (let c = 0; c < 9; c++) if (cand[r][c] && cand[r][c].indexOf(n) >= 0) cols.push(c);
+      if (cols.length < 2) continue;
+      const bc = Math.floor(cols[0] / 3) * 3;
+      if (!cols.every(function (c) { return Math.floor(c / 3) * 3 === bc; })) continue;
+      const br = Math.floor(r / 3) * 3;
+      const elim = [];
+      for (let rr = br; rr < br + 3; rr++) {
+        for (let cc = bc; cc < bc + 3; cc++) {
+          if (rr === r) continue;
+          if (cand[rr][cc] && cand[rr][cc].indexOf(n) >= 0) elim.push({ r: rr, c: cc, n: n });
+        }
+      }
+      if (!elim.length) continue;
+      return {
+        tech: "box_line",
+        placements: [],
+        eliminations: elim,
+        cells: cols.map(function (c) { return [r, c]; }),
+        digits: [n],
+        message: "Box-Line: số " + n + " trên hàng " + (r + 1) + " chỉ trong 1 khối → loại ô khác trong khối.",
+      };
+    }
+  }
+  for (let c = 0; c < 9; c++) {
+    for (let n = 1; n <= 9; n++) {
+      const rows = [];
+      for (let r = 0; r < 9; r++) if (cand[r][c] && cand[r][c].indexOf(n) >= 0) rows.push(r);
+      if (rows.length < 2) continue;
+      const br = Math.floor(rows[0] / 3) * 3;
+      if (!rows.every(function (r) { return Math.floor(r / 3) * 3 === br; })) continue;
+      const bc = Math.floor(c / 3) * 3;
+      const elim = [];
+      for (let rr = br; rr < br + 3; rr++) {
+        for (let cc = bc; cc < bc + 3; cc++) {
+          if (cc === c) continue;
+          if (cand[rr][cc] && cand[rr][cc].indexOf(n) >= 0) elim.push({ r: rr, c: cc, n: n });
+        }
+      }
+      if (!elim.length) continue;
+      return {
+        tech: "box_line",
+        placements: [],
+        eliminations: elim,
+        cells: rows.map(function (r) { return [r, c]; }),
+        digits: [n],
+        message: "Box-Line: số " + n + " trên cột " + (c + 1) + " chỉ trong 1 khối → loại ô khác trong khối.",
+      };
+    }
+  }
+  return null;
+}
+
+function findXWing(grid, cand) {
+  // Row-based X-Wing
+  for (let n = 1; n <= 9; n++) {
+    const rows = [];
+    for (let r = 0; r < 9; r++) {
+      const cols = [];
+      for (let c = 0; c < 9; c++) if (cand[r][c] && cand[r][c].indexOf(n) >= 0) cols.push(c);
+      if (cols.length === 2) rows.push({ r: r, cols: cols });
+    }
+    for (let i = 0; i < rows.length; i++) {
+      for (let j = i + 1; j < rows.length; j++) {
+        const a = rows[i], b = rows[j];
+        if (a.cols[0] !== b.cols[0] || a.cols[1] !== b.cols[1]) continue;
+        const c1 = a.cols[0], c2 = a.cols[1];
+        const elim = [];
+        for (let r = 0; r < 9; r++) {
+          if (r === a.r || r === b.r) continue;
+          [c1, c2].forEach(function (c) {
+            if (cand[r][c] && cand[r][c].indexOf(n) >= 0) elim.push({ r: r, c: c, n: n });
+          });
+        }
+        if (!elim.length) continue;
+        return {
+          tech: "x_wing",
+          placements: [],
+          eliminations: elim,
+          cells: [[a.r, c1], [a.r, c2], [b.r, c1], [b.r, c2]],
+          digits: [n],
+          message: "X-Wing số " + n + " trên hàng " + (a.r + 1) + "/" + (b.r + 1) + " → loại ở cột " + (c1 + 1) + "/" + (c2 + 1) + ".",
+        };
+      }
+    }
+  }
+  // Col-based X-Wing
+  for (let n = 1; n <= 9; n++) {
+    const cols = [];
+    for (let c = 0; c < 9; c++) {
+      const rows = [];
+      for (let r = 0; r < 9; r++) if (cand[r][c] && cand[r][c].indexOf(n) >= 0) rows.push(r);
+      if (rows.length === 2) cols.push({ c: c, rows: rows });
+    }
+    for (let i = 0; i < cols.length; i++) {
+      for (let j = i + 1; j < cols.length; j++) {
+        const a = cols[i], b = cols[j];
+        if (a.rows[0] !== b.rows[0] || a.rows[1] !== b.rows[1]) continue;
+        const r1 = a.rows[0], r2 = a.rows[1];
+        const elim = [];
+        for (let c = 0; c < 9; c++) {
+          if (c === a.c || c === b.c) continue;
+          [r1, r2].forEach(function (r) {
+            if (cand[r][c] && cand[r][c].indexOf(n) >= 0) elim.push({ r: r, c: c, n: n });
+          });
+        }
+        if (!elim.length) continue;
+        return {
+          tech: "x_wing",
+          placements: [],
+          eliminations: elim,
+          cells: [[r1, a.c], [r2, a.c], [r1, b.c], [r2, b.c]],
+          digits: [n],
+          message: "X-Wing số " + n + " trên cột " + (a.c + 1) + "/" + (b.c + 1) + " → loại ở hàng " + (r1 + 1) + "/" + (r2 + 1) + ".",
+        };
+      }
+    }
+  }
+  return null;
+}
+
+const TECH_FINDERS = [
+  findNakedSingle,
+  findHiddenSingle,
+  findNakedPair,
+  findHiddenPair,
+  findPointing,
+  findBoxLine,
+  findXWing,
+];
+
+function applyTechniqueStep(grid, cand, step) {
+  if (!step) return false;
+  let changed = false;
+  (step.placements || []).forEach(function (p) {
+    if (grid[p.r][p.c] === 0) {
+      grid[p.r][p.c] = p.n;
+      changed = true;
+    }
+  });
+  // Rebuild candidates after placements, or apply eliminations
+  if (step.placements && step.placements.length) {
+    const next = buildCandidates(grid);
+    for (let r = 0; r < 9; r++) for (let c = 0; c < 9; c++) cand[r][c] = next[r][c];
+    return true;
+  }
+  (step.eliminations || []).forEach(function (e) {
+    if (!cand[e.r][e.c]) return;
+    const idx = cand[e.r][e.c].indexOf(e.n);
+    if (idx >= 0) {
+      cand[e.r][e.c] = cand[e.r][e.c].filter(function (x) { return x !== e.n; });
+      changed = true;
+    }
+  });
+  return changed;
+}
+
+function findNextTechnique(grid, maxRank) {
+  maxRank = maxRank == null ? 99 : maxRank;
+  const cand = buildCandidates(grid);
+  const finders = TECH_FINDERS;
+  for (let i = 0; i < finders.length; i++) {
+    const step = finders[i](grid, cand);
+    if (!step) continue;
+    const def = TECH_DEFS[step.tech];
+    if (def.rank > maxRank) continue;
+    step.rank = def.rank;
+    step.label = def.labelVi;
+    return step;
+  }
+  return null;
+}
+
+function findAllNextTechniques(grid, maxRank) {
+  maxRank = maxRank == null ? 99 : maxRank;
+  const cand = buildCandidates(grid);
+  const out = [];
+  const seen = {};
+  const finders = TECH_FINDERS;
+  let minRank = 99;
+  for (let i = 0; i < finders.length; i++) {
+    const step = finders[i](grid, cand);
+    if (!step) continue;
+    const def = TECH_DEFS[step.tech];
+    if (def.rank > maxRank) continue;
+    step.rank = def.rank;
+    step.label = def.labelVi;
+    if (def.rank < minRank) {
+      minRank = def.rank;
+      out.length = 0;
+      seen[step.tech] = true;
+      out.push(step);
+    } else if (def.rank === minRank && !seen[step.tech]) {
+      seen[step.tech] = true;
+      out.push(step);
+    }
+  }
+  return out;
+}
+
+function gradePuzzle(puzzle) {
+  const grid = cloneGrid(puzzle);
+  let cand = buildCandidates(grid);
+  let maxRank = 0;
+  const used = {};
+  let guard = 0;
+  while (guard++ < 200) {
+    let empty = 0;
+    for (let r = 0; r < 9; r++) for (let c = 0; c < 9; c++) if (grid[r][c] === 0) empty++;
+    if (empty === 0) {
+      return { solvable: true, maxRank: maxRank, usedTechs: Object.keys(used) };
+    }
+    let step = null;
+    for (let i = 0; i < TECH_FINDERS.length; i++) {
+      step = TECH_FINDERS[i](grid, cand);
+      if (step) break;
+    }
+    if (!step) {
+      return { solvable: false, maxRank: maxRank, usedTechs: Object.keys(used) };
+    }
+    const rank = TECH_DEFS[step.tech].rank;
+    if (rank > maxRank) maxRank = rank;
+    used[step.tech] = true;
+    const ok = applyTechniqueStep(grid, cand, step);
+    if (!ok) return { solvable: false, maxRank: maxRank, usedTechs: Object.keys(used) };
+    // Sau placement, applyTechniqueStep đã rebuild cand từ grid.
+    // Sau elimination-only, cand đã được cắt — giữ nguyên cho vòng sau.
+  }
+  return { solvable: false, maxRank: maxRank, usedTechs: Object.keys(used) };
+}
+
+
 // Sinh đề Sudoku có đúng 1 nghiệm duy nhất, khoảng `targetClues` số gợi ý.
 // BR2: dùng thuật toán sinh kèm giải để kiểm tra nghiệm duy nhất.
 // Nếu vì lý do nào đó thất bại (hiếm), tự thử lại tối đa `maxAttempts` lần.
 function generatePuzzle(targetClues, maxAttempts) {
   targetClues = targetClues || 30;
-  maxAttempts = maxAttempts || 40;
+  // Mục tiêu thấp (≤24) cần nhiều lần xáo hơn để đào đủ sâu mà vẫn unique.
+  maxAttempts = maxAttempts || (targetClues <= 24 ? 80 : 40);
   let lastError = null;
   let bestEffort = null; // fallback nếu không đạt đúng targetClues sau mọi lần thử
 
@@ -941,6 +1475,46 @@ function generatePuzzle(targetClues, maxAttempts) {
   );
 }
 
+// Sinh đề theo số clue + grade kỹ thuật tối thiểu/tối đa (A+B).
+function generateGradedPuzzle(options) {
+  const targetClues = (options && options.targetClues) || 30;
+  const minRank = (options && options.minRank) || 1;
+  const maxRank = (options && options.maxRank) || 99;
+  const maxAttempts = (options && options.maxAttempts) || 80;
+  let lastError = null;
+  let best = null;
+
+  for (let attempt = 0; attempt < maxAttempts; attempt++) {
+    try {
+      const base = generatePuzzle(targetClues, 12);
+      const grade = gradePuzzle(base.puzzle);
+      if (!grade.solvable) continue;
+      if (grade.maxRank > maxRank) continue;
+      const result = {
+        puzzle: base.puzzle,
+        solution: base.solution,
+        clueCount: base.clueCount,
+        grade: grade,
+      };
+      if (grade.maxRank >= minRank) return result;
+      // quá dễ so với minRank — giữ phương án gần nhất (rank cao nhất dưới min)
+      if (!best || grade.maxRank > best.grade.maxRank) best = result;
+    } catch (e) {
+      lastError = e;
+    }
+  }
+  if (best) return best;
+  // Fallback: đề unique theo clue, không đạt grade
+  const fallback = generatePuzzle(targetClues, 20);
+  const grade = gradePuzzle(fallback.puzzle);
+  return {
+    puzzle: fallback.puzzle,
+    solution: fallback.solution,
+    clueCount: fallback.clueCount,
+    grade: grade,
+  };
+}
+
 // =========================================================================
 // === PURE LOGIC END ===
 // =========================================================================
@@ -956,6 +1530,13 @@ if (typeof module !== "undefined" && module.exports) {
     generateSolvedGrid,
     countSolutions,
     generatePuzzle,
+    generateGradedPuzzle,
+    gradePuzzle,
+    findNextTechnique,
+    findAllNextTechniques,
+    buildCandidates,
+    TECH_DEFS,
+    applyTechniqueStep,
   };
 }
 
@@ -967,9 +1548,10 @@ if (typeof document !== "undefined") {
   (function () {
     // BR3: số ô gợi ý theo mức độ. BR4: hệ số tính điểm theo mức độ.
     const DIFFICULTIES = {
-      medium: { label: "Trung bình", clues: 36, coef: 1 },
-      hard: { label: "Khó", clues: 30, coef: 1.5 },
-      expert: { label: "Siêu khó", clues: 24, coef: 2 },
+      // A: ít clue hơn trước. B: minRank/maxRank cho technique grader.
+      medium: { label: "Trung bình", clues: 32, coef: 1, minRank: 1, maxRank: 2 },
+      hard: { label: "Khó", clues: 26, coef: 1.5, minRank: 3, maxRank: 5 },
+      expert: { label: "Siêu khó", clues: 22, coef: 2, minRank: 5, maxRank: 6 },
     };
 
     // Độ khó phụ trong cùng cấp: mỗi bước ± OFFSET_STEP_CLUES ô gợi ý,
@@ -1045,8 +1627,11 @@ if (typeof document !== "undefined") {
       timerPausedElapsed: null, // số giây đóng băng khi tab/app ẩn (Page Visibility); null = không pause
       hasStarted: false, // đã có ít nhất 1 lần điền số thật/ghi chú trong ván này chưa
       usedCheck: false, // đã bấm "Kiểm tra" ít nhất 1 lần trong ván này chưa -- nếu có, thắng ván này KHÔNG được lưu vào lịch sử
+      usedHint: false, // đã bấm "Gợi ý" (Đồng ý) ít nhất 1 lần -- thắng cũng không ghi lịch sử
       checkCount: 0, // số lần đã chạy Kiểm tra trong ván (hiện trên nút "Kiểm tra (n)")
       clearWrongMode: false, // true = nút đang là "Xóa ô sai" sau lần check có ô sai
+      techHighlight: null, // { cells:[[r,c]], elimCells:[[r,c]], digits:[], message } từ Gợi ý
+      pendingHintSteps: null, // danh sách kỹ thuật đang hiện trong panel Gợi ý
     };
 
     function emptyBoolGrid() {
@@ -1118,6 +1703,7 @@ if (typeof document !== "undefined") {
           elapsedSeconds: currentElapsedSeconds(),
           hasStarted: state.hasStarted, // đồng hồ đã từng bắt đầu chạy trong ván này chưa
           usedCheck: state.usedCheck, // đã từng bấm "Kiểm tra" trong ván này chưa (giữ tới hết ván)
+          usedHint: state.usedHint, // đã từng dùng Gợi ý kỹ thuật
           checkCount: state.checkCount || 0,
           clueOffset: state.clueOffset || 0, // độ khó phụ lúc sinh ván
           savedAt: new Date().toISOString(),
@@ -1380,7 +1966,9 @@ if (typeof document !== "undefined") {
             "locked",
             "region-highlight",
             "same-number",
-            "same-number-note"
+            "same-number-note",
+            "tech-hl",
+            "tech-elim"
           );
           cell.innerHTML = "";
 
@@ -1458,12 +2046,22 @@ if (typeof document !== "undefined") {
           if (state.wrongCells && state.wrongCells[r][c]) {
             cell.classList.add("wrong");
           }
+
+          if (state.techHighlight) {
+            const hl = state.techHighlight;
+            const isHl = (hl.cells || []).some(function (p) { return p[0] === r && p[1] === c; });
+            const isElim = (hl.elimCells || []).some(function (p) { return p[0] === r && p[1] === c; });
+            if (isHl) cell.classList.add("tech-hl");
+            else if (isElim) cell.classList.add("tech-elim");
+          }
         }
       }
     }
 
     function setPlayingControlsEnabled(enabled) {
       document.getElementById("btnCheck").disabled = !enabled;
+      const btnHint = document.getElementById("btnHint");
+      if (btnHint) btnHint.disabled = !enabled;
       document.getElementById("btnPencil").disabled = !enabled;
       document.getElementById("btnModeDigits").disabled = !enabled;
       document.getElementById("btnModeCell").disabled = !enabled;
@@ -1633,7 +2231,13 @@ if (typeof document !== "undefined") {
       state.clueOffset = offset;
       let gen;
       try {
-        gen = generatePuzzle(targetClues);
+        // A+B: sinh theo số clue + grade kỹ thuật (minRank/maxRank của mức).
+        gen = generateGradedPuzzle({
+          targetClues: targetClues,
+          minRank: diffInfo.minRank || 1,
+          maxRank: diffInfo.maxRank || 99,
+          maxAttempts: diffKey === "expert" ? 60 : 40,
+        });
       } catch (e) {
         showMessage("Không sinh được đề, vui lòng thử lại.");
         console.error(e);
@@ -1650,6 +2254,8 @@ if (typeof document !== "undefined") {
       state.selected = null;
       state.highlightNumber = null;
       state.highlightOriginCell = null;
+      state.techHighlight = null;
+      state.pendingHintSteps = null;
       state.phase = "playing";
       // Đồng hồ CHƯA chạy -- chỉ bắt đầu khi có lần điền/ghi chú đầu tiên
       // (xem ensureTimerStarted() trong inputNumber()).
@@ -1657,6 +2263,7 @@ if (typeof document !== "undefined") {
       state.timerPausedElapsed = null;
       state.hasStarted = false;
       state.usedCheck = false;
+      state.usedHint = false;
       state.checkCount = 0;
       state.clearWrongMode = false;
       updatePencilButtonUI();
@@ -1664,8 +2271,12 @@ if (typeof document !== "undefined") {
       updateCheckButtonUI();
 
       const offsetNote = offset ? " · phụ " + formatOffsetDisplay(offset) : "";
+      const gradeNote =
+        gen.grade && gen.grade.maxRank
+          ? " · kỹ thuật ≤ rank " + gen.grade.maxRank
+          : "";
       document.getElementById("diffLabel").textContent =
-        "Mức " + diffInfo.label + " — " + gen.clueCount + " ô gợi ý" + offsetNote;
+        "Mức " + diffInfo.label + " — " + gen.clueCount + " ô gợi ý" + offsetNote + gradeNote;
 
       renderBoard();
       setPlayingControlsEnabled(true);
@@ -1702,8 +2313,11 @@ if (typeof document !== "undefined") {
       // "Kiểm tra" dùng rồi thì giữ nguyên cờ qua các lần tiếp tục ván cũ
       // (không reset) -- đây là tiến trình thật của ván, không phải UI tạm.
       state.usedCheck = !!saved.usedCheck;
+      state.usedHint = !!saved.usedHint;
       state.checkCount = Math.max(0, Number(saved.checkCount) || 0);
       state.clearWrongMode = false; // không khôi phục mode xóa ô sai (wrongCells cũng reset)
+      state.techHighlight = null;
+      state.pendingHintSteps = null;
       state.clueOffset = Number(saved.clueOffset) || 0;
       // Đồng hồ: nếu ván này đã từng bắt đầu (đã điền/ghi chú gì rồi) thì tiếp
       // tục chạy ngay từ mốc đã lưu; nếu chưa (vừa tạo, chưa chạm vào gì) thì
@@ -1909,6 +2523,7 @@ if (typeof document !== "undefined") {
       state.userGrid[row][col] = num;
       clearNotesAt(row, col); // TC10: điền đáp án chính thức → xoá hết ghi chú của ô đó
       if (state.wrongCells) state.wrongCells[row][col] = false;
+      state.techHighlight = null;
       clearRelatedNotesAfterFill(row, col, num); // F12
       // Nhập xong đáp án chính thức -> bỏ chọn ô này luôn, về trạng thái
       // "chưa chọn ô" (không còn ô nào active/tô vàng đậm). Tap số tiếp theo
@@ -2072,6 +2687,143 @@ if (typeof document !== "undefined") {
       saveCurrentGame();
     }
 
+    // ---------------------------------------------------------------------
+    // Gợi ý kỹ thuật: hiện các kỹ thuật tối thiểu đang áp dụng được trên
+    // lưới hiện tại (puzzle + user fills). Bấm 1 kỹ thuật → highlight ô.
+    // usedHint=true sau khi Đồng ý lần đầu → thắng không ghi lịch sử.
+    // ---------------------------------------------------------------------
+    function currentPlayGrid() {
+      const g = emptyGrid();
+      for (let r = 0; r < 9; r++) {
+        for (let c = 0; c < 9; c++) {
+          if (state.puzzle[r][c] !== 0) g[r][c] = state.puzzle[r][c];
+          else g[r][c] = state.userGrid[r][c] || 0;
+        }
+      }
+      return g;
+    }
+
+    function showHintConfirmPrompt() {
+      document.getElementById("hintConfirmPrompt").classList.remove("hidden");
+    }
+    function hideHintConfirmPrompt() {
+      document.getElementById("hintConfirmPrompt").classList.add("hidden");
+    }
+    function hideHintPanel() {
+      document.getElementById("hintPanel").classList.add("hidden");
+    }
+    function showHintPanel() {
+      document.getElementById("hintPanel").classList.remove("hidden");
+    }
+
+    function applyTechHighlight(step) {
+      const elimCells = [];
+      const seen = {};
+      (step.eliminations || []).forEach(function (e) {
+        const k = e.r + "," + e.c;
+        if (!seen[k]) {
+          seen[k] = true;
+          elimCells.push([e.r, e.c]);
+        }
+      });
+      state.techHighlight = {
+        cells: (step.cells || []).map(function (p) { return [p[0], p[1]]; }),
+        elimCells: elimCells,
+        digits: step.digits || [],
+        message: step.message || "",
+      };
+      const detail = document.getElementById("hintDetail");
+      if (detail) detail.textContent = step.message || "";
+      showMessage((step.label || step.tech) + ": " + (step.message || ""));
+      renderBoard();
+    }
+
+    function openHintPanelWithSteps(steps) {
+      const list = document.getElementById("hintTechList");
+      const detail = document.getElementById("hintDetail");
+      const sub = document.getElementById("hintPanelSub");
+      list.innerHTML = "";
+      detail.textContent = "";
+      state.pendingHintSteps = steps;
+      if (!steps || !steps.length) {
+        sub.textContent = "Không tìm thấy kỹ thuật hỗ trợ trên lưới hiện tại (có thể cần singles nâng cao hơn hoặc điền thêm).";
+        showHintPanel();
+        return;
+      }
+      sub.textContent = "Chọn một kỹ thuật để tô sáng trên lưới:";
+      steps.forEach(function (step, idx) {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "hint-tech-btn";
+        btn.textContent = (step.label || step.tech) + " (rank " + step.rank + ")";
+        btn.addEventListener("click", function () {
+          applyTechHighlight(step);
+        });
+        list.appendChild(btn);
+        if (idx === 0) {
+          // Mặc định highlight kỹ thuật đầu tiên ngay khi mở panel
+          applyTechHighlight(step);
+        }
+      });
+      showHintPanel();
+    }
+
+    function doHint() {
+      if (state.phase !== "playing") return;
+      if (!state.usedHint) {
+        showHintConfirmPrompt();
+        return;
+      }
+      runHint();
+    }
+
+    function confirmHintAndRun() {
+      if (state.phase !== "playing") return;
+      hideHintConfirmPrompt();
+      state.usedHint = true;
+      saveCurrentGame();
+      runHint();
+    }
+
+    function cancelHintConfirm() {
+      hideHintConfirmPrompt();
+    }
+
+    function runHint() {
+      if (state.phase !== "playing") return;
+      const grid = currentPlayGrid();
+      const steps = findAllNextTechniques(grid);
+      openHintPanelWithSteps(steps);
+      saveCurrentGame();
+    }
+
+    // Hướng dẫn kỹ thuật (offline HTML) — mở từ màn chọn độ khó.
+    const TECH_GUIDE_HTML = [
+      "<h3>1. Naked Single</h3>",
+      "<p>Ô trống chỉ còn đúng <strong>1</strong> ứng viên. Điền số đó vào ô.</p>",
+      "<h3>2. Hidden Single</h3>",
+      "<p>Trong một hàng/cột/khối, một số chỉ còn đúng <strong>1</strong> ô có thể chứa nó — điền số đó dù ô còn nhiều ứng viên khác.</p>",
+      "<h3>3. Naked Pair</h3>",
+      "<p>Hai ô trong cùng unit chỉ chứa đúng cùng 2 ứng viên {A,B}. Loại A và B khỏi các ô khác trong unit.</p>",
+      "<h3>4. Hidden Pair</h3>",
+      "<p>Hai số A,B trong một unit chỉ xuất hiện đúng ở cùng hai ô. Hai ô đó chỉ giữ {A,B}, loại ứng viên khác.</p>",
+      "<h3>5. Pointing (Box→Line)</h3>",
+      "<p>Trong một khối 3×3, mọi vị trí của số N nằm trên cùng một hàng (hoặc cột). Loại N khỏi hàng/cột đó bên ngoài khối.</p>",
+      "<h3>6. Box-Line Reduction</h3>",
+      "<p>Ngược lại Pointing: trong một hàng/cột, mọi vị trí của N nằm trong cùng một khối → loại N khỏi các ô khác trong khối.</p>",
+      "<h3>7. X-Wing</h3>",
+      "<p>Số N xuất hiện đúng ở 2 cột trong mỗi 2 hàng (hoặc ngược lại), tạo hình chữ nhật. Loại N khỏi 2 cột (hoặc 2 hàng) đó ở các hàng/cột còn lại.</p>",
+      "<p style='margin-top:12px;font-size:0.9rem;color:#64748b;'>Trong ván, nút <strong>Gợi ý</strong> liệt kê kỹ thuật đang áp dụng được và tô sáng ô liên quan. Dùng gợi ý → thắng không ghi lịch sử (giống Kiểm tra).</p>",
+    ].join("");
+
+    function openTechGuide() {
+      document.getElementById("techGuideBody").innerHTML = TECH_GUIDE_HTML;
+      document.getElementById("techGuideOverlay").classList.remove("hidden");
+    }
+    function closeTechGuide() {
+      document.getElementById("techGuideOverlay").classList.add("hidden");
+    }
+
     // F8 / BR4: Điểm = hệ số mức độ × 1000 − thời gian(giây) × 2, tối thiểu 0.
     function computeScore(diffKey, elapsedSeconds) {
       const coef = DIFFICULTIES[diffKey].coef;
@@ -2094,7 +2846,8 @@ if (typeof document !== "undefined") {
 
       setPlayingControlsEnabled(false);
       clearSavedGame(state.difficulty); // F18
-      if (!state.usedCheck) {
+      const skipHistory = state.usedCheck || state.usedHint;
+      if (!skipHistory) {
         appendHistoryEntry(state.difficulty, finalTime, score, state.clueOffset); // F19
       }
 
@@ -2105,7 +2858,7 @@ if (typeof document !== "undefined") {
       document.getElementById("winTime").textContent =
         formatTime(finalTime) + " (" + Math.floor(finalTime) + "s)";
       document.getElementById("winScore").textContent = String(score);
-      document.getElementById("winHistoryNote").classList.toggle("hidden", !state.usedCheck);
+      document.getElementById("winHistoryNote").classList.toggle("hidden", !skipHistory);
       showWinOverlay();
     }
 
@@ -2192,6 +2945,12 @@ if (typeof document !== "undefined") {
       document.getElementById("btnCheck").addEventListener("click", doCheck);
       document.getElementById("btnCheckConfirmOk").addEventListener("click", confirmCheckAndRun);
       document.getElementById("btnCheckConfirmCancel").addEventListener("click", cancelCheckConfirm);
+      document.getElementById("btnHint").addEventListener("click", doHint);
+      document.getElementById("btnHintConfirmOk").addEventListener("click", confirmHintAndRun);
+      document.getElementById("btnHintConfirmCancel").addEventListener("click", cancelHintConfirm);
+      document.getElementById("btnHintClose").addEventListener("click", hideHintPanel);
+      document.getElementById("btnTechGuide").addEventListener("click", openTechGuide);
+      document.getElementById("btnTechGuideClose").addEventListener("click", closeTechGuide);
       document.getElementById("btnPencil").addEventListener("click", togglePencilMode);
       document.getElementById("btnModeDigits").addEventListener("click", () => setDigitFirstMode(true));
       document.getElementById("btnModeCell").addEventListener("click", () => setDigitFirstMode(false));
