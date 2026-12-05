@@ -170,6 +170,17 @@ async function readInputMode(page) {
   });
 }
 
+// Mô phỏng Page Visibility: ghi đè document.hidden rồi fire visibilitychange.
+async function setDocumentHidden(page, hidden) {
+  await page.evaluate((isHidden) => {
+    Object.defineProperty(document, "hidden", {
+      configurable: true,
+      get: () => isHidden,
+    });
+    document.dispatchEvent(new Event("visibilitychange"));
+  }, hidden);
+}
+
 // Bấm "Kiểm tra": lần đầu trong ván sẽ hiện popup confirm (Đồng ý/Huỷ).
 // Mặc định bấm Đồng ý để các test cũ vẫn chạy được check thật.
 async function clickCheck(page, { confirm = true } = {}) {
@@ -1670,6 +1681,56 @@ async function main() {
   );
   await page.click("#btnBackToSelect");
   await page.waitForTimeout(50);
+
+  // ========================================================================
+  // Visibility pause: khi tab/app ẩn (document.hidden) đồng hồ dừng, không
+  // cộng thời gian lúc ẩn; hiện lại thì resume từ mốc đã lưu. Chưa hasStarted
+  // thì vẫn 00:00 (không đổi quy tắc bắt đầu sau lần điền đầu).
+  // ========================================================================
+  await startFreshDifficulty(page, "expert");
+  board = await readBoard(page);
+  const [visR, visC] = findFirstEmptyCell(board);
+  await setInputMode(page, "cell");
+  await clickCell(page, visR, visC);
+  await clickNum(page, 1); // bắt đầu đồng hồ
+  await page.waitForTimeout(1150);
+  const timerBeforeHide = await page.textContent("#timerDisplay");
+  await assert(
+    "Visibility setup: đồng hồ đã chạy (>00:00) trước khi ẩn tab",
+    timerBeforeHide !== "00:00",
+    `timer="${timerBeforeHide}"`
+  );
+
+  await setDocumentHidden(page, true);
+  await page.waitForTimeout(1500); // đủ lâu để lộ nếu đồng hồ vẫn chạy
+  const timerWhileHidden = await page.textContent("#timerDisplay");
+  await assert(
+    "Visibility: khi document.hidden=true đồng hồ ĐỨNG YÊN (không cộng thời gian lúc ẩn)",
+    timerWhileHidden === timerBeforeHide,
+    `beforeHide="${timerBeforeHide}" whileHidden="${timerWhileHidden}"`
+  );
+
+  await setDocumentHidden(page, false);
+  await page.waitForTimeout(1200);
+  const timerAfterShow = await page.textContent("#timerDisplay");
+  await assert(
+    "Visibility: khi hiện lại, đồng hồ resume và tiếp tục chạy từ mốc đã freeze",
+    timerAfterShow !== timerWhileHidden,
+    `whileHidden="${timerWhileHidden}" afterShow="${timerAfterShow}"`
+  );
+
+  // Chưa start: ẩn/hiện không tự kích hoạt đồng hồ.
+  await startFreshDifficulty(page, "medium");
+  await setDocumentHidden(page, true);
+  await page.waitForTimeout(700);
+  await setDocumentHidden(page, false);
+  await page.waitForTimeout(700);
+  const timerUnstartedAfterVisibility = await page.textContent("#timerDisplay");
+  await assert(
+    "Visibility: ván chưa hasStarted vẫn đứng 00:00 sau ẩn/hiện (không đổi quy tắc bắt đầu sau lần điền đầu)",
+    timerUnstartedAfterVisibility === "00:00",
+    `timer="${timerUnstartedAfterVisibility}"`
+  );
 
   // ========================================================================
   // Bug 1: ván mới, đồng hồ 00:00 (hasStarted=false), thoát ra vào lại

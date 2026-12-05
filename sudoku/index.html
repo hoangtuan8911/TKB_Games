@@ -884,8 +884,9 @@ if (typeof document !== "undefined") {
       highlightNumber: null, // F11: số đang được tô sáng (1-9) hoặc null
       highlightOriginCell: null, // F11(b): ô vừa click để tô sáng (nếu có) — ô này hiện "selected", các ô khác cùng số hiện "same-number"
       phase: "idle", // 'idle' | 'playing' | 'won'
-      timerStartMs: null, // null = đồng hồ CHƯA bắt đầu chạy (chưa điền/ghi chú gì)
+      timerStartMs: null, // null = đồng hồ CHƯA bắt đầu chạy (chưa điền/ghi chú gì) HOẶC đang pause
       timerIntervalId: null,
+      timerPausedElapsed: null, // số giây đóng băng khi tab/app ẩn (Page Visibility); null = không pause
       hasStarted: false, // đã có ít nhất 1 lần điền số thật/ghi chú trong ván này chưa
       usedCheck: false, // đã bấm "Kiểm tra" ít nhất 1 lần trong ván này chưa -- nếu có, thắng ván này KHÔNG được lưu vào lịch sử
     };
@@ -1297,6 +1298,8 @@ if (typeof document !== "undefined") {
     }
 
     function currentElapsedSeconds() {
+      // Đang pause (tab/app ẩn): trả về mốc đã đóng băng, không cộng thời gian ẩn.
+      if (state.timerPausedElapsed !== null) return state.timerPausedElapsed;
       if (!state.timerStartMs) return 0;
       return (Date.now() - state.timerStartMs) / 1000;
     }
@@ -1313,13 +1316,55 @@ if (typeof document !== "undefined") {
       state.timerIntervalId = setInterval(updateTimerDisplay, 250);
     }
 
+    // Page Visibility: tạm dừng đồng hồ khi tab/app không foreground.
+    // Không đổi quy tắc "chỉ bắt đầu sau lần điền đầu" -- nếu chưa hasStarted
+    // thì chỉ đảm bảo interval tắt, vẫn đứng ở 00:00.
+    function pauseTimerForVisibility() {
+      if (state.phase !== "playing") return;
+      clearAllTimers();
+      if (!state.hasStarted) return;
+      if (state.timerPausedElapsed !== null) return; // đã pause
+      if (state.timerStartMs === null) {
+        state.timerPausedElapsed = 0;
+        return;
+      }
+      state.timerPausedElapsed = (Date.now() - state.timerStartMs) / 1000;
+      state.timerStartMs = null;
+      updateTimerDisplay();
+    }
+
+    function resumeTimerForVisibility() {
+      if (state.phase !== "playing") return;
+      if (!state.hasStarted) return; // chưa điền gì -- vẫn 00:00, không chạy
+      if (state.timerPausedElapsed === null) {
+        // Không ở trạng thái pause; nếu interval mất thì khôi phục.
+        if (state.timerStartMs !== null && !state.timerIntervalId) startTimerInterval();
+        return;
+      }
+      state.timerStartMs = Date.now() - state.timerPausedElapsed * 1000;
+      state.timerPausedElapsed = null;
+      startTimerInterval();
+    }
+
+    function handleVisibilityChange() {
+      if (document.hidden) pauseTimerForVisibility();
+      else resumeTimerForVisibility();
+    }
+
     // Đồng hồ chỉ thật sự bắt đầu chạy khi có tương tác điền đầu tiên (số
     // thật HOẶC ghi chú bút chì -- cả 2 đều tính là "đã bắt đầu chơi", cho
     // đơn giản, không cần tách riêng từng loại). Gọi lại nhiều lần vô hại,
     // chỉ có tác dụng đúng 1 lần đầu (no-op nếu đã chạy rồi).
     function ensureTimerStarted() {
-      if (state.timerStartMs !== null) return;
+      if (state.timerStartMs !== null || state.timerPausedElapsed !== null) return;
       state.hasStarted = true;
+      // Tab đang ẩn lúc điền đầu tiên (hiếm): ghi nhận đã start nhưng pause ngay.
+      if (typeof document !== "undefined" && document.hidden) {
+        state.timerPausedElapsed = 0;
+        state.timerStartMs = null;
+        updateTimerDisplay();
+        return;
+      }
       state.timerStartMs = Date.now();
       startTimerInterval();
     }
@@ -1398,6 +1443,7 @@ if (typeof document !== "undefined") {
       // Đồng hồ CHƯA chạy -- chỉ bắt đầu khi có lần điền/ghi chú đầu tiên
       // (xem ensureTimerStarted() trong inputNumber()).
       state.timerStartMs = null;
+      state.timerPausedElapsed = null;
       state.hasStarted = false;
       state.usedCheck = false;
       updatePencilButtonUI();
@@ -1444,9 +1490,17 @@ if (typeof document !== "undefined") {
       // Đồng hồ: nếu ván này đã từng bắt đầu (đã điền/ghi chú gì rồi) thì tiếp
       // tục chạy ngay từ mốc đã lưu; nếu chưa (vừa tạo, chưa chạm vào gì) thì
       // vẫn đứng yên ở 0 cho tới lần điền đầu tiên, giống ván hoàn toàn mới.
+      // Tab đang ẩn lúc resume -> freeze ngay, không chạy interval.
       state.hasStarted = savedGameLooksStarted(saved);
+      state.timerPausedElapsed = null;
       if (state.hasStarted) {
-        state.timerStartMs = Date.now() - Math.max(0, saved.elapsedSeconds || 0) * 1000;
+        const elapsed = Math.max(0, saved.elapsedSeconds || 0);
+        if (typeof document !== "undefined" && document.hidden) {
+          state.timerPausedElapsed = elapsed;
+          state.timerStartMs = null;
+        } else {
+          state.timerStartMs = Date.now() - elapsed * 1000;
+        }
       } else {
         state.timerStartMs = null;
       }
@@ -1462,10 +1516,10 @@ if (typeof document !== "undefined") {
       setPlayingControlsEnabled(true);
       updateNumpadUI();
       showScreen("game");
-      if (state.hasStarted) {
+      if (state.hasStarted && state.timerPausedElapsed === null) {
         startTimerInterval();
       } else {
-        updateTimerDisplay(); // chưa bắt đầu -> hiện 00:00, không chạy interval
+        updateTimerDisplay(); // chưa bắt đầu hoặc đang pause -> hiện số đóng băng, không chạy interval
       }
     }
 
@@ -1861,6 +1915,10 @@ if (typeof document !== "undefined") {
       });
 
       document.addEventListener("keydown", handleKeydown);
+
+      // Tạm dừng đồng hồ khi tab/app không foreground (chuyển tab, Home,
+      // khóa màn hình, PWA bị đẩy nền). Thời gian lúc ẩn không được cộng.
+      document.addEventListener("visibilitychange", handleVisibilityChange);
 
       showScreen("home"); // F16: luôn bắt đầu ở trang chủ
     });
