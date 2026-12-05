@@ -37,6 +37,13 @@
     --success-dark: #15803d;
     --secondary: #64748b;
     --secondary-dark: #475569;
+    /* Màu độ khó (nút chọn mức + dòng lịch sử dùng chung). */
+    --diff-medium: #14b8a6;
+    --diff-medium-bg: rgba(20, 184, 166, 0.28);
+    --diff-hard: #f59e0b;
+    --diff-hard-bg: rgba(245, 158, 11, 0.28);
+    --diff-expert: #f43f5e;
+    --diff-expert-bg: rgba(244, 63, 94, 0.28);
   }
 
   * { box-sizing: border-box; }
@@ -134,14 +141,29 @@
     font-weight: 700;
     text-align: left;
     cursor: pointer;
-    transition: background 0.15s ease, border-color 0.15s ease;
+    transition: background 0.15s ease, border-color 0.15s ease, filter 0.15s ease;
     width: 100%;
   }
-  .diff-pick-btn:hover { background: rgba(255,255,255,0.18); border-color: #a5b4fc; }
+  .diff-pick-btn:hover { filter: brightness(1.12); }
+  .diff-pick-btn[data-diff="medium"] {
+    background: var(--diff-medium-bg);
+    border-color: var(--diff-medium);
+    color: #ccfbf1;
+  }
+  .diff-pick-btn[data-diff="hard"] {
+    background: var(--diff-hard-bg);
+    border-color: var(--diff-hard);
+    color: #fef3c7;
+  }
+  .diff-pick-btn[data-diff="expert"] {
+    background: var(--diff-expert-bg);
+    border-color: var(--diff-expert);
+    color: #ffe4e6;
+  }
   .diff-pick-btn small {
     display: block;
     font-weight: 400;
-    opacity: 0.75;
+    opacity: 0.8;
     font-size: 0.78rem;
     margin-top: 2px;
   }
@@ -180,8 +202,24 @@
     border-radius: 8px;
     padding: 8px 10px;
     font-size: 0.78rem;
+    border-left: 3px solid transparent;
+  }
+  .history-row.diff-medium {
+    background: var(--diff-medium-bg);
+    border-left-color: var(--diff-medium);
+  }
+  .history-row.diff-hard {
+    background: var(--diff-hard-bg);
+    border-left-color: var(--diff-hard);
+  }
+  .history-row.diff-expert {
+    background: var(--diff-expert-bg);
+    border-left-color: var(--diff-expert);
   }
   .history-diff { font-weight: 700; }
+  .history-row.diff-medium .history-diff { color: #5eead4; }
+  .history-row.diff-hard .history-diff { color: #fbbf24; }
+  .history-row.diff-expert .history-diff { color: #fb7185; }
   .history-score { color: #fde68a; text-align: right; }
   .history-time { opacity: 0.85; }
   .history-date { opacity: 0.55; grid-column: 1 / -1; font-size: 0.72rem; }
@@ -1052,8 +1090,9 @@ if (typeof document !== "undefined") {
       container.innerHTML = recent
         .map((item) => {
           const diffInfo = DIFFICULTIES[item.difficulty] || { label: item.difficulty };
+          const diffClass = DIFFICULTIES[item.difficulty] ? " diff-" + item.difficulty : "";
           return (
-            '<div class="history-row">' +
+            '<div class="history-row' + diffClass + '" data-diff="' + escapeHtml(item.difficulty || "") + '">' +
             '<span class="history-diff">' + escapeHtml(diffInfo.label) + "</span>" +
             '<span class="history-time">' + formatTime(item.elapsedSeconds) + "</span>" +
             '<span class="history-score">' + Number(item.score || 0) + " điểm</span>" +

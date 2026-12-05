@@ -325,6 +325,32 @@ async function main() {
   );
   await assert("F17 setup: no continue-prompt before any game has been played", promptVisible === false);
 
+  // ---- Màu độ khó trên màn chọn mức (trước khi vào ván) ----
+  const diffColors = await page.evaluate(() => {
+    const read = (sel) => {
+      const el = document.querySelector(sel);
+      if (!el) return null;
+      const cs = getComputedStyle(el);
+      return { border: cs.borderTopColor, background: cs.backgroundColor, color: cs.color };
+    };
+    return {
+      medium: read('.diff-pick-btn[data-diff="medium"]'),
+      hard: read('.diff-pick-btn[data-diff="hard"]'),
+      expert: read('.diff-pick-btn[data-diff="expert"]'),
+    };
+  });
+  await assert(
+    "Diff colors: 3 nút mức độ có màu nền/viền khác nhau (dễ phân biệt trên mobile)",
+    !!diffColors.medium &&
+      !!diffColors.hard &&
+      !!diffColors.expert &&
+      diffColors.medium.border !== diffColors.hard.border &&
+      diffColors.hard.border !== diffColors.expert.border &&
+      diffColors.medium.border !== diffColors.expert.border &&
+      diffColors.medium.background !== diffColors.hard.background,
+    `colors=${JSON.stringify(diffColors)}`
+  );
+
   await page.click('.diff-pick-btn[data-diff="medium"]');
   await page.waitForTimeout(50);
   promptVisible = await page.evaluate(
@@ -1218,6 +1244,28 @@ async function main() {
     "F19: the select screen shows at least one history row (the clean win just recorded) after a win",
     historyRowCountOnSelect >= 1 && /Trung bình/.test(firstHistoryRowText),
     `rowCount=${historyRowCountOnSelect} firstRow="${firstHistoryRowText}"`
+  );
+
+  const historyRowDiffStyle = await page.evaluate(() => {
+    const row = document.querySelector("#historyList .history-row");
+    if (!row) return null;
+    const cs = getComputedStyle(row);
+    const pick = document.querySelector('.diff-pick-btn[data-diff="medium"]');
+    const pcs = pick ? getComputedStyle(pick) : null;
+    return {
+      hasDiffClass: row.classList.contains("diff-medium"),
+      dataDiff: row.getAttribute("data-diff"),
+      rowBorder: cs.borderLeftColor,
+      pickBorder: pcs ? pcs.borderTopColor : null,
+    };
+  });
+  await assert(
+    "Diff colors + F19: dòng lịch sử thắng Trung bình dùng class/màu cùng bảng với nút chọn mức medium",
+    !!historyRowDiffStyle &&
+      historyRowDiffStyle.hasDiffClass === true &&
+      historyRowDiffStyle.dataDiff === "medium" &&
+      historyRowDiffStyle.rowBorder === historyRowDiffStyle.pickBorder,
+    `style=${JSON.stringify(historyRowDiffStyle)}`
   );
 
   // ========================================================================
