@@ -849,7 +849,7 @@ async function main() {
     `rowPeerNoteAfter="${rowPeerNoteAfter}" boxPeerNoteAfter="${boxPeerNoteAfter}"`
   );
 
-  // ---- TC11: a notes-only cell (no committed answer) still counts as incomplete on check ----
+  // ---- TC11: ô chỉ có ghi chú (chưa điền số) bị bỏ qua khi Kiểm tra — không báo ô trống ----
   await page.click("#btnPencil"); // ON
   board = await readBoard(page);
   let noteOnlyR = -1, noteOnlyC = -1;
@@ -863,21 +863,27 @@ async function main() {
   await page.click("#btnPencil"); // OFF again, but never tapped a number while off for this cell
   await clickCheck(page); // lần đầu trong ván -> confirm Đồng ý rồi mới check
   const messageAfterNoteOnlyCheck = await page.textContent("#message");
+  const checkBtnAfterNoteOnly = await page.textContent("#btnCheck");
   await assert(
-    "TC11: cell with only a note (no committed answer) still counts as empty -> 'Còn X ô trống'",
-    /Còn \d+ ô trống/.test(messageAfterNoteOnlyCheck),
-    `message="${messageAfterNoteOnlyCheck}"`
+    "TC11: notes-only / empty cells are skipped — no 'Còn X ô trống'; report no wrongs",
+    !/Còn \d+ ô trống/.test(messageAfterNoteOnlyCheck || "") &&
+      /Không có ô sai/.test(messageAfterNoteOnlyCheck || "") &&
+      /Kiểm tra \(1\)/.test(checkBtnAfterNoteOnly || ""),
+    `message="${messageAfterNoteOnlyCheck}" btn="${checkBtnAfterNoteOnly}"`
   );
   await clickCell(page, noteOnlyR, noteOnlyC);
   await page.click(".num-btn.clear-btn");
 
-  // ---- TC07: incomplete fill -> "Còn X ô trống" ----
+  // ---- TC07: bàn chưa đầy, chưa có ô điền sai → "Không có ô sai" (không đếm trống) ----
   await clickCheck(page); // usedCheck đã true từ TC11 -> chạy luôn, không hỏi lại
   const msgIncomplete = await page.textContent("#message");
+  const checkBtnAfterIncomplete = await page.textContent("#btnCheck");
   await assert(
-    "TC07: incomplete fill reports missing cell count",
-    /Còn \d+ ô trống/.test(msgIncomplete),
-    `message="${msgIncomplete}"`
+    "TC07: incomplete board with no wrong fills reports 'Không có ô sai' (not empty count)",
+    /Không có ô sai/.test(msgIncomplete || "") &&
+      !/Còn \d+ ô trống/.test(msgIncomplete || "") &&
+      /Kiểm tra \(2\)/.test(checkBtnAfterIncomplete || ""),
+    `message="${msgIncomplete}" btn="${checkBtnAfterIncomplete}"`
   );
 
   // ---- F18: autosave -- fill a couple of cells, go back to select screen (saves + pauses),
@@ -1119,17 +1125,34 @@ async function main() {
   // to deliberately type a wrong digit anyway.
   await typeNum(page, wrongLast);
 
-  // ---- TC06: wrong fill -> red highlight, no win ----
+  // ---- TC06: wrong fill -> nền đỏ, không thắng; nút đổi thành Xóa ô sai ----
   await clickCheck(page);
   let afterWrongCheck = await readBoard(page);
   const wrongCellMarked = afterWrongCheck[lastR][lastC].isWrong;
   const winOverlayVisibleWrong = await page.evaluate(
     () => !document.getElementById("winOverlay").classList.contains("hidden")
   );
+  const wrongStyleTc06 = await page.evaluate(({ r, c }) => {
+    const el = document.querySelector(`.cell[data-row="${r}"][data-col="${c}"]`);
+    if (!el) return null;
+    const cs = getComputedStyle(el);
+    return { bg: cs.backgroundColor, hasWrong: el.classList.contains("wrong") };
+  }, { r: lastR, c: lastC });
+  const btnAfterWrongTc06 = await page.textContent("#btnCheck");
+  const msgAfterWrongTc06 = await page.textContent("#message");
   await assert(
     "TC06: wrong cell is highlighted red and no win is announced",
     wrongCellMarked === true && winOverlayVisibleWrong === false,
     `wrongCellMarked=${wrongCellMarked} winOverlayVisible=${winOverlayVisibleWrong}`
+  );
+  await assert(
+    "TC06: wrong cell uses red BACKGROUND + button becomes Xóa ô sai",
+    !!wrongStyleTc06 &&
+      wrongStyleTc06.hasWrong &&
+      wrongStyleTc06.bg === "rgb(239, 68, 68)" &&
+      /Xóa ô sai/.test(btnAfterWrongTc06 || "") &&
+      /Có 1 ô sai/.test(msgAfterWrongTc06 || ""),
+    `style=${JSON.stringify(wrongStyleTc06)} btn="${btnAfterWrongTc06}" msg="${msgAfterWrongTc06}"`
   );
 
   // ---- Fix the wrong cell (strict F11(b) flow): click it (highlight only),
@@ -1666,27 +1689,34 @@ async function main() {
   );
 
   // Đồng ý: hiện popup lần nữa, bấm Đồng ý -> chạy check + usedCheck=true.
+  // Bàn còn trống nhiều, chưa có ô sai → "Không có ô sai." + Kiểm tra (1).
   const promptOnOkPath = await clickCheck(page, { confirm: true });
   const msgFirstCheck = await page.textContent("#message");
+  const btnFirstCheck = await page.textContent("#btnCheck");
   const savedAfterFirstCheck = await readSavedGame(page, "hard");
   await assert(
     "Bug2/Điểm 4: bấm Đồng ý trên popup confirm mới chạy check và đặt usedCheck=true",
     promptOnOkPath === true &&
-      /Còn \d+ ô trống/.test(msgFirstCheck) &&
+      /Không có ô sai/.test(msgFirstCheck || "") &&
+      !/Còn \d+ ô trống/.test(msgFirstCheck || "") &&
+      /Kiểm tra \(1\)/.test(btnFirstCheck || "") &&
       savedAfterFirstCheck.usedCheck === true,
-    `promptVisible=${promptOnOkPath} msg="${msgFirstCheck}" usedCheck=${savedAfterFirstCheck && savedAfterFirstCheck.usedCheck}`
+    `promptVisible=${promptOnOkPath} msg="${msgFirstCheck}" btn="${btnFirstCheck}" usedCheck=${savedAfterFirstCheck && savedAfterFirstCheck.usedCheck}`
   );
 
   // Lần 2: không hỏi confirm nữa, chạy luôn.
   const promptOnSecond = await clickCheck(page);
   const msgSecondCheck = await page.textContent("#message");
+  const btnSecondCheck = await page.textContent("#btnCheck");
   await assert(
     "Bug2/Điểm 4: lần bấm Kiểm tra THỨ 2 (usedCheck=true) chạy luôn, KHÔNG hiện popup confirm",
-    promptOnSecond === false && /Còn \d+ ô trống/.test(msgSecondCheck),
-    `promptVisible=${promptOnSecond} msg="${msgSecondCheck}"`
+    promptOnSecond === false &&
+      /Không có ô sai/.test(msgSecondCheck || "") &&
+      /Kiểm tra \(2\)/.test(btnSecondCheck || ""),
+    `promptVisible=${promptOnSecond} msg="${msgSecondCheck}" btn="${btnSecondCheck}"`
   );
 
-  // Điền sai 1 ô, đúng các ô còn lại, rồi bấm Kiểm tra -> "Đúng X, sai Y".
+  // Điền sai 1 ô + đúng các ô còn lại → "Có 1 ô sai", nền đỏ, nút "Xóa ô sai".
   board = await readBoard(page);
   solution = solveFromBoard(board);
   const hardEmptyCells = [];
@@ -1704,18 +1734,45 @@ async function main() {
   }
   await clickCheck(page);
   const msgCountCheck = await page.textContent("#message");
-  const countMatch = msgCountCheck.match(/Đúng (\d+), sai (\d+)/);
+  const btnClearWrong = await page.textContent("#btnCheck");
   await assert(
-    'Điểm 4: bàn điền đầy đủ nhưng còn sai 1 ô -> thông báo dạng "Đúng X, sai Y" (đã điền sẵn 1 ô đúng trước đó nên đúng = hardEmptyCells.length)',
-    !!countMatch && Number(countMatch[1]) === hardEmptyCells.length && Number(countMatch[2]) === 1,
-    `msg="${msgCountCheck}" correct=${countMatch && countMatch[1]} wrong=${countMatch && countMatch[2]} expectedCorrect=${hardEmptyCells.length}`
+    'Điểm 4: bàn đầy nhưng còn 1 ô sai → "Có 1 ô sai" + nút Xóa ô sai (không báo ô trống)',
+    /Có 1 ô sai/.test(msgCountCheck || "") &&
+      /Xóa ô sai/.test(btnClearWrong || "") &&
+      !/Còn \d+ ô trống/.test(msgCountCheck || ""),
+    `msg="${msgCountCheck}" btn="${btnClearWrong}"`
   );
   const wrongCellAfterCountCheck = (await readBoard(page))[hardEmptyCells[0][0]][hardEmptyCells[0][1]];
+  const wrongBgHard = await page.evaluate(({ r, c }) => {
+    const el = document.querySelector(`.cell[data-row="${r}"][data-col="${c}"]`);
+    return el ? getComputedStyle(el).backgroundColor : null;
+  }, { r: hardEmptyCells[0][0], c: hardEmptyCells[0][1] });
   await assert(
-    "Điểm 4: ô sai (duy nhất) được viền đỏ sau khi bấm Kiểm tra",
-    wrongCellAfterCountCheck.isWrong === true,
-    `isWrong=${wrongCellAfterCountCheck.isWrong}`
+    "Điểm 4: ô sai (duy nhất) được tô NỀN đỏ sau khi bấm Kiểm tra",
+    wrongCellAfterCountCheck.isWrong === true && wrongBgHard === "rgb(239, 68, 68)",
+    `isWrong=${wrongCellAfterCountCheck.isWrong} bg=${wrongBgHard}`
   );
+
+  // Bấm "Xóa ô sai" → clear ô sai, nút về Kiểm tra (3).
+  await page.click("#btnCheck");
+  await page.waitForTimeout(40);
+  const afterClearWrong = await readBoard(page);
+  const clearedCell = afterClearWrong[hardEmptyCells[0][0]][hardEmptyCells[0][1]];
+  const btnAfterClear = await page.textContent("#btnCheck");
+  await assert(
+    "Điểm 4: Xóa ô sai clears the wrong digit and returns button to Kiểm tra (n)",
+    clearedCell.isUserFilled === false &&
+      clearedCell.isWrong === false &&
+      /Kiểm tra \(3\)/.test(btnAfterClear || ""),
+    `filled=${clearedCell.isUserFilled} wrong=${clearedCell.isWrong} btn="${btnAfterClear}"`
+  );
+  // Điền lại SAI ô vừa xóa (để chưa thắng) — bước resume phía dưới sẽ sửa rồi thắng.
+  const hardWrongVal =
+    solution[hardEmptyCells[0][0]][hardEmptyCells[0][1]] === 9
+      ? 1
+      : solution[hardEmptyCells[0][0]][hardEmptyCells[0][1]] + 1;
+  await clickCell(page, hardEmptyCells[0][0], hardEmptyCells[0][1]);
+  await clickNum(page, hardWrongVal);
 
   // usedCheck phải sống sót qua back-to-select + resume (không bị reset).
   await page.click("#btnBackToSelect");
@@ -1727,7 +1784,7 @@ async function main() {
   const savedAfterResumeHard = await readSavedGame(page, "hard");
   await assert(
     "Điểm 4: cờ usedCheck vẫn giữ nguyên (true) sau khi rời ván và tiếp tục ván cũ, không bị reset",
-    savedAfterResumeHard && savedAfterResumeHard.usedCheck === true,
+    savedAfterResumeHard && savedAfterResumeHard.usedCheck === true && savedAfterResumeHard.checkCount === 3,
     `saved=${JSON.stringify(savedAfterResumeHard)}`
   );
   // Sửa ô sai còn lại rồi thắng -> vì ván này đã dùng Kiểm tra, KHÔNG được ghi lịch sử.

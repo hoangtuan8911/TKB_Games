@@ -415,9 +415,14 @@
   .cell.same-number-note {
     background: var(--peer-note-bg) !important;
   }
+  /* Ô sai sau Kiểm tra: tô NỀN đỏ (không chỉ viền). */
   .cell.wrong {
-    background: var(--wrong-bg) !important;
-    color: var(--wrong-text) !important;
+    background: #ef4444 !important;
+    color: #fff !important;
+    box-shadow: none !important;
+  }
+  .btn-clear-wrong {
+    background: #dc2626 !important;
   }
 
   .notes-grid {
@@ -1005,6 +1010,8 @@ if (typeof document !== "undefined") {
       timerPausedElapsed: null, // số giây đóng băng khi tab/app ẩn (Page Visibility); null = không pause
       hasStarted: false, // đã có ít nhất 1 lần điền số thật/ghi chú trong ván này chưa
       usedCheck: false, // đã bấm "Kiểm tra" ít nhất 1 lần trong ván này chưa -- nếu có, thắng ván này KHÔNG được lưu vào lịch sử
+      checkCount: 0, // số lần đã chạy Kiểm tra trong ván (hiện trên nút "Kiểm tra (n)")
+      clearWrongMode: false, // true = nút đang là "Xóa ô sai" sau lần check có ô sai
     };
 
     function emptyBoolGrid() {
@@ -1076,6 +1083,7 @@ if (typeof document !== "undefined") {
           elapsedSeconds: currentElapsedSeconds(),
           hasStarted: state.hasStarted, // đồng hồ đã từng bắt đầu chạy trong ván này chưa
           usedCheck: state.usedCheck, // đã từng bấm "Kiểm tra" trong ván này chưa (giữ tới hết ván)
+          checkCount: state.checkCount || 0,
           clueOffset: state.clueOffset || 0, // độ khó phụ lúc sinh ván
           savedAt: new Date().toISOString(),
         };
@@ -1613,8 +1621,11 @@ if (typeof document !== "undefined") {
       state.timerPausedElapsed = null;
       state.hasStarted = false;
       state.usedCheck = false;
+      state.checkCount = 0;
+      state.clearWrongMode = false;
       updatePencilButtonUI();
       updateDigitFirstButtonUI();
+      updateCheckButtonUI();
 
       const offsetNote = offset ? " · phụ " + formatOffsetDisplay(offset) : "";
       document.getElementById("diffLabel").textContent =
@@ -1655,6 +1666,8 @@ if (typeof document !== "undefined") {
       // "Kiểm tra" dùng rồi thì giữ nguyên cờ qua các lần tiếp tục ván cũ
       // (không reset) -- đây là tiến trình thật của ván, không phải UI tạm.
       state.usedCheck = !!saved.usedCheck;
+      state.checkCount = Math.max(0, Number(saved.checkCount) || 0);
+      state.clearWrongMode = false; // không khôi phục mode xóa ô sai (wrongCells cũng reset)
       state.clueOffset = Number(saved.clueOffset) || 0;
       // Đồng hồ: nếu ván này đã từng bắt đầu (đã điền/ghi chú gì rồi) thì tiếp
       // tục chạy ngay từ mốc đã lưu; nếu chưa (vừa tạo, chưa chạm vào gì) thì
@@ -1675,6 +1688,7 @@ if (typeof document !== "undefined") {
       }
       updatePencilButtonUI();
       updateDigitFirstButtonUI();
+      updateCheckButtonUI();
 
       const diffInfo = DIFFICULTIES[diffKey];
       const clueCount = countPuzzleClues(saved.puzzle);
@@ -1891,6 +1905,9 @@ if (typeof document !== "undefined") {
     // confirm cảnh báo thắng sau đó sẽ không ghi lịch sử; chỉ chạy check +
     // đặt usedCheck sau khi bấm Đồng ý. Huỷ thì không làm gì. Các lần sau
     // (usedCheck=true) chạy luôn, không hỏi lại.
+    // Không báo ô trống — chỉ đánh dấu/báo ô đã điền SAI so với đáp án.
+    // Có ô sai → nút đổi thành "Xóa ô sai"; sau khi xóa (hoặc không có sai)
+    // nút về "Kiểm tra (n)".
     function showCheckConfirmPrompt() {
       document.getElementById("checkConfirmPrompt").classList.remove("hidden");
     }
@@ -1899,8 +1916,28 @@ if (typeof document !== "undefined") {
       document.getElementById("checkConfirmPrompt").classList.add("hidden");
     }
 
+    function updateCheckButtonUI() {
+      const btn = document.getElementById("btnCheck");
+      if (!btn) return;
+      if (state.clearWrongMode) {
+        btn.textContent = "🗑️ Xóa ô sai";
+        btn.classList.add("btn-clear-wrong");
+        btn.classList.remove("btn-success");
+      } else {
+        const n = state.checkCount || 0;
+        btn.textContent = n > 0 ? "✅ Kiểm tra (" + n + ")" : "✅ Kiểm tra";
+        btn.classList.remove("btn-clear-wrong");
+        btn.classList.add("btn-success");
+      }
+    }
+
     function doCheck() {
       if (state.phase !== "playing") return;
+      // Nút đang ở mode xóa ô sai → clear rồi về Kiểm tra (n).
+      if (state.clearWrongMode) {
+        clearWrongCellsAndResume();
+        return;
+      }
       if (!state.usedCheck) {
         showCheckConfirmPrompt();
         return;
@@ -1920,44 +1957,83 @@ if (typeof document !== "undefined") {
       // Huỷ: không đặt usedCheck, không chạy check.
     }
 
+    function boardIsFullyFilled() {
+      for (let r = 0; r < 9; r++) {
+        for (let c = 0; c < 9; c++) {
+          if (state.puzzle[r][c] !== 0) continue;
+          if (state.userGrid[r][c] === 0) return false;
+        }
+      }
+      return true;
+    }
+
     function runCheck() {
       if (state.phase !== "playing") return;
 
-      let blanks = 0;
-      for (let r = 0; r < 9; r++) {
-        for (let c = 0; c < 9; c++) {
-          if (state.puzzle[r][c] === 0 && state.userGrid[r][c] === 0) blanks++;
-        }
-      }
-
-      if (blanks > 0) {
-        showMessage("Còn " + blanks + " ô trống");
-        saveCurrentGame();
-        return;
-      }
-
-      let correctCount = 0;
       let wrongCount = 0;
       state.wrongCells = emptyBoolGrid();
       for (let r = 0; r < 9; r++) {
         for (let c = 0; c < 9; c++) {
-          if (state.puzzle[r][c] !== 0) continue; // ô gợi ý luôn đúng, không tính vào đếm
-          if (state.userGrid[r][c] !== state.solution[r][c]) {
+          if (state.puzzle[r][c] !== 0) continue; // ô gợi ý bỏ qua
+          const filled = state.userGrid[r][c];
+          if (filled === 0) continue; // ô trống bỏ qua, không báo
+          if (filled !== state.solution[r][c]) {
             state.wrongCells[r][c] = true;
             wrongCount++;
-          } else {
-            correctCount++;
           }
         }
       }
-      renderBoard();
 
-      if (wrongCount === 0) {
+      state.checkCount = (state.checkCount || 0) + 1;
+      state.clearWrongMode = wrongCount > 0;
+      renderBoard();
+      updateCheckButtonUI();
+
+      if (wrongCount > 0) {
+        showMessage("Có " + wrongCount + " ô sai.");
+        saveCurrentGame();
+        return;
+      }
+
+      // Không có ô sai trong các ô đã điền.
+      state.clearWrongMode = false;
+      updateCheckButtonUI();
+      if (boardIsFullyFilled()) {
         winGame();
       } else {
-        showMessage("Đúng " + correctCount + ", sai " + wrongCount + ". Các ô sai đã tô viền đỏ.");
+        showMessage("Không có ô sai.");
         saveCurrentGame();
       }
+    }
+
+    // Xóa toàn bộ ô đang đánh dấu sai (số + ghi chú), rồi về mode Kiểm tra.
+    function clearWrongCellsAndResume() {
+      if (state.phase !== "playing") return;
+      if (!state.wrongCells) {
+        state.clearWrongMode = false;
+        updateCheckButtonUI();
+        clearMessage();
+        return;
+      }
+      for (let r = 0; r < 9; r++) {
+        for (let c = 0; c < 9; c++) {
+          if (!state.wrongCells[r][c]) continue;
+          state.userGrid[r][c] = 0;
+          if (state.notesGrid && state.notesGrid[r]) {
+            state.notesGrid[r][c] = Array(10).fill(false);
+          }
+          state.wrongCells[r][c] = false;
+        }
+      }
+      state.clearWrongMode = false;
+      state.selected = null;
+      state.highlightNumber = null;
+      state.highlightOriginCell = null;
+      clearMessage();
+      renderBoard();
+      updateCheckButtonUI();
+      updateNumpadUI();
+      saveCurrentGame();
     }
 
     // F8 / BR4: Điểm = hệ số mức độ × 1000 − thời gian(giây) × 2, tối thiểu 0.
@@ -2105,6 +2181,7 @@ if (typeof document !== "undefined") {
       // khóa màn hình, PWA bị đẩy nền). Thời gian lúc ẩn không được cộng.
       document.addEventListener("visibilitychange", handleVisibilityChange);
 
+      updateCheckButtonUI();
       showScreen("home"); // F16: luôn bắt đầu ở trang chủ
     });
   })();

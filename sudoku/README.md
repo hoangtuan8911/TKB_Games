@@ -20,7 +20,7 @@ python3 -m http.server 8000 --bind 127.0.0.1
 - Tô sáng ô cùng số (F11): bấm 1 số trên bàn phím khi chưa chọn ô nào → tô sáng mọi ô có số đó (chỉ xem); click vào ô đã có số → tô sáng mọi ô khác có cùng số đó.
 - Bàn phím số tự ẩn số đã điền đủ 9 lần trên lưới, và hiện số lượng đang có ở góc mỗi nút (F13/F14).
 - Bố cục toàn màn hình (F10): lưới → bàn phím → (dưới cùng) Bút chì + Kiểm tra, không cuộn trang, phù hợp màn hình điện thoại.
-- Đồng hồ đếm giờ, nút "Kiểm tra" (báo ô trống / tô đỏ ô sai / báo thắng + điểm), nút "Chơi mới".
+- Đồng hồ đếm giờ, nút "Kiểm tra" (chỉ báo/tô nền đỏ ô sai đã điền; nút đổi thành "Xóa ô sai"; hiện số lần check), nút "Chơi mới".
 - Điểm = hệ số mức độ × 1000 − thời gian(giây) × 2, tối thiểu 0 (hệ số: 1 / 1.5 / 2).
 
 ## Test tự động
