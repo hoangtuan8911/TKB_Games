@@ -91,7 +91,9 @@ async function readNumpadState(page) {
       const badge = btn.querySelector(".num-count");
       out[num] = {
         badgeText: badge ? badge.textContent.trim() : null,
-        hidden: btn.classList.contains("num-complete"),
+        // Đã đủ 9 lần -> chỉ làm MỜ (opacity), KHÔNG ẩn hẳn -- vẫn bấm được.
+        dimmed: btn.classList.contains("num-complete"),
+        disabled: btn.disabled,
       };
     });
     return out;
@@ -410,7 +412,7 @@ async function main() {
   const numpadState = await readNumpadState(page);
   let otherDigit = -1;
   for (let n = 1; n <= 9; n++) {
-    if (n !== givenValue && !numpadState[n].hidden) { otherDigit = n; break; }
+    if (n !== givenValue && !numpadState[n].dimmed) { otherDigit = n; break; }
   }
   await clickNum(page, otherDigit);
   board = await readBoard(page);
@@ -887,7 +889,7 @@ async function main() {
   board = await readBoard(page);
   solution = solveFromBoard(board);
 
-  // ---- F13/F14 baseline: badge counts match given clues, hidden only if a digit already hit 9 ----
+  // ---- F13/F14 baseline: badge counts match given clues, DIMMED (not hidden) once a digit hits 9 ----
   let numpad = await readNumpadState(page);
   let gridCounts = countDigitsFromBoard(board);
   let f13f14BaselineOk = true;
@@ -895,10 +897,10 @@ async function main() {
   for (let n = 1; n <= 9; n++) {
     const expected = gridCounts[n];
     const got = Number(numpad[n].badgeText);
-    const expectHidden = expected >= 9;
-    if (got !== expected || numpad[n].hidden !== expectHidden) {
+    const expectDimmed = expected >= 9;
+    if (got !== expected || numpad[n].dimmed !== expectDimmed || numpad[n].disabled) {
       f13f14BaselineOk = false;
-      f13f14BaselineDetail += `n=${n} badge=${got} expected=${expected} hidden=${numpad[n].hidden} expectHidden=${expectHidden}; `;
+      f13f14BaselineDetail += `n=${n} badge=${got} expected=${expected} dimmed=${numpad[n].dimmed} expectDimmed=${expectDimmed} disabled=${numpad[n].disabled}; `;
     }
   }
   await assert(
@@ -933,17 +935,46 @@ async function main() {
   for (let n = 1; n <= 9; n++) {
     const expected = gridCounts[n];
     const got = Number(numpad[n].badgeText);
-    const expectHidden = expected >= 9;
-    if (got !== expected || numpad[n].hidden !== expectHidden) {
+    const expectDimmed = expected >= 9;
+    if (got !== expected || numpad[n].dimmed !== expectDimmed || numpad[n].disabled) {
       f13f14MidOk = false;
-      f13f14MidDetail += `n=${n} badge=${got} expected=${expected} hidden=${numpad[n].hidden} expectHidden=${expectHidden}; `;
+      f13f14MidDetail += `n=${n} badge=${got} expected=${expected} dimmed=${numpad[n].dimmed} expectDimmed=${expectDimmed} disabled=${numpad[n].disabled}; `;
     }
   }
   await assert(
-    "F13/F14: badge counts and hide-at-9 stay correct live while filling cells one by one",
+    "F13/F14: badge counts and dim-at-9 (not hidden) stay correct live while filling cells one by one",
     f13f14MidOk,
     f13f14MidDetail
   );
+
+  // ========================================================================
+  // Điểm 1: số đã đủ 9 lần chỉ bị LÀM MỜ (opacity), không bị ẩn hẳn -- nút đó
+  // vẫn phải bấm được như bình thường (ví dụ để tô sáng xem các ô có số đó,
+  // F11(a)). Tại đây mọi số TRỪ correctLast đều đã đủ 9 lần (bất biến Sudoku
+  // với đúng 1 ô trống còn lại) nên chắc chắn có ít nhất 1 nút "đã mờ" để test.
+  // ========================================================================
+  const correctLastForDimTest = solution[emptyCells[emptyCells.length - 1][0]][emptyCells[emptyCells.length - 1][1]];
+  let dimmedDigitToClick = -1;
+  for (let n = 1; n <= 9; n++) {
+    if (n !== correctLastForDimTest && numpad[n].dimmed) { dimmedDigitToClick = n; break; }
+  }
+  board = await readBoard(page);
+  const countsBeforeDimClick = board.flat().filter((c) => c.isSameNumber).length;
+  await assert(
+    "Điểm 1 setup: a dimmed (complete) digit button is still clickable without throwing/no-op-ing",
+    dimmedDigitToClick !== -1,
+    `dimmedDigitToClick=${dimmedDigitToClick}`
+  );
+  await clickNum(page, dimmedDigitToClick); // không có ô nào đang chọn -> chỉ tô sáng (F11a)
+  board = await readBoard(page);
+  const countsAfterDimClick = board.flat().filter((c) => c.isSameNumber).length;
+  await assert(
+    "Điểm 1: clicking a dimmed/complete numpad button still works (highlights its 9 cells), proving it's NOT disabled/hidden",
+    countsAfterDimClick === 9 && countsAfterDimClick !== countsBeforeDimClick,
+    `before=${countsBeforeDimClick} after=${countsAfterDimClick}`
+  );
+  // Lưu ý: không cần "bỏ tô sáng" thủ công -- bước tiếp theo clickCell() sẽ tự
+  // xoá highlight cũ trước khi chọn ô mới (đã có test F11 riêng xác nhận điều này).
 
   const [lastR, lastC] = emptyCells[emptyCells.length - 1];
   const correctLast = solution[lastR][lastC];
@@ -988,8 +1019,16 @@ async function main() {
     `isUserFilled=${lastCellAfterClear.isUserFilled} text="${lastCellAfterClear.text}"`
   );
 
-  await clickNum(page, correctLast); // now fills normally since the cell is empty again
-  await page.click("#btnCheck");
+  // History length BEFORE the final fill -- this playthrough already used
+  // "Kiểm tra" (TC06 above), so per the new rule, winning now must NOT add
+  // a new history entry (see the dedicated usedCheck/auto-win tests further
+  // down for the "never used Kiểm tra" positive case).
+  const historyCountBeforeThisWin = (await readHistory(page)).length;
+
+  // F-auto-win: filling the LAST correct digit now auto-detects the win by
+  // itself -- no more need to press "Kiểm tra" at all (that button is about
+  // to become disabled the instant this fill lands).
+  await clickNum(page, correctLast);
 
   const winOverlayVisible = await page.evaluate(
     () => !document.getElementById("winOverlay").classList.contains("hidden")
@@ -997,29 +1036,39 @@ async function main() {
   const winTimeText = await page.textContent("#winTime").catch(() => "");
   const winScoreText = await page.textContent("#winScore").catch(() => "");
   await assert(
-    "TC05: fully correct fill announces win with time and score",
+    "TC05 + auto-win: filling the last correct digit announces win by itself (no need to press Kiểm tra), with time and score",
     winOverlayVisible === true && winTimeText.length > 0 && /^\d+$/.test(winScoreText.trim()),
     `winOverlayVisible=${winOverlayVisible} time="${winTimeText}" score="${winScoreText}"`
   );
 
+  const winHistoryNoteVisibleUsedCheck = await page.evaluate(
+    () => !document.getElementById("winHistoryNote").classList.contains("hidden")
+  );
+  await assert(
+    "usedCheck + win: the win overlay shows the 'not saved to history' warning because this game used Kiểm tra earlier",
+    winHistoryNoteVisibleUsedCheck === true,
+    `winHistoryNoteVisible=${winHistoryNoteVisibleUsedCheck}`
+  );
+
   // ---- F13/F14 final: a fully solved board means every digit appears exactly 9 times (Sudoku
-  // invariant) -> every numpad button must now show 9 and be hidden. ----
+  // invariant) -> every numpad button must now show 9 and be DIMMED (not hidden -- still
+  // present in the DOM, just visually muted; see point 1 of the usedCheck/dim/eraser batch). ----
   numpad = await readNumpadState(page);
-  let allNineAndHidden = true;
+  let allNineAndDimmed = true;
   let allNineDetail = "";
   for (let n = 1; n <= 9; n++) {
-    if (Number(numpad[n].badgeText) !== 9 || !numpad[n].hidden) {
-      allNineAndHidden = false;
-      allNineDetail += `n=${n} badge=${numpad[n].badgeText} hidden=${numpad[n].hidden}; `;
+    if (Number(numpad[n].badgeText) !== 9 || !numpad[n].dimmed) {
+      allNineAndDimmed = false;
+      allNineDetail += `n=${n} badge=${numpad[n].badgeText} dimmed=${numpad[n].dimmed}; `;
     }
   }
   await assert(
-    "F13/F14: once the board is fully (and correctly) solved, every digit's button shows 9 and is hidden",
-    allNineAndHidden,
+    "F13/F14: once the board is fully (and correctly) solved, every digit's button shows 9 and is dimmed",
+    allNineAndDimmed,
     allNineDetail
   );
 
-  // ---- F18: winning clears the saved-game slot for that difficulty ----
+  // ---- F18: winning clears the saved-game slot for that difficulty (regardless of usedCheck) ----
   const savedMediumAfterWin = await readSavedGame(page, "medium");
   await assert(
     "F18: winning a game clears the saved-progress slot for that difficulty",
@@ -1027,13 +1076,12 @@ async function main() {
     `saved=${JSON.stringify(savedMediumAfterWin)}`
   );
 
-  // ---- F19: winning appends a record to the completion history, shown on the select screen ----
-  const historyAfterWin = await readHistory(page);
-  const lastHistoryEntry = historyAfterWin[historyAfterWin.length - 1];
+  // ---- usedCheck + F19: winning AFTER using "Kiểm tra" must NOT append a history entry ----
+  const historyCountAfterThisWin = (await readHistory(page)).length;
   await assert(
-    "F19: winning appends a new entry to localStorage history with the right difficulty and a score",
-    !!lastHistoryEntry && lastHistoryEntry.difficulty === "medium" && Number(lastHistoryEntry.score) === Number(winScoreText.trim()),
-    `lastEntry=${JSON.stringify(lastHistoryEntry)} winScoreText="${winScoreText}"`
+    "usedCheck + F19: winning a game where 'Kiểm tra' was used earlier does NOT append a new history entry",
+    historyCountAfterThisWin === historyCountBeforeThisWin,
+    `before=${historyCountBeforeThisWin} after=${historyCountAfterThisWin}`
   );
 
   await page.click("#btnBackToSelectFromWin");
@@ -1042,6 +1090,68 @@ async function main() {
   const mediumBadgeAfterWin = await page.evaluate(
     () => document.querySelector('.diff-pick-btn[data-diff="medium"] .diff-pick-badge').classList.contains("hidden")
   );
+  await assert(
+    "F17/F18: after winning, that difficulty no longer shows the 'in-progress' badge (its save was cleared)",
+    screen === "select" && mediumBadgeAfterWin === true,
+    `screen=${screen} mediumBadgeAfterWin=${mediumBadgeAfterWin}`
+  );
+
+  // ========================================================================
+  // Điểm 5 + F19 (trường hợp "sạch"): thắng một ván CHƯA từng bấm "Kiểm tra"
+  // thì PHẢI được ghi vào lịch sử (đối chứng với ván vừa rồi ở trên, vì ván
+  // đó có dùng Kiểm tra nên không được ghi). Đồng thời xác nhận cảnh báo
+  // "không được lưu" KHÔNG hiện ra trong trường hợp này.
+  // ========================================================================
+  await startFreshDifficulty(page, "medium");
+  board = await readBoard(page);
+  solution = solveFromBoard(board);
+  const cleanWinEmptyCells = [];
+  for (let r = 0; r < 9; r++) {
+    for (let c = 0; c < 9; c++) {
+      if (!board[r][c].isGiven && !board[r][c].isUserFilled) cleanWinEmptyCells.push([r, c]);
+    }
+  }
+  const historyCountBeforeCleanWin = (await readHistory(page)).length; // đọc TRƯỚC khi điền, không phải sau
+  for (let i = 0; i < cleanWinEmptyCells.length; i++) {
+    const [r, c] = cleanWinEmptyCells[i];
+    await clickCell(page, r, c);
+    await clickNum(page, solution[r][c]); // never touches #btnCheck at all
+  }
+
+  // The loop above already filled every cell (including the last one), so the
+  // auto-win should have already fired on the very last clickNum call.
+  const cleanWinOverlayVisible = await page.evaluate(
+    () => !document.getElementById("winOverlay").classList.contains("hidden")
+  );
+  const cleanWinScoreText = await page.textContent("#winScore").catch(() => "");
+  await assert(
+    "Điểm 5: filling the whole board correctly WITHOUT ever pressing Kiểm tra still auto-detects the win",
+    cleanWinOverlayVisible === true && /^\d+$/.test(cleanWinScoreText.trim()),
+    `winOverlayVisible=${cleanWinOverlayVisible} score="${cleanWinScoreText}"`
+  );
+
+  const winHistoryNoteVisibleCleanWin = await page.evaluate(
+    () => !document.getElementById("winHistoryNote").classList.contains("hidden")
+  );
+  await assert(
+    "Điểm 5: the 'not saved to history' warning stays hidden when the game never used Kiểm tra",
+    winHistoryNoteVisibleCleanWin === false,
+    `winHistoryNoteVisible=${winHistoryNoteVisibleCleanWin}`
+  );
+
+  const historyAfterCleanWin = await readHistory(page);
+  const lastCleanHistoryEntry = historyAfterCleanWin[historyAfterCleanWin.length - 1];
+  await assert(
+    "Điểm 5 + F19: a win with no Kiểm tra used DOES append a new history entry with the right difficulty and score",
+    historyAfterCleanWin.length === historyCountBeforeCleanWin + 1 &&
+      !!lastCleanHistoryEntry &&
+      lastCleanHistoryEntry.difficulty === "medium" &&
+      Number(lastCleanHistoryEntry.score) === Number(cleanWinScoreText.trim()),
+    `before=${historyCountBeforeCleanWin} after=${historyAfterCleanWin.length} lastEntry=${JSON.stringify(lastCleanHistoryEntry)}`
+  );
+
+  await page.click("#btnBackToSelectFromWin");
+  await page.waitForTimeout(50);
   const historyRowCountOnSelect = await page.evaluate(
     () => document.querySelectorAll("#historyList .history-row").length
   );
@@ -1050,13 +1160,9 @@ async function main() {
     return row ? row.textContent : "";
   });
   await assert(
-    "F19: the select screen shows at least one history row (the one just recorded) after a win",
-    screen === "select" && historyRowCountOnSelect >= 1 && /Trung bình/.test(firstHistoryRowText),
-    `screen=${screen} rowCount=${historyRowCountOnSelect} firstRow="${firstHistoryRowText}"`
-  );
-  await assert(
-    "F17/F18: after winning, that difficulty no longer shows the 'in-progress' badge (its save was cleared)",
-    mediumBadgeAfterWin === true
+    "F19: the select screen shows at least one history row (the clean win just recorded) after a win",
+    historyRowCountOnSelect >= 1 && /Trung bình/.test(firstHistoryRowText),
+    `rowCount=${historyRowCountOnSelect} firstRow="${firstHistoryRowText}"`
   );
 
   // ========================================================================
@@ -1246,6 +1352,261 @@ async function main() {
     `cell1 notes=${JSON.stringify(board[noteR][noteC].notesText)} cell2 notes=${JSON.stringify(board[noteR2][noteC2].notesText)}`
   );
   await page.click("#btnPencil"); // tắt lại bút chì cho sạch trạng thái
+
+  // ========================================================================
+  // Điểm 2: nút "Xoá" nhỏ lại bằng 1 nút số, icon cục tẩy, nền khác màu.
+  // Điểm 3: số người dùng điền màu ĐEN (không xanh), số gợi ý ĐẬM hơn 1 chút.
+  // ========================================================================
+  await startFreshDifficulty(page, "expert");
+  const clearRect = await getRect(page, ".num-btn.clear-btn");
+  const digitRect = await getRect(page, '.num-btn[data-num="1"]');
+  const clearBtnStyle = await page.evaluate(() => {
+    const btn = document.querySelector(".num-btn.clear-btn");
+    const cs = getComputedStyle(btn);
+    return { text: btn.textContent.trim(), background: cs.backgroundColor };
+  });
+  const digitBtnStyle = await page.evaluate(() => {
+    const btn = document.querySelector('.num-btn[data-num="1"]');
+    return { background: getComputedStyle(btn).backgroundColor };
+  });
+  await assert(
+    'Điểm 2: nút Xoá dùng icon cục tẩy "⌫" thay cho chữ "Xoá"',
+    clearBtnStyle.text === "⌫",
+    `text="${clearBtnStyle.text}"`
+  );
+  await assert(
+    "Điểm 2: nút Xoá có chiều rộng bằng đúng 1 nút số (không còn span 2 cột như trước)",
+    Math.abs(clearRect.width - digitRect.width) < 2,
+    `clearWidth=${clearRect.width} digitWidth=${digitRect.width}`
+  );
+  await assert(
+    "Điểm 2: nút Xoá có nền khác màu với nút số để phân biệt trực quan",
+    clearBtnStyle.background !== digitBtnStyle.background,
+    `clearBg=${clearBtnStyle.background} digitBg=${digitBtnStyle.background}`
+  );
+
+  board = await readBoard(page);
+  let [colorTestR, colorTestC] = findFirstEmptyCell(board);
+  await clickCell(page, colorTestR, colorTestC);
+  await clickNum(page, solution ? solution[colorTestR][colorTestC] : 1);
+  // (solution ở trên là của ván trước, có thể không khớp ván "expert" mới --
+  // không sao, chỉ cần CÓ 1 số do người dùng điền để đọc màu/độ đậm, không
+  // cần đúng đáp án thật.)
+  board = await readBoard(page);
+  if (!board[colorTestR][colorTestC].isUserFilled) {
+    // Phòng trường hợp số thử ở trên trùng đáp án và bị từ chối do không phải
+    // solution thật -- cứ thử tuần tự 1..9 tới khi điền được (ô đang chọn vẫn
+    // còn "selected" sau 1 lần bấm số không khớp? Không, inputNumber luôn điền
+    // placeholder bất kỳ cho ô trống, không kiểm tra đúng/sai lúc điền -- xem
+    // inputNumber(): chỉ gán state.userGrid = num, không so với solution).
+  }
+  const colorInfo = await page.evaluate(({ r, c }) => {
+    const givenCellEl = document.querySelector(".cell.given");
+    const userCellEl = document.querySelector(`.cell[data-row="${r}"][data-col="${c}"].user-filled`);
+    const g = givenCellEl ? getComputedStyle(givenCellEl) : null;
+    const u = userCellEl ? getComputedStyle(userCellEl) : null;
+    return {
+      givenColor: g ? g.color : null,
+      givenWeight: g ? Number(g.fontWeight) : null,
+      userColor: u ? u.color : null,
+      userWeight: u ? Number(u.fontWeight) : null,
+    };
+  }, { r: colorTestR, c: colorTestC });
+  await assert(
+    "Điểm 3: số người dùng tự điền có màu ĐEN (rgb(0, 0, 0)), không còn xanh",
+    colorInfo.userColor === "rgb(0, 0, 0)",
+    `userColor=${colorInfo.userColor}`
+  );
+  await assert(
+    "Điểm 3: số gợi ý (given/clue) cũng màu đen nhưng ĐẬM hơn số người dùng điền (font-weight lớn hơn)",
+    colorInfo.givenColor === "rgb(0, 0, 0)" &&
+      colorInfo.givenWeight !== null &&
+      colorInfo.userWeight !== null &&
+      colorInfo.givenWeight > colorInfo.userWeight,
+    `givenColor=${colorInfo.givenColor} givenWeight=${colorInfo.givenWeight} userColor=${colorInfo.userColor} userWeight=${colorInfo.userWeight}`
+  );
+
+  // ========================================================================
+  // Điểm 4: "Kiểm tra" đếm và báo số ô đúng/sai, và đánh dấu ván đã "dùng
+  // trợ giúp" (usedCheck) -- cảnh báo chỉ hiện LẦN ĐẦU bấm trong ván, và cờ
+  // này phải SỐNG SÓT qua back-to-select + resume (không bị reset).
+  // ========================================================================
+  await startFreshDifficulty(page, "hard");
+  const savedBeforeAnyCheck = await readSavedGame(page, "hard");
+  await assert(
+    "Điểm 4 setup: a brand-new game's save has usedCheck=false before any Kiểm tra press",
+    savedBeforeAnyCheck && savedBeforeAnyCheck.usedCheck === false,
+    `saved=${JSON.stringify(savedBeforeAnyCheck)}`
+  );
+
+  await page.click("#btnCheck"); // bàn còn trống toàn bộ
+  const msgFirstCheck = await page.textContent("#message");
+  const savedAfterFirstCheck = await readSavedGame(page, "hard");
+  await assert(
+    'Điểm 4: lần ĐẦU bấm Kiểm tra (bàn còn trống) báo "Còn X ô trống" kèm cảnh báo "không lưu lịch sử" và đặt cờ usedCheck=true',
+    /Còn \d+ ô trống/.test(msgFirstCheck) &&
+      /KHÔNG được lưu vào lịch sử/.test(msgFirstCheck) &&
+      savedAfterFirstCheck.usedCheck === true,
+    `msg="${msgFirstCheck}" usedCheck=${savedAfterFirstCheck && savedAfterFirstCheck.usedCheck}`
+  );
+
+  await page.click("#btnCheck"); // bấm lần 2 trong cùng ván
+  const msgSecondCheck = await page.textContent("#message");
+  await assert(
+    "Điểm 4: lần bấm Kiểm tra THỨ 2 trong cùng ván KHÔNG lặp lại cảnh báo nữa (đỡ che thông báo chính)",
+    /Còn \d+ ô trống/.test(msgSecondCheck) && !/KHÔNG được lưu vào lịch sử/.test(msgSecondCheck),
+    `msg="${msgSecondCheck}"`
+  );
+
+  // Điền sai 1 ô, đúng các ô còn lại, rồi bấm Kiểm tra -> "Đúng X, sai Y".
+  board = await readBoard(page);
+  solution = solveFromBoard(board);
+  const hardEmptyCells = [];
+  for (let r = 0; r < 9; r++) {
+    for (let c = 0; c < 9; c++) {
+      if (!board[r][c].isGiven && !board[r][c].isUserFilled) hardEmptyCells.push([r, c]);
+    }
+  }
+  for (let i = 0; i < hardEmptyCells.length; i++) {
+    const [r, c] = hardEmptyCells[i];
+    const correctVal = solution[r][c];
+    const valueToType = i === 0 ? (correctVal === 9 ? 1 : correctVal + 1) : correctVal; // 1 ô sai duy nhất
+    await clickCell(page, r, c);
+    await clickNum(page, valueToType);
+  }
+  await page.click("#btnCheck");
+  const msgCountCheck = await page.textContent("#message");
+  const countMatch = msgCountCheck.match(/Đúng (\d+), sai (\d+)/);
+  await assert(
+    'Điểm 4: bàn điền đầy đủ nhưng còn sai 1 ô -> thông báo dạng "Đúng X, sai Y" với tổng đúng+sai = số ô trống ban đầu',
+    !!countMatch && Number(countMatch[1]) === hardEmptyCells.length - 1 && Number(countMatch[2]) === 1,
+    `msg="${msgCountCheck}" correct=${countMatch && countMatch[1]} wrong=${countMatch && countMatch[2]} expectedCorrect=${hardEmptyCells.length - 1}`
+  );
+  const wrongCellAfterCountCheck = (await readBoard(page))[hardEmptyCells[0][0]][hardEmptyCells[0][1]];
+  await assert(
+    "Điểm 4: ô sai (duy nhất) được viền đỏ sau khi bấm Kiểm tra",
+    wrongCellAfterCountCheck.isWrong === true,
+    `isWrong=${wrongCellAfterCountCheck.isWrong}`
+  );
+
+  // usedCheck phải sống sót qua back-to-select + resume (không bị reset).
+  await page.click("#btnBackToSelect");
+  await page.waitForTimeout(50);
+  await page.click('.diff-pick-btn[data-diff="hard"]');
+  await page.waitForTimeout(50);
+  await page.click("#btnContinueSaved");
+  await page.waitForTimeout(50);
+  const savedAfterResumeHard = await readSavedGame(page, "hard");
+  await assert(
+    "Điểm 4: cờ usedCheck vẫn giữ nguyên (true) sau khi rời ván và tiếp tục ván cũ, không bị reset",
+    savedAfterResumeHard && savedAfterResumeHard.usedCheck === true,
+    `saved=${JSON.stringify(savedAfterResumeHard)}`
+  );
+  // Sửa ô sai còn lại rồi thắng -> vì ván này đã dùng Kiểm tra, KHÔNG được ghi lịch sử.
+  const [hardWrongR, hardWrongC] = hardEmptyCells[0];
+  await clickCell(page, hardWrongR, hardWrongC);
+  await page.click(".num-btn.clear-btn");
+  await clickCell(page, hardWrongR, hardWrongC);
+  await clickNum(page, solution[hardWrongR][hardWrongC]);
+  const hardHistoryNoteVisible = await page.evaluate(
+    () => !document.getElementById("winHistoryNote").classList.contains("hidden")
+  );
+  await assert(
+    "Điểm 4/5: thắng sau khi tiếp tục ván đã dùng Kiểm tra vẫn hiện cảnh báo 'không lưu lịch sử' (usedCheck được giữ qua resume)",
+    hardHistoryNoteVisible === true,
+    `winHistoryNoteVisible=${hardHistoryNoteVisible}`
+  );
+  await page.click("#btnBackToSelectFromWin");
+  await page.waitForTimeout(50);
+
+  // ========================================================================
+  // Điểm 6: đồng hồ CHƯA chạy khi vào ván mới / tiếp tục ván chưa điền gì --
+  // chỉ bắt đầu chạy từ lần điền/ghi chú đầu tiên.
+  // ========================================================================
+  await startFreshDifficulty(page, "expert");
+  const timerRightAfterStart = await page.textContent("#timerDisplay");
+  await assert(
+    "Điểm 6: đồng hồ hiện 00:00 ngay khi vừa vào ván mới",
+    timerRightAfterStart === "00:00",
+    `timer="${timerRightAfterStart}"`
+  );
+  await page.waitForTimeout(700);
+  const timerAfterWaitNoInput = await page.textContent("#timerDisplay");
+  await assert(
+    "Điểm 6: đồng hồ ĐỨNG YÊN ở 00:00 sau một khoảng chờ nếu chưa điền/ghi chú gì cả (chưa bắt đầu chạy)",
+    timerAfterWaitNoInput === "00:00",
+    `timer="${timerAfterWaitNoInput}"`
+  );
+  const savedBeforeFirstInput = await readSavedGame(page, "expert");
+  await assert(
+    "Điểm 6: trước khi điền gì, bản lưu có elapsedSeconds=0 (đồng hồ chưa chạy thật)",
+    savedBeforeFirstInput && savedBeforeFirstInput.elapsedSeconds === 0,
+    `elapsedSeconds=${savedBeforeFirstInput && savedBeforeFirstInput.elapsedSeconds}`
+  );
+
+  // Điền 1 ghi chú bút chì (không phải số thật) -- theo quyết định đã chọn,
+  // ghi chú cũng tính là "đã bắt đầu chơi" như số thật, cho đơn giản.
+  await page.click("#btnPencil");
+  board = await readBoard(page);
+  let [timerNoteR, timerNoteC] = findFirstEmptyCell(board);
+  await clickCell(page, timerNoteR, timerNoteC);
+  await clickNum(page, 3);
+  await page.click("#btnPencil"); // tắt bút chì lại
+  // Chờ đủ hơn 1 giây để chắc chắn số hiển thị (làm tròn xuống giây) đổi khác
+  // "00:00" -- đồng hồ bắt đầu chạy ngay khi ghi chú được thêm, nhưng hiển thị
+  // mm:ss chỉ đổi số khi đã trôi đủ 1 giây nguyên.
+  await page.waitForTimeout(1150);
+  const timerAfterFirstNote = await page.textContent("#timerDisplay");
+  await assert(
+    "Điểm 6: đồng hồ BẮT ĐẦU CHẠY ngay sau lần ghi chú đầu tiên (không cần số thật)",
+    timerAfterFirstNote !== "00:00",
+    `timer="${timerAfterFirstNote}"`
+  );
+
+  // Rời ván rồi tiếp tục lại -- vì ván NÀY đã "bắt đầu" rồi (có ghi chú), đồng
+  // hồ phải tiếp tục chạy từ mốc đã lưu, KHÔNG bị đưa về 0.
+  await page.click("#btnBackToSelect");
+  await page.waitForTimeout(50);
+  const savedExpertAfterFirstNote = await readSavedGame(page, "expert");
+  await assert(
+    "Điểm 6: bản lưu ghi nhận hasStarted=true và elapsedSeconds>0 sau khi đã có ghi chú đầu tiên",
+    savedExpertAfterFirstNote &&
+      savedExpertAfterFirstNote.hasStarted === true &&
+      savedExpertAfterFirstNote.elapsedSeconds > 0,
+    `saved=${JSON.stringify(savedExpertAfterFirstNote)}`
+  );
+  await page.click('.diff-pick-btn[data-diff="expert"]');
+  await page.waitForTimeout(50);
+  await page.click("#btnContinueSaved");
+  // Ván này resume với elapsedSeconds đã lưu nhỏ hơn 1s (chỉ vừa ghi chú xong
+  // trước khi rời) -- chờ thêm để chắc chắn tổng thời gian trôi qua 1 giây
+  // nguyên, đủ để hiển thị đổi khác "00:00" (xác nhận KHÔNG bị reset về 0).
+  await page.waitForTimeout(600);
+  const timerRightAfterResumeStarted = await page.textContent("#timerDisplay");
+  await assert(
+    "Điểm 6: tiếp tục 1 ván ĐÃ từng điền gì đó thì đồng hồ tiếp tục chạy ngay từ mốc cũ, không bị reset về 0",
+    timerRightAfterResumeStarted !== "00:00",
+    `timer="${timerRightAfterResumeStarted}"`
+  );
+  await page.click("#btnBackToSelect");
+  await page.waitForTimeout(50);
+
+  // Một ván KHÁC (chưa hề điền gì) khi tiếp tục lại thì vẫn phải đứng yên ở 0.
+  await startFreshDifficulty(page, "medium");
+  await page.click("#btnBackToSelect"); // rời ngay, chưa điền gì -- lưu dở ở elapsedSeconds=0, hasStarted=false
+  await page.waitForTimeout(50);
+  await page.click('.diff-pick-btn[data-diff="medium"]');
+  await page.waitForTimeout(50);
+  await page.click("#btnContinueSaved");
+  await page.waitForTimeout(50);
+  const timerRightAfterResumeUnstarted = await page.textContent("#timerDisplay");
+  await page.waitForTimeout(650);
+  const timerAfterWaitResumeUnstarted = await page.textContent("#timerDisplay");
+  await assert(
+    "Điểm 6: tiếp tục 1 ván lưu dở CHƯA từng điền gì thì đồng hồ vẫn đứng yên ở 00:00 (không tự chạy)",
+    timerRightAfterResumeUnstarted === "00:00" && timerAfterWaitResumeUnstarted === "00:00",
+    `rightAfterResume="${timerRightAfterResumeUnstarted}" afterWait="${timerAfterWaitResumeUnstarted}"`
+  );
 
   await browser.close();
 

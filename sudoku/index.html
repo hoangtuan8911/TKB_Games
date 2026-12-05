@@ -22,8 +22,9 @@
     --panel: #ffffff;
     --panel-border: #e2e8f0;
     --text-dark: #1e293b;
-    --given-color: #0f172a;
+    --given-color: #000000;
     --user-color: #2563eb;
+    --user-filled-color: #000000;
     --wrong-bg: #fecaca;
     --wrong-text: #b91c1c;
     --selected-bg: #1d4ed8;
@@ -312,9 +313,10 @@
   .cell.given {
     color: var(--given-color);
     background: #d1d1d1;
+    font-weight: 800; /* đậm hơn 1 chút so với số người dùng điền, để phân biệt */
   }
   .cell.user-filled {
-    color: var(--user-color);
+    color: var(--user-filled-color);
   }
   /* F11 (3 tầng) -- ô "gốc" đang chọn: xanh dương đậm, chữ trắng. */
   .cell.selected {
@@ -410,10 +412,14 @@
   }
   .num-btn:hover:not(:disabled) { background: #e2e8f0; }
   .num-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+  /* Nhỏ lại bằng đúng 1 ô số (bỏ span 2), nền khác màu để phân biệt với các
+     nút số, icon cục tẩy (⌫) thay cho chữ "Xoá". */
   .num-btn.clear-btn {
     color: #b91c1c;
-    grid-column: span 2;
+    background: #fee2e2;
+    font-size: 1.4rem;
   }
+  .num-btn.clear-btn:hover:not(:disabled) { background: #fecaca; }
   /* F14: số nhỏ ở góc nút = số ô trên lưới đang hiển thị số đó. */
   .num-count {
     position: absolute;
@@ -425,9 +431,10 @@
     line-height: 1;
     pointer-events: none;
   }
-  /* F13: ẩn hẳn nút khi số đó đã xuất hiện đủ 9 lần trên lưới. */
+  /* F13: số đã điền đủ 9 lần -> làm mờ đi (KHÔNG ẩn hẳn), vẫn bấm được nếu
+     cần (ví dụ bấm để chỉ tô sáng xem các ô có số đó qua F11a). */
   .num-btn.num-complete {
-    display: none;
+    opacity: 0.35;
   }
 
   /* F10: dưới cùng — nút Bút chì + Kiểm tra. */
@@ -467,6 +474,14 @@
   .win-card h2 { margin: 0 0 10px 0; color: var(--success-dark); }
   .prompt-card h2 { color: var(--text-dark); }
   .win-card p { margin: 6px 0; font-size: 1.05rem; }
+  .win-history-note {
+    font-size: 0.82rem !important;
+    color: #b45309;
+    background: #fef3c7;
+    border: 1px solid #fde68a;
+    border-radius: 8px;
+    padding: 8px 10px;
+  }
   .win-card .btn { margin-top: 14px; width: 100%; }
 
   /* F15: nhãn nhỏ, mờ, không chiếm nhiều chỗ -- chỉ để biết bản đang chạy có
@@ -582,7 +597,7 @@
       <button class="num-btn" data-num="7" type="button"><span class="num-label">7</span><span class="num-count">0</span></button>
       <button class="num-btn" data-num="8" type="button"><span class="num-label">8</span><span class="num-count">0</span></button>
       <button class="num-btn" data-num="9" type="button"><span class="num-label">9</span><span class="num-count">0</span></button>
-      <button class="num-btn clear-btn" data-num="0" type="button">Xoá</button>
+      <button class="num-btn clear-btn" data-num="0" type="button" title="Xoá (xoá số/ghi chú ở ô đang chọn)">⌫</button>
     </div>
 
     <!-- F10 khối 3 (dưới cùng): Bút chì + Kiểm tra -->
@@ -598,6 +613,7 @@
       <p>Mức độ: <strong id="winDiff"></strong></p>
       <p>Thời gian: <strong id="winTime"></strong></p>
       <p>Điểm số: <strong id="winScore"></strong></p>
+      <p id="winHistoryNote" class="win-history-note hidden">⚠️ Ván này đã dùng "Kiểm tra" nên KHÔNG được lưu vào lịch sử thành tích.</p>
       <button id="btnPlayAgainWin" class="btn btn-primary" type="button">Chơi lại (ván mới)</button>
       <button id="btnBackToSelectFromWin" class="btn" style="background:var(--secondary);" type="button">Về màn chọn mức</button>
     </div>
@@ -836,8 +852,10 @@ if (typeof document !== "undefined") {
       highlightNumber: null, // F11: số đang được tô sáng (1-9) hoặc null
       highlightOriginCell: null, // F11(b): ô vừa click để tô sáng (nếu có) — ô này hiện "selected", các ô khác cùng số hiện "same-number"
       phase: "idle", // 'idle' | 'playing' | 'won'
-      timerStartMs: null,
+      timerStartMs: null, // null = đồng hồ CHƯA bắt đầu chạy (chưa điền/ghi chú gì)
       timerIntervalId: null,
+      hasStarted: false, // đã có ít nhất 1 lần điền số thật/ghi chú trong ván này chưa
+      usedCheck: false, // đã bấm "Kiểm tra" ít nhất 1 lần trong ván này chưa -- nếu có, thắng ván này KHÔNG được lưu vào lịch sử
     };
 
     function emptyBoolGrid() {
@@ -900,12 +918,31 @@ if (typeof document !== "undefined") {
           userGrid: state.userGrid,
           notesGrid: state.notesGrid,
           elapsedSeconds: currentElapsedSeconds(),
+          hasStarted: state.hasStarted, // đồng hồ đã từng bắt đầu chạy trong ván này chưa
+          usedCheck: state.usedCheck, // đã từng bấm "Kiểm tra" trong ván này chưa (giữ tới hết ván)
           savedAt: new Date().toISOString(),
         };
         localStorage.setItem(saveKeyFor(state.difficulty), JSON.stringify(data));
       } catch (e) {
         // Bỏ qua -- không chặn chơi nếu localStorage lỗi.
       }
+    }
+
+    // Ván lưu từ TRƯỚC khi có field hasStarted (bản cũ) sẽ không có field này
+    // (undefined) -- suy luận hợp lý từ dữ liệu sẵn có để không bị "reset nhầm"
+    // đồng hồ của 1 ván đã chơi dở: coi là "đã bắt đầu" nếu đã có elapsedSeconds
+    // > 0 hoặc lưới đã có ít nhất 1 số/ghi chú nào đó.
+    function savedGameLooksStarted(saved) {
+      if (saved.hasStarted) return true;
+      if ((saved.elapsedSeconds || 0) > 0) return true;
+      for (let r = 0; r < 9; r++) {
+        for (let c = 0; c < 9; c++) {
+          if (saved.userGrid[r][c] !== 0) return true;
+          const notes = saved.notesGrid[r][c];
+          if (notes && notes.some((n) => n)) return true;
+        }
+      }
+      return false;
     }
 
     function clearSavedGame(diffKey) {
@@ -1036,7 +1073,7 @@ if (typeof document !== "undefined") {
       const counts = countDigitsOnGrid();
       document.querySelectorAll(".num-btn").forEach((btn) => {
         const num = Number(btn.dataset.num);
-        if (num === 0) return; // nút Xoá không có badge/không bị ẩn
+        if (num === 0) return; // nút Xoá không có badge, không bị làm mờ
         const count = counts[num];
         const badge = btn.querySelector(".num-count");
         if (badge) badge.textContent = String(count);
@@ -1228,6 +1265,31 @@ if (typeof document !== "undefined") {
       state.timerIntervalId = setInterval(updateTimerDisplay, 250);
     }
 
+    // Đồng hồ chỉ thật sự bắt đầu chạy khi có tương tác điền đầu tiên (số
+    // thật HOẶC ghi chú bút chì -- cả 2 đều tính là "đã bắt đầu chơi", cho
+    // đơn giản, không cần tách riêng từng loại). Gọi lại nhiều lần vô hại,
+    // chỉ có tác dụng đúng 1 lần đầu (no-op nếu đã chạy rồi).
+    function ensureTimerStarted() {
+      if (state.timerStartMs !== null) return;
+      state.hasStarted = true;
+      state.timerStartMs = Date.now();
+      startTimerInterval();
+    }
+
+    // Toàn bàn đã điền kín VÀ đúng hết theo đáp án (không tính ô gợi ý, luôn
+    // đúng sẵn) -- dùng để tự phát hiện thắng, không cần người chơi bấm
+    // "Kiểm tra" (xem inputNumber()).
+    function isBoardFullyCorrect() {
+      for (let r = 0; r < 9; r++) {
+        for (let c = 0; c < 9; c++) {
+          if (state.puzzle[r][c] !== 0) continue;
+          if (state.userGrid[r][c] === 0) return false;
+          if (state.userGrid[r][c] !== state.solution[r][c]) return false;
+        }
+      }
+      return true;
+    }
+
     // F10: canh lưới 9x9 vừa khít khoảng trống còn lại (giữa topbar và bàn
     // phím/nút dưới cùng), luôn là hình vuông, không cần cuộn trang.
     function fitBoard() {
@@ -1285,7 +1347,11 @@ if (typeof document !== "undefined") {
       state.highlightNumber = null;
       state.highlightOriginCell = null;
       state.phase = "playing";
-      state.timerStartMs = Date.now();
+      // Đồng hồ CHƯA chạy -- chỉ bắt đầu khi có lần điền/ghi chú đầu tiên
+      // (xem ensureTimerStarted() trong inputNumber()).
+      state.timerStartMs = null;
+      state.hasStarted = false;
+      state.usedCheck = false;
       updatePencilButtonUI();
       updateDigitFirstButtonUI();
 
@@ -1296,7 +1362,7 @@ if (typeof document !== "undefined") {
       setPlayingControlsEnabled(true);
       updateNumpadUI();
       showScreen("game");
-      startTimerInterval();
+      updateTimerDisplay(); // hiện 00:00 ngay, không chạy interval tới khi có input đầu tiên
 
       saveCurrentGame(); // F18: lưu ngay bản mới, ghi đè/xoá tiến trình cũ của mức này
     }
@@ -1322,7 +1388,18 @@ if (typeof document !== "undefined") {
       state.highlightNumber = null;
       state.highlightOriginCell = null;
       state.phase = "playing";
-      state.timerStartMs = Date.now() - Math.max(0, saved.elapsedSeconds || 0) * 1000;
+      // "Kiểm tra" dùng rồi thì giữ nguyên cờ qua các lần tiếp tục ván cũ
+      // (không reset) -- đây là tiến trình thật của ván, không phải UI tạm.
+      state.usedCheck = !!saved.usedCheck;
+      // Đồng hồ: nếu ván này đã từng bắt đầu (đã điền/ghi chú gì rồi) thì tiếp
+      // tục chạy ngay từ mốc đã lưu; nếu chưa (vừa tạo, chưa chạm vào gì) thì
+      // vẫn đứng yên ở 0 cho tới lần điền đầu tiên, giống ván hoàn toàn mới.
+      state.hasStarted = savedGameLooksStarted(saved);
+      if (state.hasStarted) {
+        state.timerStartMs = Date.now() - Math.max(0, saved.elapsedSeconds || 0) * 1000;
+      } else {
+        state.timerStartMs = null;
+      }
       updatePencilButtonUI();
       updateDigitFirstButtonUI();
 
@@ -1335,7 +1412,11 @@ if (typeof document !== "undefined") {
       setPlayingControlsEnabled(true);
       updateNumpadUI();
       showScreen("game");
-      startTimerInterval();
+      if (state.hasStarted) {
+        startTimerInterval();
+      } else {
+        updateTimerDisplay(); // chưa bắt đầu -> hiện 00:00, không chạy interval
+      }
     }
 
     // F17: bấm 1 nút mức độ ở màn chọn mức -- có ván lưu dở thì hỏi trước,
@@ -1404,10 +1485,14 @@ if (typeof document !== "undefined") {
         const digit = state.highlightNumber;
         state.selected = { row, col };
         inputNumber(digit); // tự renderBoard() + saveCurrentGame(), rồi auto-deselect số
-        state.highlightNumber = digit; // re-arm lại số -- Digit First không tự bỏ chọn số
-        state.highlightOriginCell = null;
-        state.selected = null;
-        renderBoard();
+        // Nếu lần điền này vừa tự kết thúc ván (thắng), đừng re-arm lại số
+        // nữa -- ván đã xong, không còn gì để tô sáng/chọn tiếp.
+        if (state.phase === "playing") {
+          state.highlightNumber = digit; // re-arm lại số -- Digit First không tự bỏ chọn số
+          state.highlightOriginCell = null;
+          state.selected = null;
+          renderBoard();
+        }
         return;
       }
 
@@ -1472,6 +1557,10 @@ if (typeof document !== "undefined") {
       // Muốn sửa phải bấm Xoá trước (đưa ô về trống) rồi mới điền số mới.
       if (state.userGrid[row][col] !== 0) return;
 
+      // Từ đây chắc chắn sẽ có 1 thay đổi thật (ghi chú hoặc điền số) -> đồng
+      // hồ bắt đầu chạy nếu chưa chạy (xem ensureTimerStarted()).
+      ensureTimerStarted();
+
       if (state.pencilMode) {
         state.notesGrid[row][col][num] = !state.notesGrid[row][col][num];
         // Nhập xong (dù là ghi chú) -> bỏ chọn ô này luôn, về trạng thái
@@ -1497,6 +1586,15 @@ if (typeof document !== "undefined") {
       state.highlightOriginCell = null;
       renderBoard();
       updateNumpadUI(); // F13/F14
+
+      // Tự phát hiện thắng: điền xong toàn bàn và đúng hết thì không cần
+      // bấm "Kiểm tra" nữa -- kết thúc ván ngay (winGame() tự quyết định có
+      // lưu vào lịch sử hay không dựa trên state.usedCheck).
+      if (isBoardFullyCorrect()) {
+        winGame();
+        return;
+      }
+
       saveCurrentGame();
     }
 
@@ -1507,9 +1605,21 @@ if (typeof document !== "undefined") {
       updatePencilButtonUI();
     }
 
-    // F6: Kiểm tra kết quả.
+    const CHECK_WARNING_TEXT =
+      'Đã dùng "Kiểm tra" -- nếu thắng sau đó, kết quả sẽ KHÔNG được lưu vào lịch sử thành tích. ';
+
+    // F6: Kiểm tra kết quả. Bấm nút này (bất kỳ lúc nào, dù bàn đã điền xong
+    // hay chưa) đều coi là "đã dùng trợ giúp" cho cả ván -- giữ nguyên tới
+    // hết ván, không reset khi tiếp tục ván cũ (xem state.usedCheck, lưu
+    // trong save). Lần đầu dùng trong ván thì cảnh báo trước hậu quả (không
+    // được tính vào lịch sử nếu thắng sau đó); các lần sau không lặp lại
+    // cảnh báo để khỏi che mất thông báo chính (đúng/sai hoặc còn trống).
     function doCheck() {
       if (state.phase !== "playing") return;
+
+      const firstTimeUsingCheck = !state.usedCheck;
+      state.usedCheck = true;
+      const warningPrefix = firstTimeUsingCheck ? CHECK_WARNING_TEXT : "";
 
       let blanks = 0;
       for (let r = 0; r < 9; r++) {
@@ -1519,27 +1629,32 @@ if (typeof document !== "undefined") {
       }
 
       if (blanks > 0) {
-        showMessage("Còn " + blanks + " ô trống");
+        showMessage(warningPrefix + "Còn " + blanks + " ô trống");
+        saveCurrentGame();
         return;
       }
 
-      let allCorrect = true;
+      let correctCount = 0;
+      let wrongCount = 0;
       state.wrongCells = emptyBoolGrid();
       for (let r = 0; r < 9; r++) {
         for (let c = 0; c < 9; c++) {
-          if (state.puzzle[r][c] !== 0) continue; // ô gợi ý luôn đúng
+          if (state.puzzle[r][c] !== 0) continue; // ô gợi ý luôn đúng, không tính vào đếm
           if (state.userGrid[r][c] !== state.solution[r][c]) {
             state.wrongCells[r][c] = true;
-            allCorrect = false;
+            wrongCount++;
+          } else {
+            correctCount++;
           }
         }
       }
       renderBoard();
 
-      if (allCorrect) {
+      if (wrongCount === 0) {
         winGame();
       } else {
-        showMessage("Có ô sai (tô đỏ). Hãy sửa lại rồi kiểm tra tiếp.");
+        showMessage(warningPrefix + "Đúng " + correctCount + ", sai " + wrongCount + ". Các ô sai đã tô viền đỏ.");
+        saveCurrentGame();
       }
     }
 
@@ -1550,7 +1665,10 @@ if (typeof document !== "undefined") {
       return Math.max(0, Math.round(raw));
     }
 
-    // F18: thắng ván nào thì xoá lưu dở của mức đó. F19: ghi 1 dòng lịch sử mới.
+    // F18: thắng ván nào thì xoá lưu dở của mức đó. F19: ghi 1 dòng lịch sử
+    // mới -- NHƯNG chỉ khi ván này chưa từng dùng "Kiểm tra" (state.usedCheck).
+    // Đã dùng Kiểm tra thì vẫn hiện màn thắng bình thường, chỉ không lưu vào
+    // lịch sử thành tích (xem doCheck()).
     function winGame() {
       state.phase = "won";
       clearAllTimers();
@@ -1562,12 +1680,15 @@ if (typeof document !== "undefined") {
 
       setPlayingControlsEnabled(false);
       clearSavedGame(state.difficulty); // F18
-      appendHistoryEntry(state.difficulty, finalTime, score); // F19
+      if (!state.usedCheck) {
+        appendHistoryEntry(state.difficulty, finalTime, score); // F19
+      }
 
       document.getElementById("winDiff").textContent = diffInfo.label;
       document.getElementById("winTime").textContent =
         formatTime(finalTime) + " (" + Math.floor(finalTime) + "s)";
       document.getElementById("winScore").textContent = String(score);
+      document.getElementById("winHistoryNote").classList.toggle("hidden", !state.usedCheck);
       showWinOverlay();
     }
 
