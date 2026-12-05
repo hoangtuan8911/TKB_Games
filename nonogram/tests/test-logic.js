@@ -77,23 +77,25 @@ function clueProgressFlags(line, clues) {
     return clues.map(() => true);
   }
   const runs = findFillRuns(line);
-  let ci = 0;
-  for (let ri = 0; ri < runs.length && ci < n; ri++) {
+  let leftClues = 0;
+  let leftRuns = 0;
+  for (let ri = 0; ri < runs.length && leftClues < n; ri++) {
     const run = runs[ri];
     if (!isRunLocked(line, run)) break;
-    if (run.len === clues[ci]) {
-      flags[ci] = true;
-      ci++;
-    } else break;
+    if (run.len !== clues[leftClues]) break;
+    flags[leftClues] = true;
+    leftClues++;
+    leftRuns++;
   }
-  ci = n - 1;
-  for (let ri = runs.length - 1; ri >= 0 && ci >= 0; ri--) {
+  let rightClues = 0;
+  for (let ri = runs.length - 1; ri >= leftRuns && rightClues < n - leftClues; ri--) {
+    const clueIdx = n - 1 - rightClues;
+    if (clueIdx < leftClues) break;
     const run = runs[ri];
     if (!isRunLocked(line, run)) break;
-    if (run.len === clues[ci]) {
-      flags[ci] = true;
-      ci--;
-    } else break;
+    if (run.len !== clues[clueIdx]) break;
+    flags[clueIdx] = true;
+    rightClues++;
   }
   return flags;
 }
@@ -266,6 +268,71 @@ assert(
   while (colDone.length < 20) colDone.push(CELL_MARK);
   const fCol = clueProgressFlags(colDone, [3, 15]);
   assert("locked 3|X|15 greens both clues", fCol[0] === true && fCol[1] === true, JSON.stringify(fCol));
+
+  // --- bug2 (ảnh reference-nonogram-clue-bug2.jpg) ---
+  // Col 16: đề 2-2-11 nhưng chỉ có run khóa 2 và 11 → KHÔNG xanh số 2 giữa
+  // (trước đây quét 2 phía tái sử dụng cùng run 2 → false positive xanh cả 3).
+  const bug2 = [];
+  bug2.push(CELL_MARK, CELL_MARK, CELL_MARK);
+  bug2.push(CELL_FILL, CELL_FILL); // run 2 khóa X/X
+  bug2.push(CELL_MARK, CELL_MARK);
+  for (let i = 0; i < 11; i++) bug2.push(CELL_FILL); // run 11 khóa X/…
+  bug2.push(CELL_MARK);
+  bug2.push(0); // empty cuối — chưa line-done
+  while (bug2.length < 20) bug2.push(0);
+  const fBug2 = clueProgressFlags(bug2, [2, 2, 11]);
+  assert(
+    "bug2 false-positive: 2+11 locked for clues 2-2-11 → middle 2 stays dark",
+    fBug2[0] === true && fBug2[1] === false && fBug2[2] === true,
+    JSON.stringify(fBug2)
+  );
+  assert(
+    "bug2: lineClues are [2,11] not [2,2,11] (no full-match all-green)",
+    JSON.stringify(lineClues(bug2.map((v) => (v === CELL_FILL ? 1 : 0)))) === "[2,11]"
+  );
+
+  // Run length 1 khóa không được xanh số 2
+  const run1vs2 = [CELL_MARK, CELL_FILL, CELL_MARK, 0, 0, 0];
+  const fRun1 = clueProgressFlags(run1vs2, [2, 3]);
+  assert(
+    "locked run length 1 must NOT green clue 2",
+    fRun1.every((x) => x === false),
+    JSON.stringify(fRun1)
+  );
+
+  // False negative: đủ 2-2-11 với 3 run khóa đúng length → xanh cả 3
+  const bug2ok = [];
+  bug2ok.push(CELL_MARK);
+  bug2ok.push(CELL_FILL, CELL_FILL);
+  bug2ok.push(CELL_MARK);
+  bug2ok.push(CELL_FILL, CELL_FILL);
+  bug2ok.push(CELL_MARK);
+  for (let i = 0; i < 11; i++) bug2ok.push(CELL_FILL);
+  while (bug2ok.length < 20) bug2ok.push(CELL_MARK);
+  const fBug2ok = clueProgressFlags(bug2ok, [2, 2, 11]);
+  assert(
+    "bug2 false-negative: three locked exact runs 2|2|11 → all green",
+    fBug2ok.every(Boolean),
+    JSON.stringify(fBug2ok)
+  );
+
+  // False negative: tô đủ từ biên + X chặn — số đầu xanh
+  const edgeExact = [CELL_FILL, CELL_FILL, CELL_FILL, CELL_MARK, 0, 0, 0, 0];
+  const fEdgeExact = clueProgressFlags(edgeExact, [3, 2, 1]);
+  assert(
+    "false-neg: edge fill sealed by X greens first clue exact length",
+    fEdgeExact[0] === true && fEdgeExact[1] === false && fEdgeExact[2] === false,
+    JSON.stringify(fEdgeExact)
+  );
+
+  // False negative: từ biên dưới khóa X — số cuối xanh
+  const edgeBottom = [0, 0, CELL_MARK, CELL_FILL, CELL_FILL, CELL_FILL, CELL_FILL];
+  const fEdgeBottom = clueProgressFlags(edgeBottom, [1, 2, 4]);
+  assert(
+    "false-neg: bottom edge sealed by X greens last clue exact length",
+    fEdgeBottom[0] === false && fEdgeBottom[1] === false && fEdgeBottom[2] === true,
+    JSON.stringify(fEdgeBottom)
+  );
 }
 
 const DIFFICULTIES = {

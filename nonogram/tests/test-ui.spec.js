@@ -333,6 +333,23 @@ async function main() {
     JSON.stringify(lockedUi)
   );
 
+  // bug2 (ảnh): cột 2-2-11 chỉ có run khóa 2 + 11 → số 2 giữa không xanh.
+  const bug2Flags = await page.evaluate(() => {
+    const F = window.__nonogramTest.CELL_FILL;
+    const M = window.__nonogramTest.CELL_MARK;
+    const line = [];
+    line.push(M, M, M, F, F, M, M);
+    for (let i = 0; i < 11; i++) line.push(F);
+    line.push(M, 0);
+    while (line.length < 20) line.push(0);
+    return window.__nonogramTest.clueProgressFlags(line, [2, 2, 11]);
+  });
+  await assert(
+    "bug2 UI: clues 2-2-11 with locked runs 2+11 → middle 2 stays dark",
+    bug2Flags[0] === true && bug2Flags[1] === false && bug2Flags[2] === true,
+    JSON.stringify(bug2Flags)
+  );
+
   // Highlight hàng khi pattern tô khớp toàn bộ clue (không cần đúng solution).
   await page.evaluate((r) => window.__nonogramTest.fillRowToMatchClues(r), progressRow);
   const rowHighlight = await page.evaluate((row) => {

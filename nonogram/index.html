@@ -450,6 +450,8 @@
 
   // Tô xanh từng số CHỈ khi đoạn filled tương ứng bị khóa (không greedy khi còn trống để dịch).
   // line: 0/1/2. Nếu cả dãy đã khớp pattern tô → mọi số xanh (kèm line-done ở chỗ khác).
+  // Quét trái + phải nhưng KHÔNG tái sử dụng cùng một run / cùng một clue
+  // (tránh false positive: 1 run dài 2 làm xanh cả hai số "2" trong đề 2-2-11).
   function clueProgressFlags(line, clues) {
     const n = clues.length;
     const flags = Array(n).fill(false);
@@ -466,29 +468,30 @@
     }
 
     const runs = findFillRuns(line);
-    // Từ trái/trên: chỉ đi qua các run ĐÃ KHÓA, khớp lần lượt.
-    let ci = 0;
-    for (let ri = 0; ri < runs.length && ci < n; ri++) {
+    let leftClues = 0;
+    let leftRuns = 0;
+    for (let ri = 0; ri < runs.length && leftClues < n; ri++) {
       const run = runs[ri];
       if (!isRunLocked(line, run)) break;
-      if (run.len === clues[ci]) {
-        flags[ci] = true;
-        ci++;
-      } else {
-        break;
-      }
+      if (run.len !== clues[leftClues]) break;
+      flags[leftClues] = true;
+      leftClues++;
+      leftRuns++;
     }
-    // Từ phải/dưới
-    ci = n - 1;
-    for (let ri = runs.length - 1; ri >= 0 && ci >= 0; ri--) {
+
+    let rightClues = 0;
+    for (
+      let ri = runs.length - 1;
+      ri >= leftRuns && rightClues < n - leftClues;
+      ri--
+    ) {
+      const clueIdx = n - 1 - rightClues;
+      if (clueIdx < leftClues) break;
       const run = runs[ri];
       if (!isRunLocked(line, run)) break;
-      if (run.len === clues[ci]) {
-        flags[ci] = true;
-        ci--;
-      } else {
-        break;
-      }
+      if (run.len !== clues[clueIdx]) break;
+      flags[clueIdx] = true;
+      rightClues++;
     }
     return flags;
   }
