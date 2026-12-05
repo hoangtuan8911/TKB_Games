@@ -351,6 +351,37 @@ async function main() {
     `colors=${JSON.stringify(diffColors)}`
   );
 
+  // ---- Độ khó phụ (−/+): mặc định 0, clamp ±3, không vào ván khi bấm ± ----
+  const offsetDefault = await page.textContent('.diff-offset-value[data-diff="medium"]');
+  await assert("Clue offset: mặc định hiển thị 0", (offsetDefault || "").trim() === "0");
+  // 3 bước tới max; không click thêm vì Playwright từ chối nút disabled.
+  for (let i = 0; i < 3; i++) await page.click('.diff-offset-plus[data-diff="medium"]');
+  let offsetAfterPlus = await page.textContent('.diff-offset-value[data-diff="medium"]');
+  const plusDisabled = await page.evaluate(
+    () => document.querySelector('.diff-offset-plus[data-diff="medium"]').disabled
+  );
+  const stillSelect = await visibleScreen(page);
+  await assert(
+    "Clue offset: bấm + clamp ở +3, nút + disabled, vẫn ở màn chọn mức",
+    (offsetAfterPlus || "").trim() === "+3" && plusDisabled === true && stillSelect === "select",
+    `offset="${offsetAfterPlus}" plusDisabled=${plusDisabled} screen=${stillSelect}`
+  );
+  // Từ +3 xuống -3 = 6 bước; dừng khi nút − disabled (không click vượt max).
+  for (let i = 0; i < 6; i++) await page.click('.diff-offset-minus[data-diff="medium"]');
+  let offsetAfterMinus = await page.textContent('.diff-offset-value[data-diff="medium"]');
+  const minusDisabled = await page.evaluate(
+    () => document.querySelector('.diff-offset-minus[data-diff="medium"]').disabled
+  );
+  await assert(
+    "Clue offset: bấm − clamp ở -3, nút − disabled",
+    (offsetAfterMinus || "").trim() === "-3" && minusDisabled === true,
+    `offset="${offsetAfterMinus}" minusDisabled=${minusDisabled}`
+  );
+  // Đưa medium về +1 (base 36 → 38 clue) rồi vào ván: -3 → +1 = 4 bước.
+  for (let i = 0; i < 4; i++) await page.click('.diff-offset-plus[data-diff="medium"]');
+  offsetAfterPlus = await page.textContent('.diff-offset-value[data-diff="medium"]');
+  await assert("Clue offset setup: medium ở +1 trước khi vào ván", (offsetAfterPlus || "").trim() === "+1");
+
   await page.click('.diff-pick-btn[data-diff="medium"]');
   await page.waitForTimeout(50);
   promptVisible = await page.evaluate(
@@ -364,8 +395,29 @@ async function main() {
   );
 
   // ---- TC01-03: clue count per difficulty ----
+  // medium đang +1 → 36+2=38 ô gợi ý (độ khó phụ áp vào generator).
   let clues = await countGivenClues(page);
-  await assert("TC01: Trung bình shows 36 given clues", clues === 36, `got ${clues}`);
+  await assert(
+    "Clue offset + TC01: Trung bình với offset +1 sinh 38 ô gợi ý",
+    clues === 38,
+    `got ${clues}`
+  );
+  const diffLabelOffset = await page.textContent("#diffLabel");
+  await assert(
+    "Clue offset: nhãn ván hiện phụ +1",
+    /phụ \+1/.test(diffLabelOffset || ""),
+    `diffLabel="${diffLabelOffset}"`
+  );
+
+  // Reset offset medium về 0 rồi kiểm tra mức chuẩn (TC01 gốc = 36).
+  await page.click("#btnBackToSelect");
+  await page.waitForTimeout(40);
+  while ((await page.textContent('.diff-offset-value[data-diff="medium"]')).trim() !== "0") {
+    await page.click('.diff-offset-minus[data-diff="medium"]');
+  }
+  await startFreshDifficulty(page, "medium");
+  clues = await countGivenClues(page);
+  await assert("TC01: Trung bình shows 36 given clues (offset 0)", clues === 36, `got ${clues}`);
 
   await startFreshDifficulty(page, "hard");
   clues = await countGivenClues(page);
@@ -1266,6 +1318,43 @@ async function main() {
       historyRowDiffStyle.dataDiff === "medium" &&
       historyRowDiffStyle.rowBorder === historyRowDiffStyle.pickBorder,
     `style=${JSON.stringify(historyRowDiffStyle)}`
+  );
+  const historyOffsetAttr = await page.evaluate(() => {
+    const row = document.querySelector("#historyList .history-row");
+    return row ? row.getAttribute("data-offset") : null;
+  });
+  await assert(
+    "Clue offset + F19: lịch sử ghi data-offset (ván sạch offset 0)",
+    historyOffsetAttr === "0",
+    `data-offset=${historyOffsetAttr}`
+  );
+
+  // Render nhãn lịch sử kèm offset (inject 1 dòng để khỏi chơi thêm cả ván).
+  await page.evaluate(() => {
+    const key = "sudoku_history_v1";
+    const list = JSON.parse(localStorage.getItem(key) || "[]");
+    list.push({
+      difficulty: "hard",
+      clueOffset: 2,
+      elapsedSeconds: 12,
+      score: 900,
+      dateISO: new Date().toISOString(),
+    });
+    localStorage.setItem(key, JSON.stringify(list));
+  });
+  await page.click("#btnSelectBackHome");
+  await page.waitForTimeout(30);
+  await page.click("#gameCardSudoku");
+  await page.waitForTimeout(50);
+  const historyWithOffsetText = await page.evaluate(() => {
+    const rows = Array.from(document.querySelectorAll("#historyList .history-row"));
+    const hit = rows.find((r) => r.getAttribute("data-offset") === "2");
+    return hit ? hit.textContent : "";
+  });
+  await assert(
+    "Clue offset + F19: dòng lịch sử hiện nhãn kèm (+2)",
+    /Khó \(\+2\)/.test(historyWithOffsetText || ""),
+    `row="${historyWithOffsetText}"`
   );
 
   // ========================================================================

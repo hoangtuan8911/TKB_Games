@@ -130,6 +130,47 @@
     gap: 10px;
     margin-bottom: 28px;
   }
+  .diff-pick-row {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .diff-offset-bar {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 8px;
+    padding: 0 4px 2px;
+  }
+  .diff-offset-label {
+    font-size: 0.72rem;
+    opacity: 0.75;
+    margin-right: auto;
+  }
+  .diff-offset-btn {
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+    border: 1.5px solid rgba(255,255,255,0.35);
+    background: rgba(255,255,255,0.12);
+    color: #fff;
+    font-size: 1.1rem;
+    font-weight: 700;
+    line-height: 1;
+    cursor: pointer;
+    padding: 0;
+  }
+  .diff-offset-btn:disabled {
+    opacity: 0.35;
+    cursor: not-allowed;
+  }
+  .diff-offset-value {
+    min-width: 2.4rem;
+    text-align: center;
+    font-weight: 800;
+    font-size: 0.9rem;
+    color: #fde68a;
+  }
   .diff-pick-btn {
     position: relative;
     background: rgba(255,255,255,0.1);
@@ -584,20 +625,44 @@
     <div class="screen-inner">
       <button class="link-back" id="btnSelectBackHome" type="button">⬅ Trang chủ</button>
       <h1>Sudoku luyện trí não</h1>
-      <p class="screen-sub">Chọn mức độ để bắt đầu:</p>
+      <p class="screen-sub">Chọn mức độ để bắt đầu (dùng −/+ để chỉnh số ô gợi ý trong cấp):</p>
       <div class="diff-pick-list" id="diffPickList">
-        <button class="diff-pick-btn" data-diff="medium" type="button">
-          Trung bình<small>36 ô gợi ý</small>
-          <span class="diff-pick-badge hidden">Đang chơi dở</span>
-        </button>
-        <button class="diff-pick-btn" data-diff="hard" type="button">
-          Khó<small>30 ô gợi ý</small>
-          <span class="diff-pick-badge hidden">Đang chơi dở</span>
-        </button>
-        <button class="diff-pick-btn" data-diff="expert" type="button">
-          Siêu khó<small>24 ô gợi ý</small>
-          <span class="diff-pick-badge hidden">Đang chơi dở</span>
-        </button>
+        <div class="diff-pick-row" data-diff="medium">
+          <button class="diff-pick-btn" data-diff="medium" type="button">
+            Trung bình<small class="diff-clue-label">36 ô gợi ý</small>
+            <span class="diff-pick-badge hidden">Đang chơi dở</span>
+          </button>
+          <div class="diff-offset-bar">
+            <span class="diff-offset-label">Độ khó phụ</span>
+            <button type="button" class="diff-offset-btn diff-offset-minus" data-diff="medium" aria-label="Khó hơn (ít gợi ý hơn)">−</button>
+            <span class="diff-offset-value" data-diff="medium">0</span>
+            <button type="button" class="diff-offset-btn diff-offset-plus" data-diff="medium" aria-label="Dễ hơn (nhiều gợi ý hơn)">+</button>
+          </div>
+        </div>
+        <div class="diff-pick-row" data-diff="hard">
+          <button class="diff-pick-btn" data-diff="hard" type="button">
+            Khó<small class="diff-clue-label">30 ô gợi ý</small>
+            <span class="diff-pick-badge hidden">Đang chơi dở</span>
+          </button>
+          <div class="diff-offset-bar">
+            <span class="diff-offset-label">Độ khó phụ</span>
+            <button type="button" class="diff-offset-btn diff-offset-minus" data-diff="hard" aria-label="Khó hơn (ít gợi ý hơn)">−</button>
+            <span class="diff-offset-value" data-diff="hard">0</span>
+            <button type="button" class="diff-offset-btn diff-offset-plus" data-diff="hard" aria-label="Dễ hơn (nhiều gợi ý hơn)">+</button>
+          </div>
+        </div>
+        <div class="diff-pick-row" data-diff="expert">
+          <button class="diff-pick-btn" data-diff="expert" type="button">
+            Siêu khó<small class="diff-clue-label">24 ô gợi ý</small>
+            <span class="diff-pick-badge hidden">Đang chơi dở</span>
+          </button>
+          <div class="diff-offset-bar">
+            <span class="diff-offset-label">Độ khó phụ</span>
+            <button type="button" class="diff-offset-btn diff-offset-minus" data-diff="expert" aria-label="Khó hơn (ít gợi ý hơn)">−</button>
+            <span class="diff-offset-value" data-diff="expert">0</span>
+            <button type="button" class="diff-offset-btn diff-offset-plus" data-diff="expert" aria-label="Dễ hơn (nhiều gợi ý hơn)">+</button>
+          </div>
+        </div>
       </div>
 
       <div class="history-section">
@@ -902,6 +967,14 @@ if (typeof document !== "undefined") {
       expert: { label: "Siêu khó", clues: 24, coef: 2 },
     };
 
+    // Độ khó phụ trong cùng cấp: mỗi bước ± OFFSET_STEP_CLUES ô gợi ý,
+    // giới hạn ± OFFSET_MAX (không tạo cấp mới). + = dễ hơn (nhiều clue).
+    const OFFSET_STEP_CLUES = 2;
+    const OFFSET_MAX = 3;
+    const CLUE_ABS_MIN = 17; // ngưỡng Sudoku nghiệm duy nhất thực tế
+    const CLUE_ABS_MAX = 50;
+    const clueOffsets = { medium: 0, hard: 0, expert: 0 };
+
     // F18: tiền tố key lưu ván chơi dở theo từng mức độ.
     const SAVE_KEY_PREFIX = "sudoku_save_v1_";
     // F19: key lưu danh sách lịch sử hoàn thành.
@@ -915,6 +988,7 @@ if (typeof document !== "undefined") {
     const state = {
       screen: "home", // F16/F17/F20: 'home' | 'select' | 'game'
       difficulty: null, // 'medium' | 'hard' | 'expert'
+      clueOffset: 0, // offset đã dùng khi sinh ván hiện tại (lưu vào lịch sử)
       solution: null,
       puzzle: null, // đề gốc (0 = ô trống cần điền)
       userGrid: null, // số người chơi điền chính thức (0 = chưa điền) — đây mới là đáp án được chấm
@@ -1002,6 +1076,7 @@ if (typeof document !== "undefined") {
           elapsedSeconds: currentElapsedSeconds(),
           hasStarted: state.hasStarted, // đồng hồ đã từng bắt đầu chạy trong ván này chưa
           usedCheck: state.usedCheck, // đã từng bấm "Kiểm tra" trong ván này chưa (giữ tới hết ván)
+          clueOffset: state.clueOffset || 0, // độ khó phụ lúc sinh ván
           savedAt: new Date().toISOString(),
         };
         localStorage.setItem(saveKeyFor(state.difficulty), JSON.stringify(data));
@@ -1050,11 +1125,12 @@ if (typeof document !== "undefined") {
       }
     }
 
-    function appendHistoryEntry(diffKey, elapsedSeconds, score) {
+    function appendHistoryEntry(diffKey, elapsedSeconds, score, clueOffset) {
       try {
         const list = loadHistory();
         list.push({
           difficulty: diffKey,
+          clueOffset: Number(clueOffset) || 0,
           elapsedSeconds: Math.floor(elapsedSeconds),
           score: score,
           dateISO: new Date().toISOString(),
@@ -1064,6 +1140,50 @@ if (typeof document !== "undefined") {
       } catch (e) {
         // Bỏ qua.
       }
+    }
+
+    function effectiveCluesFor(diffKey) {
+      const base = DIFFICULTIES[diffKey].clues;
+      const offset = clueOffsets[diffKey] || 0;
+      const raw = base + offset * OFFSET_STEP_CLUES;
+      return Math.max(CLUE_ABS_MIN, Math.min(CLUE_ABS_MAX, raw));
+    }
+
+    function formatOffsetDisplay(offset) {
+      if (offset > 0) return "+" + offset;
+      return String(offset);
+    }
+
+    function formatDiffHistoryLabel(diffKey, offset) {
+      const info = DIFFICULTIES[diffKey] || { label: diffKey };
+      const off = Number(offset) || 0;
+      if (!off) return info.label;
+      return info.label + " (" + formatOffsetDisplay(off) + ")";
+    }
+
+    function renderClueOffsetUI() {
+      Object.keys(DIFFICULTIES).forEach((diffKey) => {
+        const offset = clueOffsets[diffKey] || 0;
+        const valueEl = document.querySelector('.diff-offset-value[data-diff="' + diffKey + '"]');
+        const minusBtn = document.querySelector('.diff-offset-minus[data-diff="' + diffKey + '"]');
+        const plusBtn = document.querySelector('.diff-offset-plus[data-diff="' + diffKey + '"]');
+        const clueLabel = document.querySelector('.diff-pick-btn[data-diff="' + diffKey + '"] .diff-clue-label');
+        if (valueEl) valueEl.textContent = formatOffsetDisplay(offset);
+        if (minusBtn) minusBtn.disabled = offset <= -OFFSET_MAX;
+        if (plusBtn) plusBtn.disabled = offset >= OFFSET_MAX;
+        if (clueLabel) {
+          const clues = effectiveCluesFor(diffKey);
+          clueLabel.textContent =
+            clues + " ô gợi ý" + (offset ? " (" + formatOffsetDisplay(offset) + ")" : "");
+        }
+      });
+    }
+
+    function adjustClueOffset(diffKey, delta) {
+      if (!DIFFICULTIES[diffKey]) return;
+      const next = Math.max(-OFFSET_MAX, Math.min(OFFSET_MAX, (clueOffsets[diffKey] || 0) + delta));
+      clueOffsets[diffKey] = next;
+      renderClueOffsetUI();
     }
 
     function formatHistoryDate(iso) {
@@ -1093,11 +1213,11 @@ if (typeof document !== "undefined") {
       const recent = list.slice(-HISTORY_MAX_SHOWN).reverse(); // mới nhất trước
       container.innerHTML = recent
         .map((item) => {
-          const diffInfo = DIFFICULTIES[item.difficulty] || { label: item.difficulty };
           const diffClass = DIFFICULTIES[item.difficulty] ? " diff-" + item.difficulty : "";
+          const diffLabel = formatDiffHistoryLabel(item.difficulty, item.clueOffset);
           return (
-            '<div class="history-row' + diffClass + '" data-diff="' + escapeHtml(item.difficulty || "") + '">' +
-            '<span class="history-diff">' + escapeHtml(diffInfo.label) + "</span>" +
+            '<div class="history-row' + diffClass + '" data-diff="' + escapeHtml(item.difficulty || "") + '" data-offset="' + escapeHtml(String(item.clueOffset || 0)) + '">' +
+            '<span class="history-diff">' + escapeHtml(diffLabel) + "</span>" +
             '<span class="history-time">' + formatTime(item.elapsedSeconds) + "</span>" +
             '<span class="history-score">' + Number(item.score || 0) + " điểm</span>" +
             '<span class="history-date">' + escapeHtml(formatHistoryDate(item.dateISO)) + "</span>" +
@@ -1448,6 +1568,7 @@ if (typeof document !== "undefined") {
       if (name === "select") {
         renderDiffPickBadges();
         renderHistoryList();
+        renderClueOffsetUI();
       }
       if (name === "game") {
         fitBoard();
@@ -1463,9 +1584,12 @@ if (typeof document !== "undefined") {
       clearMessage();
 
       const diffInfo = DIFFICULTIES[diffKey];
+      const offset = clueOffsets[diffKey] || 0;
+      const targetClues = effectiveCluesFor(diffKey);
+      state.clueOffset = offset;
       let gen;
       try {
-        gen = generatePuzzle(diffInfo.clues);
+        gen = generatePuzzle(targetClues);
       } catch (e) {
         showMessage("Không sinh được đề, vui lòng thử lại.");
         console.error(e);
@@ -1492,8 +1616,9 @@ if (typeof document !== "undefined") {
       updatePencilButtonUI();
       updateDigitFirstButtonUI();
 
+      const offsetNote = offset ? " · phụ " + formatOffsetDisplay(offset) : "";
       document.getElementById("diffLabel").textContent =
-        "Mức " + diffInfo.label + " — " + gen.clueCount + " ô gợi ý";
+        "Mức " + diffInfo.label + " — " + gen.clueCount + " ô gợi ý" + offsetNote;
 
       renderBoard();
       setPlayingControlsEnabled(true);
@@ -1530,6 +1655,7 @@ if (typeof document !== "undefined") {
       // "Kiểm tra" dùng rồi thì giữ nguyên cờ qua các lần tiếp tục ván cũ
       // (không reset) -- đây là tiến trình thật của ván, không phải UI tạm.
       state.usedCheck = !!saved.usedCheck;
+      state.clueOffset = Number(saved.clueOffset) || 0;
       // Đồng hồ: nếu ván này đã từng bắt đầu (đã điền/ghi chú gì rồi) thì tiếp
       // tục chạy ngay từ mốc đã lưu; nếu chưa (vừa tạo, chưa chạm vào gì) thì
       // vẫn đứng yên ở 0 cho tới lần điền đầu tiên, giống ván hoàn toàn mới.
@@ -1857,10 +1983,13 @@ if (typeof document !== "undefined") {
       setPlayingControlsEnabled(false);
       clearSavedGame(state.difficulty); // F18
       if (!state.usedCheck) {
-        appendHistoryEntry(state.difficulty, finalTime, score); // F19
+        appendHistoryEntry(state.difficulty, finalTime, score, state.clueOffset); // F19
       }
 
-      document.getElementById("winDiff").textContent = diffInfo.label;
+      document.getElementById("winDiff").textContent = formatDiffHistoryLabel(
+        state.difficulty,
+        state.clueOffset
+      );
       document.getElementById("winTime").textContent =
         formatTime(finalTime) + " (" + Math.floor(finalTime) + "s)";
       document.getElementById("winScore").textContent = String(score);
@@ -1913,6 +2042,19 @@ if (typeof document !== "undefined") {
           onPickDifficulty(btn.dataset.diff);
         });
       });
+      document.querySelectorAll(".diff-offset-minus").forEach((btn) => {
+        btn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          adjustClueOffset(btn.dataset.diff, -1);
+        });
+      });
+      document.querySelectorAll(".diff-offset-plus").forEach((btn) => {
+        btn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          adjustClueOffset(btn.dataset.diff, 1);
+        });
+      });
+      renderClueOffsetUI();
       document.getElementById("btnContinueSaved").addEventListener("click", () => {
         const diffKey = pendingDiffChoice;
         const saved = diffKey ? loadSavedGame(diffKey) : null;
