@@ -8,8 +8,10 @@ GitHub Pages: `…/TKB_Games/nonogram/`
 
 ## Chức năng
 - 2 mức: Dễ 15×15 / Khó 20×20
-- Tô đen · Đánh dấu ✕ · Xoá
-- Gợi ý hàng/cột, Kiểm tra, tự thắng khi đúng hết
+- Toàn bộ lưới + clues + controls trong 1 màn hình mobile (không scroll trang)
+- Tô đen · Đánh dấu ✕ · Xoá; kéo (drag) áp mode lên ô trống, không đè ô đã tô/đã ✕
+- Hàng/cột khớp dãy số gợi ý (theo pattern tô hiện tại) được highlight xanh nhạt
+- Kiểm tra, tự thắng khi đúng hết
 - Đồng hồ (bắt đầu sau thao tác đầu, pause khi tab ẩn)
 - Lưu ván dở theo mức (localStorage)
 - Nút Hướng dẫn

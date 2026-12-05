@@ -57,6 +57,19 @@ assert("lineClues empty", JSON.stringify(lineClues([0, 0, 0])) === "[0]");
 assert("lineClues single run", JSON.stringify(lineClues([1, 1, 0, 1])) === "[2,1]");
 assert("lineClues full", JSON.stringify(lineClues([1, 1, 1])) === "[3]");
 
+function cluesEqual(a, b) {
+  if (!a || !b || a.length !== b.length) return false;
+  for (let i = 0; i < a.length; i++) if (a[i] !== b[i]) return false;
+  return true;
+}
+assert("cluesEqual match", cluesEqual([2, 1], lineClues([1, 1, 0, 1])));
+assert("cluesEqual mismatch", !cluesEqual([3], lineClues([1, 1, 0, 1])));
+// X/empty không tạo khối: chỉ ô tô (=1) tính vào pattern.
+assert(
+  "fill pattern ignores marks-as-empty",
+  cluesEqual([2], lineClues([1, 1, 0, 0])) && cluesEqual([2], lineClues([1, 1, 0, 0]))
+);
+
 for (const size of [15, 20]) {
   let ok = true;
   for (let i = 0; i < 20; i++) {

@@ -95,6 +95,14 @@ async function main() {
   );
   await assert("mark mode puts × on cell", marked);
 
+  // Paint/X không đè ô đã có: mode tô lên ô đã ✕ phải giữ nguyên.
+  await page.click("#btnModePaint");
+  await page.click("td.cell[data-row='0'][data-col='1']");
+  const stillMarked = await page.evaluate(() =>
+    document.querySelector("td.cell[data-row='0'][data-col='1']").classList.contains("marked")
+  );
+  await assert("paint mode does not overwrite an already-marked cell", stillMarked);
+
   await page.click("#btnModeErase");
   await page.click("td.cell[data-row='0'][data-col='1']");
   const erased = await page.evaluate(() => {
@@ -103,10 +111,71 @@ async function main() {
   });
   await assert("erase mode clears cell", erased);
 
+  // Drag tô: kéo qua vài ô trống → chỉ ô trống được tô; ô đã tô giữ nguyên.
+  await page.click("#btnModePaint");
+  await page.click("td.cell[data-row='1'][data-col='0']");
+  const dragStart = await page.locator("td.cell[data-row='1'][data-col='0']").boundingBox();
+  const dragMid = await page.locator("td.cell[data-row='1'][data-col='1']").boundingBox();
+  const dragEnd = await page.locator("td.cell[data-row='1'][data-col='2']").boundingBox();
+  await page.mouse.move(dragStart.x + dragStart.width / 2, dragStart.y + dragStart.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(dragMid.x + dragMid.width / 2, dragMid.y + dragMid.height / 2, { steps: 4 });
+  await page.mouse.move(dragEnd.x + dragEnd.width / 2, dragEnd.y + dragEnd.height / 2, { steps: 4 });
+  await page.mouse.up();
+  const dragFilled = await page.evaluate(() => ({
+    c0: document.querySelector("td.cell[data-row='1'][data-col='0']").classList.contains("filled"),
+    c1: document.querySelector("td.cell[data-row='1'][data-col='1']").classList.contains("filled"),
+    c2: document.querySelector("td.cell[data-row='1'][data-col='2']").classList.contains("filled"),
+  }));
+  await assert(
+    "drag paint fills empty cells along the stroke",
+    dragFilled.c0 && dragFilled.c1 && dragFilled.c2,
+    JSON.stringify(dragFilled)
+  );
+
+  // Không scroll trang trên màn chơi (15×15).
+  const noScrollEasy = await page.evaluate(() => {
+    const app = document.getElementById("app");
+    const body = document.body;
+    return {
+      bodyOverflowHidden: getComputedStyle(body).overflow === "hidden" || body.classList.contains("game-lock"),
+      appNoPageScroll: app.scrollHeight <= app.clientHeight + 2,
+      wrapOverflow: getComputedStyle(document.getElementById("boardWrap")).overflow,
+    };
+  });
+  await assert(
+    "easy game fits one screen without page scroll",
+    noScrollEasy.bodyOverflowHidden && noScrollEasy.appNoPageScroll,
+    JSON.stringify(noScrollEasy)
+  );
+
+  // Highlight hàng khi pattern tô khớp clue (không cần đúng solution).
+  await page.evaluate(() => window.__nonogramTest.fillRowToMatchClues(0));
+  const rowHighlight = await page.evaluate(() => {
+    const th = document.querySelector("th.row-clue[data-row='0']");
+    const cell = document.querySelector("td.cell[data-row='0'][data-col='0']");
+    return {
+      clueDone: th && th.classList.contains("line-done"),
+      cellDone: cell && cell.classList.contains("line-done-row"),
+      matches: window.__nonogramTest.rowMatchesClues(0),
+    };
+  });
+  await assert(
+    "row matching its clue numbers gets light highlight",
+    rowHighlight.matches && rowHighlight.clueDone && rowHighlight.cellDone,
+    JSON.stringify(rowHighlight)
+  );
+
   await page.click("#btnBackToSelect");
   await startFresh(page, "hard");
   cellCount = await page.evaluate(() => document.querySelectorAll("td.cell").length);
   await assert("hard starts 20×20", cellCount === 400, `cells=${cellCount}`);
+
+  const noScrollHard = await page.evaluate(() => {
+    const app = document.getElementById("app");
+    return app.scrollHeight <= app.clientHeight + 2;
+  });
+  await assert("hard 20×20 also fits without app scroll", noScrollHard);
 
   // Win path on easy
   await page.click("#btnBackToSelect");
