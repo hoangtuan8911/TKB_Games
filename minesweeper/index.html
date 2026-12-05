@@ -2,7 +2,7 @@
 <html lang="vi">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <title>Minesweeper</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%231e3a5f'/%3E%3Ccircle cx='32' cy='32' r='14' fill='%23f8fafc'/%3E%3Ccircle cx='32' cy='32' r='6' fill='%230f172a'/%3E%3C/svg%3E">
@@ -16,7 +16,11 @@
     --accent-soft: #cfe4f8;
     --mine-red: #ef4444;
     --flag: #dc2626;
-    --open-bg: #dbeafe;
+    --cell-closed: #4a5a6c;
+    --cell-closed-hi: #8fa0b3;
+    --cell-closed-lo: #2a3440;
+    --open-bg: #f4f7fb;
+    --open-border: #c5d0dc;
     --num-1: #2563eb;
     --num-2: #16a34a;
     --num-3: #dc2626;
@@ -34,7 +38,8 @@
     background: linear-gradient(160deg, #6aa9db 0%, #8ec5ea 45%, #b7daf2 100%);
     color: var(--text-dark);
   }
-  body.game-lock { overflow: hidden; touch-action: none; }
+  /* Allow pinch-zoom / pan while playing; avoid touch-action:none which blocks zoom */
+  body.game-lock { overflow: hidden; touch-action: manipulation; }
   .hidden { display: none !important; }
 
   .screen-static {
@@ -125,69 +130,85 @@
     flex: 1 1 auto; min-height: 0;
     display: flex; align-items: center; justify-content: center;
     padding: 2px 6px;
-    overflow: hidden;
+    overflow: auto;
+    -webkit-overflow-scrolling: touch;
+    touch-action: manipulation;
+    overscroll-behavior: contain;
   }
   .board-frame {
     background: var(--panel);
     border-radius: 10px;
     padding: 4px;
     box-shadow: 0 4px 16px rgba(15, 23, 42, 0.12);
-    max-width: 100%;
-    max-height: 100%;
+    max-width: none;
+    max-height: none;
+    touch-action: manipulation;
   }
   .board-table {
     border-collapse: collapse;
     table-layout: fixed;
     user-select: none;
     -webkit-user-select: none;
-    touch-action: none;
+    /* pan + pinch-zoom; keep taps playable (no touch-action:none) */
+    touch-action: manipulation;
   }
   .board-table td.cell {
-    border: 1px solid #94a3b8;
+    border: 1px solid var(--cell-closed-lo);
     text-align: center;
     vertical-align: middle;
     padding: 0;
-    background: #cbd5e1;
+    background:
+      linear-gradient(145deg, rgba(255, 255, 255, 0.22) 0%, transparent 42%, rgba(0, 0, 0, 0.18) 100%),
+      var(--cell-closed);
+    /* Raised bevel for closed cells — readable even when cells are tiny on phone */
+    box-shadow:
+      inset 2px 2px 0 var(--cell-closed-hi),
+      inset -2px -2px 0 var(--cell-closed-lo);
     cursor: pointer;
     position: relative;
     font-weight: 900;
     line-height: 1;
     color: transparent;
+    touch-action: manipulation;
   }
-  .cell.block-r { border-right-width: 2px; border-right-color: #475569; }
-  .cell.block-b { border-bottom-width: 2px; border-bottom-color: #475569; }
-  .cell.open {
+  .board-table td.cell.block-r { border-right-width: 2px; border-right-color: #1e293b; }
+  .board-table td.cell.block-b { border-bottom-width: 2px; border-bottom-color: #1e293b; }
+  /* Higher specificity than td.cell so open style actually applies */
+  .board-table td.cell.open {
     background: var(--open-bg);
+    border-color: var(--open-border);
+    box-shadow: none;
     cursor: default;
   }
-  .cell.open.n1 { color: var(--num-1); }
-  .cell.open.n2 { color: var(--num-2); }
-  .cell.open.n3 { color: var(--num-3); }
-  .cell.open.n4 { color: var(--num-4); }
-  .cell.open.n5 { color: var(--num-5); }
-  .cell.open.n6 { color: var(--num-6); }
-  .cell.open.n7 { color: var(--num-7); }
-  .cell.open.n8 { color: var(--num-8); }
-  .cell.flagged::after {
+  .board-table td.cell.open.n1 { color: var(--num-1); }
+  .board-table td.cell.open.n2 { color: var(--num-2); }
+  .board-table td.cell.open.n3 { color: var(--num-3); }
+  .board-table td.cell.open.n4 { color: var(--num-4); }
+  .board-table td.cell.open.n5 { color: var(--num-5); }
+  .board-table td.cell.open.n6 { color: var(--num-6); }
+  .board-table td.cell.open.n7 { color: var(--num-7); }
+  .board-table td.cell.open.n8 { color: var(--num-8); }
+  .board-table td.cell.flagged::after {
     content: "🚩";
     position: absolute; inset: 0;
     display: flex; align-items: center; justify-content: center;
     font-size: 0.72em;
   }
-  .cell.mine {
+  .board-table td.cell.mine {
     background: #fecaca !important;
     color: #7f1d1d;
+    box-shadow: none;
   }
-  .cell.mine::after {
+  .board-table td.cell.mine::after {
     content: "💣";
     position: absolute; inset: 0;
     display: flex; align-items: center; justify-content: center;
     font-size: 0.72em;
   }
-  .cell.exploded {
+  .board-table td.cell.exploded {
     background: #ef4444 !important;
   }
-  .cell.wrong-flag {
+  .board-table td.cell.wrong-flag {
     box-shadow: inset 0 0 0 2px #b91c1c;
   }
 
@@ -306,6 +327,7 @@
           <li><strong>Cờ</strong>: gắn/gỡ cờ (mobile-friendly). Bộ đếm mìn = 99 − số cờ.</li>
           <li><strong>Chord</strong> (desktop): double-click / click giữa trên ô số khi đã gắn đủ cờ quanh nó → mở các ô còn lại.</li>
           <li>Thua khi mở trúng mìn. Thắng khi mở hết ô an toàn. Top 5 thời gian lưu trên máy (localStorage).</li>
+          <li><strong>Pinch-zoom</strong>: chụm hai ngón trên lưới để phóng to / thu nhỏ, rồi vuốt để pan; vẫn chạm mở/cờ được khi đã zoom.</li>
           <li><strong>Ctrl+Alt+T</strong>: xem mã nguồn trong popup.</li>
         </ul>
       </div>

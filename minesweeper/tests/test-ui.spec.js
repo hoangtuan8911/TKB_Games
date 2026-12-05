@@ -236,6 +236,97 @@ async function main() {
   const noDiff = await page.evaluate(() => document.querySelectorAll(".diff-pick-btn").length === 0);
   await assert("no Easy/Medium difficulty picker", noDiff);
 
+  // Contrast + pinch-zoom affordances (method B)
+  await page.evaluate(() => {
+    const t = window.__minesweeperTest;
+    t.showGame();
+    t.revealCell(8, 15);
+  });
+  await page.waitForTimeout(40);
+  const contrastZoom = await page.evaluate(() => {
+    const closed = document.querySelector("td.cell:not(.open)");
+    const open = document.querySelector("td.cell.open");
+    const cs = (el) => {
+      const s = getComputedStyle(el);
+      return { bg: s.backgroundColor, boxShadow: s.boxShadow };
+    };
+    const vp = document.querySelector('meta[name="viewport"]')?.content || "";
+    const body = getComputedStyle(document.body);
+    const table = getComputedStyle(document.getElementById("boardTable"));
+    const wrap = getComputedStyle(document.getElementById("boardWrap"));
+    return {
+      closed: closed ? cs(closed) : null,
+      open: open ? cs(open) : null,
+      viewport: vp,
+      bodyTouch: body.touchAction,
+      tableTouch: table.touchAction,
+      wrapTouch: wrap.touchAction,
+      wrapOverflow: wrap.overflow + "/" + wrap.overflowX + "/" + wrap.overflowY,
+    };
+  });
+  const closedHasBevel =
+    contrastZoom.closed &&
+    contrastZoom.closed.boxShadow &&
+    contrastZoom.closed.boxShadow !== "none";
+  const openIsFlat =
+    contrastZoom.open &&
+    (!contrastZoom.open.boxShadow || contrastZoom.open.boxShadow === "none");
+  const openDiffers =
+    contrastZoom.closed &&
+    contrastZoom.open &&
+    contrastZoom.closed.bg !== contrastZoom.open.bg;
+  await assert(
+    "closed cells are beveled and darker than flat open cells",
+    closedHasBevel && openIsFlat && openDiffers,
+    JSON.stringify(contrastZoom)
+  );
+  const zoomOk =
+    !/user-scalable\s*=\s*no/i.test(contrastZoom.viewport) &&
+    !/maximum-scale\s*=\s*1(\.0)?\b/i.test(contrastZoom.viewport) &&
+    contrastZoom.bodyTouch !== "none" &&
+    contrastZoom.tableTouch !== "none";
+  await assert(
+    "viewport/touch-action allow pinch-zoom (no user-scalable=no / touch-action:none)",
+    zoomOk,
+    JSON.stringify({
+      viewport: contrastZoom.viewport,
+      bodyTouch: contrastZoom.bodyTouch,
+      tableTouch: contrastZoom.tableTouch,
+    })
+  );
+
+  // Still playable after a CSS zoom simulation on the board wrap
+  const playAfterZoom = await page.evaluate(() => {
+    const wrap = document.getElementById("boardWrap");
+    wrap.style.zoom = "1.6";
+    const t = window.__minesweeperTest;
+    const st = t.getState();
+    let target = null;
+    for (let r = 0; r < t.ROWS && !target; r++) {
+      for (let c = 0; c < t.COLS; c++) {
+        if (!st.opened[r][c] && !st.flagged[r][c]) {
+          target = [r, c];
+          break;
+        }
+      }
+    }
+    if (!target) return { ok: false, reason: "no closed cell" };
+    t.setMode("flag");
+    t.toggleFlag(target[0], target[1]);
+    const after = t.getState();
+    wrap.style.zoom = "";
+    return {
+      ok: after.flagged[target[0]][target[1]] === true,
+      target,
+      mineDisplay: document.getElementById("mineDisplay").textContent,
+    };
+  });
+  await assert(
+    "flag mode still works under zoomed board",
+    playAfterZoom.ok,
+    JSON.stringify(playAfterZoom)
+  );
+
   await browser.close();
   console.log("\nUI results: " + pass + " passed, " + fail + " failed");
   process.exit(fail ? 1 : 0);

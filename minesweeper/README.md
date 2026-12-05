@@ -10,6 +10,8 @@ GitHub Pages: `…/TKB_Games/minesweeper/`
 - Lưới cố định 16×30, đúng 99 mìn (không Easy/Medium/custom)
 - First-click an toàn + flood mở vùng trống
 - Mode **Mở** / **Cờ** (mobile-friendly)
+- Ô chưa mở đậm + bevel; ô đã mở sáng phẳng (dễ phân biệt trên mobile)
+- Pinch-zoom + pan trên lưới (không khoá `user-scalable` / `touch-action: none`)
 - Chord / double-open quanh số khi đủ cờ (desktop)
 - Timer + bộ đếm mìn còn lại (99 − cờ)
 - Top 5 best time (localStorage)
