@@ -151,6 +151,25 @@ async function clickNum(page, num) {
   await page.click(`.num-btn[data-num="${num}"]`);
 }
 
+// Switch Digits|Cell trên toolbar. mode = "digits" | "cell".
+async function setInputMode(page, mode) {
+  await page.click(mode === "digits" ? "#btnModeDigits" : "#btnModeCell");
+  await page.waitForTimeout(30);
+}
+
+async function readInputMode(page) {
+  return page.evaluate(() => {
+    const digits = document.getElementById("btnModeDigits");
+    const cell = document.getElementById("btnModeCell");
+    return {
+      digitsSelected: digits.classList.contains("selected"),
+      cellSelected: cell.classList.contains("selected"),
+      digitsLabel: digits.textContent.trim(),
+      cellLabel: cell.textContent.trim(),
+    };
+  });
+}
+
 // Bấm "Kiểm tra": lần đầu trong ván sẽ hiện popup confirm (Đồng ý/Huỷ).
 // Mặc định bấm Đồng ý để các test cũ vẫn chạy được check thật.
 async function clickCheck(page, { confirm = true } = {}) {
@@ -367,7 +386,10 @@ async function main() {
   );
 
   // Switch to medium (36 clues) for the rest of the deterministic UI checks.
+  // Mặc định app là Digits; các test F4/F11/F9 bên dưới kiểm tra flow Cell
+  // (chọn ô trước) nên gạt sang Cell. Phần Digits|Cell switch có block riêng.
   await startFreshDifficulty(page, "medium");
+  await setInputMode(page, "cell");
 
   // ---- F11(a): tap a number with NO cell selected -> highlight all matching cells, fill nothing ----
   let board = await readBoard(page);
@@ -1234,44 +1256,50 @@ async function main() {
   );
 
   // ========================================================================
-  // "Digit First": nút toggle thêm flow "chọn Số trước rồi chọn Ô", KHÔNG
-  // thay thế flow cũ "chọn Ô trước rồi chọn Số".
+  // Input mode switch Digits|Cell: mặc định Digits (chọn Số trước rồi chọn Ô).
+  // Bên Cell giữ flow cũ (chọn Ô trước rồi chọn Số).
   // ========================================================================
   await startFreshDifficulty(page, "medium");
-  const digitFirstInactiveAtStart = await page.evaluate(
-    () => !document.getElementById("btnDigitFirst").classList.contains("active")
-  );
+  let modeUI = await readInputMode(page);
   await assert(
-    "Digit First: toggle starts OFF on a fresh game",
-    digitFirstInactiveAtStart === true
+    "Input mode: fresh game defaults to Digits selected (not Cell)",
+    modeUI.digitsSelected === true &&
+      modeUI.cellSelected === false &&
+      modeUI.digitsLabel === "Digits" &&
+      modeUI.cellLabel === "Cell",
+    `mode=${JSON.stringify(modeUI)}`
   );
 
-  // OFF (flow cũ): tap số trước (chỉ xem), rồi tap ô trống -> ô đó CHỈ được
-  // chọn, KHÔNG bị điền số đã tap trước đó.
+  // Chuyển sang Cell (flow cũ): tap số trước rồi tap ô trống -> CHỈ chọn ô,
+  // KHÔNG điền số vừa tap.
+  await setInputMode(page, "cell");
+  modeUI = await readInputMode(page);
+  await assert(
+    "Input mode: clicking Cell side selects Cell (Digits deselected)",
+    modeUI.digitsSelected === false && modeUI.cellSelected === true,
+    `mode=${JSON.stringify(modeUI)}`
+  );
   board = await readBoard(page);
   let [offR, offC] = findFirstEmptyCell(board);
   await clickNum(page, 4);
   await clickCell(page, offR, offC);
   board = await readBoard(page);
   await assert(
-    "Digit First OFF: tapping a digit then an empty cell only selects the cell (old select-first flow unchanged)",
+    "Cell mode: tapping a digit then an empty cell only selects the cell (old select-first flow)",
     board[offR][offC].isSelected === true && board[offR][offC].isUserFilled === false,
     `isSelected=${board[offR][offC].isSelected} isUserFilled=${board[offR][offC].isUserFilled} text="${board[offR][offC].text}"`
   );
 
-  // Bắt đầu ván mới sạch (Xoá không bỏ chọn ô, nên dọn trạng thái bằng cách
-  // vào ván mới thay vì cố "dọn tay" -- tránh để sót state.selected cũ).
+  // Ván mới sạch rồi chuyển lại Digits (mặc định đã là Digits, nhưng test
+  // rõ ràng: từ Cell -> Digits qua switch).
   await startFreshDifficulty(page, "medium");
-
-  // Bật Digit First.
-  await page.click("#btnDigitFirst");
-  await page.waitForTimeout(30);
-  const digitFirstActiveAfterToggle = await page.evaluate(
-    () => document.getElementById("btnDigitFirst").classList.contains("active")
-  );
+  await setInputMode(page, "cell");
+  await setInputMode(page, "digits");
+  modeUI = await readInputMode(page);
   await assert(
-    "Digit First: clicking the toggle turns it ON (active style)",
-    digitFirstActiveAfterToggle === true
+    "Input mode: clicking Digits side selects Digits (Cell deselected)",
+    modeUI.digitsSelected === true && modeUI.cellSelected === false,
+    `mode=${JSON.stringify(modeUI)}`
   );
 
   // ON: tap số 4 trước (chưa chọn ô) -> chỉ tô sáng xem (F11a), chưa điền gì.
@@ -1684,47 +1712,42 @@ async function main() {
   );
 
   // ========================================================================
-  // Bug 3: đang Cell First, chọn ô trống rồi mới bật Digits First -> hành vi
-  // phải nhất quán với Digits First (không còn giữ ô đã chọn theo Cell First).
-  // Quyết định đơn giản: bật Digits First thì clear selection; lần bấm số kế
-  // tiếp chỉ ARM số (tô sáng), KHÔNG điền vào ô vừa chọn trước khi toggle.
+  // Bug 3: đang Cell, chọn ô trống rồi mới gạt sang Digits -> clear selection;
+  // lần bấm số kế tiếp chỉ ARM số, không điền ô vừa chọn trước khi đổi mode.
   // ========================================================================
   await startFreshDifficulty(page, "medium");
+  await setInputMode(page, "cell");
   board = await readBoard(page);
   const [dfR, dfC] = findFirstEmptyCell(board);
   await clickCell(page, dfR, dfC);
   board = await readBoard(page);
   await assert(
-    "Bug3 setup: Cell First -- ô trống vừa chọn đang selected",
+    "Bug3 setup: Cell mode -- ô trống vừa chọn đang selected",
     board[dfR][dfC].isSelected === true,
     `isSelected=${board[dfR][dfC].isSelected}`
   );
 
-  await page.click("#btnDigitFirst"); // bật Digits First khi đang có ô selected
-  await page.waitForTimeout(30);
+  await setInputMode(page, "digits"); // gạt sang Digits khi đang có ô selected
   board = await readBoard(page);
-  const digitFirstOn = await page.evaluate(
-    () => document.getElementById("btnDigitFirst").classList.contains("active")
-  );
+  modeUI = await readInputMode(page);
   await assert(
-    "Bug3: bật Digits First khi đang có ô selected -> clear selection (ô không còn selected)",
-    digitFirstOn === true && board[dfR][dfC].isSelected === false,
-    `digitFirstOn=${digitFirstOn} isSelected=${board[dfR][dfC].isSelected}`
+    "Bug3: gạt sang Digits khi đang có ô selected -> clear selection (ô không còn selected)",
+    modeUI.digitsSelected === true && board[dfR][dfC].isSelected === false,
+    `mode=${JSON.stringify(modeUI)} isSelected=${board[dfR][dfC].isSelected}`
   );
 
   await clickNum(page, 6);
   board = await readBoard(page);
   await assert(
-    "Bug3: sau khi bật Digits First (và đã clear ô), bấm số chỉ ARM/tô sáng -- KHÔNG điền vào ô đã chọn trước toggle",
+    "Bug3: sau khi gạt Digits (đã clear ô), bấm số chỉ ARM/tô sáng -- KHÔNG điền vào ô đã chọn trước khi đổi mode",
     board[dfR][dfC].isUserFilled === false && board[dfR][dfC].text === "",
     `isUserFilled=${board[dfR][dfC].isUserFilled} text="${board[dfR][dfC].text}"`
   );
-  // Xác nhận số đã armed: bấm ô trống khác phải điền được số 6 (Digits First).
   const [df2R, df2C] = findFirstEmptyCell(board, [[dfR, dfC]]);
   await clickCell(page, df2R, df2C);
   board = await readBoard(page);
   await assert(
-    "Bug3: Digits First sau toggle vẫn hoạt động -- bấm ô trống điền số đang armed",
+    "Bug3: Digits mode sau khi gạt switch vẫn hoạt động -- bấm ô trống điền số đang armed",
     board[df2R][df2C].isUserFilled === true && board[df2R][df2C].text === "6",
     `text="${board[df2R][df2C].text}"`
   );

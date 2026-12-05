@@ -368,27 +368,45 @@
     color: #92400e;
   }
 
-  /* Digit First: nút toggle nhỏ, sát góc phải, ngay trên bàn phím số. */
+  /* Chế độ nhập: switch 2 bên Digits | Cell, sát góc phải trên bàn phím số. */
   .numpad-toolbar {
     flex: 0 0 auto;
     display: flex;
     justify-content: flex-end;
     padding: 2px 10px 0;
   }
-  .digit-first-btn {
-    padding: 5px 10px;
+  .input-mode-switch {
+    display: inline-flex;
+    border: 1.5px solid #cbd5e1;
+    border-radius: 999px;
+    overflow: hidden;
+    background: #e2e8f0;
+    padding: 2px;
+    gap: 0;
+  }
+  .input-mode-switch:has(:disabled) {
+    opacity: 0.55;
+  }
+  .input-mode-option {
+    appearance: none;
+    border: none;
+    margin: 0;
+    padding: 5px 12px;
     font-size: 0.68rem;
     font-weight: 700;
-    border-radius: 7px;
-    border: 1.5px solid #cbd5e1;
-    background: #f1f5f9;
-    color: #475569;
+    line-height: 1.2;
+    border-radius: 999px;
+    background: transparent;
+    color: #64748b;
     cursor: pointer;
+    min-width: 58px;
   }
-  .digit-first-btn.active {
+  .input-mode-option.selected {
     background: var(--selected-bg);
-    border-color: var(--selected-bg);
     color: #ffffff;
+  }
+  .input-mode-option:disabled {
+    cursor: not-allowed;
   }
 
   /* F10: bàn phím số 1-9 — nằm ngay dưới lưới. */
@@ -593,10 +611,13 @@
     </div>
 
     <!-- F10 khối 2: bàn phím số 1-9 -->
-    <!-- "Digit First": bật thì chọn Số trước rồi chọn Ô, tắt thì chọn Ô trước
-         rồi chọn Số (flow cũ, không đổi). Đặt sát góc phải cạnh bàn phím số. -->
+    <!-- Switch Digits|Cell: Digits = chọn Số trước rồi chọn Ô (mặc định);
+         Cell = chọn Ô trước rồi chọn Số (flow cũ). -->
     <div class="numpad-toolbar">
-      <button id="btnDigitFirst" class="btn digit-first-btn" type="button" title="Bật: chọn Số trước rồi chọn Ô. Tắt: chọn Ô trước rồi chọn Số (như cũ).">🔢 Digit First</button>
+      <div id="inputModeSwitch" class="input-mode-switch" role="group" aria-label="Chế độ nhập">
+        <button id="btnModeDigits" class="input-mode-option selected" type="button" data-mode="digits" aria-pressed="true" title="Chọn Số trước, rồi chọn Ô">Digits</button>
+        <button id="btnModeCell" class="input-mode-option" type="button" data-mode="cell" aria-pressed="false" title="Chọn Ô trước, rồi chọn Số">Cell</button>
+      </div>
     </div>
     <div class="numpad" id="numpad">
       <button class="num-btn" data-num="1" type="button"><span class="num-label">1</span><span class="num-count">0</span></button>
@@ -857,7 +878,7 @@ if (typeof document !== "undefined") {
       userGrid: null, // số người chơi điền chính thức (0 = chưa điền) — đây mới là đáp án được chấm
       notesGrid: null, // F9: mỗi ô là Array(10) bool, index 1-9 = có ghi chú số đó hay không
       pencilMode: false, // F9: true = đang ở chế độ ghi chú (bút chì)
-      digitFirstMode: false, // true = flow "chọn Số trước rồi chọn Ô" (thêm, không thay flow cũ)
+      digitFirstMode: true, // mặc định Digits: chọn Số trước rồi chọn Ô; false = Cell (chọn Ô trước)
       wrongCells: null,
       selected: null,
       highlightNumber: null, // F11: số đang được tô sáng (1-9) hoặc null
@@ -1236,7 +1257,8 @@ if (typeof document !== "undefined") {
     function setPlayingControlsEnabled(enabled) {
       document.getElementById("btnCheck").disabled = !enabled;
       document.getElementById("btnPencil").disabled = !enabled;
-      document.getElementById("btnDigitFirst").disabled = !enabled;
+      document.getElementById("btnModeDigits").disabled = !enabled;
+      document.getElementById("btnModeCell").disabled = !enabled;
       document.querySelectorAll(".num-btn").forEach((b) => {
         b.disabled = !enabled;
       });
@@ -1247,7 +1269,12 @@ if (typeof document !== "undefined") {
     }
 
     function updateDigitFirstButtonUI() {
-      document.getElementById("btnDigitFirst").classList.toggle("active", state.digitFirstMode);
+      const digitsBtn = document.getElementById("btnModeDigits");
+      const cellBtn = document.getElementById("btnModeCell");
+      digitsBtn.classList.toggle("selected", state.digitFirstMode);
+      cellBtn.classList.toggle("selected", !state.digitFirstMode);
+      digitsBtn.setAttribute("aria-pressed", state.digitFirstMode ? "true" : "false");
+      cellBtn.setAttribute("aria-pressed", state.digitFirstMode ? "false" : "true");
     }
 
     function showMessage(text) {
@@ -1362,7 +1389,7 @@ if (typeof document !== "undefined") {
       state.userGrid = emptyGrid();
       state.notesGrid = emptyNotesGrid();
       state.pencilMode = false;
-      state.digitFirstMode = false;
+      state.digitFirstMode = true; // mặc định Digits First mỗi ván mới
       state.wrongCells = emptyBoolGrid();
       state.selected = null;
       state.highlightNumber = null;
@@ -1391,9 +1418,9 @@ if (typeof document !== "undefined") {
     }
 
     // F17: tiếp tục ván đã lưu dở của `diffKey`. Không khôi phục `pencilMode`
-    // hay `digitFirstMode` (luôn bắt đầu lại ở OFF) và không khôi phục
-    // `wrongCells` (luôn bắt đầu lại ở trạng thái "chưa kiểm tra") -- xem
-    // ghi chú ở phần lưu (F18).
+    // hay `digitFirstMode` (luôn bắt đầu lại ở Digits = mặc định) và không
+    // khôi phục `wrongCells` (luôn bắt đầu lại ở trạng thái "chưa kiểm tra")
+    // -- xem ghi chú ở phần lưu (F18).
     function resumeSavedGame(diffKey, saved) {
       state.difficulty = diffKey;
       clearAllTimers();
@@ -1405,7 +1432,7 @@ if (typeof document !== "undefined") {
       state.userGrid = saved.userGrid;
       state.notesGrid = saved.notesGrid;
       state.pencilMode = false;
-      state.digitFirstMode = false;
+      state.digitFirstMode = true; // mặc định Digits First khi resume
       state.wrongCells = emptyBoolGrid();
       state.selected = null;
       state.highlightNumber = null;
@@ -1526,20 +1553,17 @@ if (typeof document !== "undefined") {
       renderBoard();
     }
 
-    // F11(a) MỞ RỘNG cho "Digit First": bật/tắt flow "chọn Số trước rồi chọn
-    // Ô". Không đụng flow "chọn Ô trước rồi chọn Số" cũ -- chỉ CHO PHÉP thêm
-    // 1 cách nhập mới: bấm số (chưa chọn ô, hoặc sau khi bỏ chọn) để "gắn"
-    // số đó, rồi bấm vào ô trống để điền/ghi chú ngay (xem selectCell()).
-    //
-    // Bug 3 — quyết định đơn giản khi đổi mode: reset sạch trạng thái chọn
-    // ô / số đang armed. Lý do: nếu đang Cell First + đã chọn ô rồi mới bật
-    // Digits First mà vẫn giữ `selected`, lần bấm số kế tiếp sẽ đi nhầm vào
-    // nhánh Cell First (điền ô cũ) thay vì arm số cho Digits First. Clear hết
-    // selection/highlight khi toggle thì 2 mode luôn nhất quán từ "chưa chọn
-    // gì", người chơi bắt đầu lại đúng flow của mode mới.
-    function toggleDigitFirstMode() {
+    // Switch Digits|Cell: Digits = chọn Số trước rồi chọn Ô; Cell = chọn Ô
+    // trước rồi chọn Số. Bấm đúng bên đang chọn thì không đổi gì. Đổi bên thì
+    // clear selection/highlight (tránh giữ `selected` của Cell rồi bật Digits
+    // khiến lần bấm số đi nhầm nhánh điền ô).
+    function setDigitFirstMode(enabled) {
       if (state.phase !== "playing") return;
-      state.digitFirstMode = !state.digitFirstMode;
+      if (state.digitFirstMode === enabled) {
+        updateDigitFirstButtonUI();
+        return;
+      }
+      state.digitFirstMode = enabled;
       state.selected = null;
       state.highlightNumber = null;
       state.highlightOriginCell = null;
@@ -1818,7 +1842,8 @@ if (typeof document !== "undefined") {
       document.getElementById("btnCheckConfirmOk").addEventListener("click", confirmCheckAndRun);
       document.getElementById("btnCheckConfirmCancel").addEventListener("click", cancelCheckConfirm);
       document.getElementById("btnPencil").addEventListener("click", togglePencilMode);
-      document.getElementById("btnDigitFirst").addEventListener("click", toggleDigitFirstMode);
+      document.getElementById("btnModeDigits").addEventListener("click", () => setDigitFirstMode(true));
+      document.getElementById("btnModeCell").addEventListener("click", () => setDigitFirstMode(false));
 
       document.getElementById("btnPlayAgainWin").addEventListener("click", () => {
         startFreshGameForDifficulty(state.difficulty);
