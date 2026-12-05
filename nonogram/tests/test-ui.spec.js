@@ -417,6 +417,21 @@ async function main() {
     JSON.stringify(bottomEdgeFlags)
   );
 
+  // col15 clue-order: [3,7,3] + run 3 đáy khóa ✕ trên → chỉ số 3 cuối xanh
+  const col373Flags = await page.evaluate(() => {
+    const F = window.__nonogramTest.CELL_FILL;
+    const M = window.__nonogramTest.CELL_MARK;
+    const line = [];
+    for (let i = 0; i < 16; i++) line.push(0);
+    line.push(M, F, F, F);
+    return window.__nonogramTest.clueProgressFlags(line, [3, 7, 3]);
+  });
+  await assert(
+    "col15 clue-order UI: [3,7,3] bottom locked run3 → only LAST 3 green",
+    col373Flags[0] === false && col373Flags[1] === false && col373Flags[2] === true,
+    JSON.stringify(col373Flags)
+  );
+
   // Highlight hàng khi pattern tô khớp toàn bộ clue (không cần đúng solution).
   await page.evaluate((r) => window.__nonogramTest.fillRowToMatchClues(r), progressRow);
   const rowHighlight = await page.evaluate((row) => {

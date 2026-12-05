@@ -60,12 +60,17 @@ function isRunLocked(line, run) {
 
 function runMatchesFromStart(line, run, clueLen) {
   if (run.len !== clueLen) return false;
+  // Neo mép cuối (không full-line) chỉ map từ phía cuối — tránh gán nhầm
+  // clue đầu khi run khóa ở biên dưới/phải (vd [3,7,3] + 3 đáy khóa ✕).
+  if (run.end === line.length - 1 && run.start !== 0) return false;
   if (run.start === 0) return true;
   return isRunLocked(line, run);
 }
 
 function runMatchesFromEnd(line, run, clueLen) {
   if (run.len !== clueLen) return false;
+  // Neo mép đầu (không full-line) chỉ map từ phía đầu.
+  if (run.start === 0 && run.end !== line.length - 1) return false;
   if (run.end === line.length - 1) return true;
   return isRunLocked(line, run);
 }
@@ -409,6 +414,30 @@ assert(
     "bottom-edge: single run of 2 for clues 2-2 → only LAST greens (no reuse)",
     fOne[0] === false && fOne[1] === true,
     JSON.stringify(fOne)
+  );
+
+  // --- col15 clue-order: đề 3-7-3, run 3 đáy khóa ✕ phía trên ---
+  // Trước đây quét từ đầu greedy gán run khóa length 3 → xanh số 3 *đầu* (sai).
+  // Neo mép dưới phải map theo thứ tự từ biên dưới → chỉ số 3 *cuối* xanh.
+  const col373 = [];
+  for (let i = 0; i < 16; i++) col373.push(0);
+  col373.push(CELL_MARK);
+  col373.push(CELL_FILL, CELL_FILL, CELL_FILL);
+  const f373 = clueProgressFlags(col373, [3, 7, 3]);
+  assert(
+    "col15 clue-order: [3,7,3] bottom locked run3 → only LAST 3 green",
+    f373[0] === false && f373[1] === false && f373[2] === true,
+    JSON.stringify(f373)
+  );
+
+  // Đối xứng: run 3 đầu khóa ✕ phía dưới → chỉ số 3 *đầu* xanh
+  const col373Top = [CELL_FILL, CELL_FILL, CELL_FILL, CELL_MARK];
+  for (let i = 0; i < 16; i++) col373Top.push(0);
+  const f373Top = clueProgressFlags(col373Top, [3, 7, 3]);
+  assert(
+    "col15 clue-order: [3,7,3] top locked run3 → only FIRST 3 green",
+    f373Top[0] === true && f373Top[1] === false && f373Top[2] === false,
+    JSON.stringify(f373Top)
   );
 }
 

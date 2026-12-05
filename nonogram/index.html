@@ -452,17 +452,23 @@
   // Match run → clue khi quét từ đầu line (trái/trên):
   // - Neo mép đầu (start===0) + đúng length → OK dù đầu kia còn trống
   //   (vd cột: 16 ô từ đáy… đối xứng đầu line; hàng: từ mép trái).
+  // - Run chỉ neo mép cuối → không greedy gán từ đầu (vd [3,7,3] + 3 đáy
+  //   khóa ✕ phía trên phải xanh số 3 *cuối*, không phải số 3 đầu).
   // - Không neo mép: phải khóa ✕/biên cả hai đầu (tránh XX■□ / X■■□ xanh sớm).
   function runMatchesFromStart(line, run, clueLen) {
     if (run.len !== clueLen) return false;
+    // Neo mép cuối (không full-line) chỉ map từ phía cuối.
+    if (run.end === line.length - 1 && run.start !== 0) return false;
     if (run.start === 0) return true;
     return isRunLocked(line, run);
   }
 
   // Quét từ cuối line (phải/dưới): neo mép cuối + đúng length → xanh số cuối
   // dù phía trong còn trống (đúng case ảnh bottom-edge: 3-16 với 16 từ đáy).
+  // Run chỉ neo mép đầu → không greedy gán từ cuối.
   function runMatchesFromEnd(line, run, clueLen) {
     if (run.len !== clueLen) return false;
+    if (run.start === 0 && run.end !== line.length - 1) return false;
     if (run.end === line.length - 1) return true;
     return isRunLocked(line, run);
   }
