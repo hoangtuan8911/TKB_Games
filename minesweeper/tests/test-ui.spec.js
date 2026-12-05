@@ -543,7 +543,7 @@ async function main() {
         }
       }
     }
-    const closed = document.querySelector("td.cell:not(.open)");
+    const closed = document.querySelector("td.cell:not(.open):not(.flagged)");
     if (!closed || !open) {
       return { ok: false, closed: !!closed, open: !!open };
     }
@@ -581,6 +581,182 @@ async function main() {
     modeOpen === "open" && modeFlag === "flag",
     JSON.stringify({ modeOpen, modeFlag })
   );
+
+  // --- Mobile zoom regression: pointercancel must still place/remove flag ---
+  // Real phones (esp. after pinch-zoom) often cancel the pointer on tiny finger
+  // jitter and suppress click. Prior code cleared the tap and did nothing.
+  await page.evaluate(() => {
+    window.__minesweeperTest.resetGame();
+    window.__minesweeperTest.setMode("flag");
+  });
+  const cancelTarget = await page.evaluate(() => {
+    const t = window.__minesweeperTest;
+    const st = t.getState();
+    for (let r = 0; r < t.ROWS; r++) {
+      for (let c = 0; c < t.COLS; c++) {
+        if (!st.opened[r][c] && !st.flagged[r][c]) {
+          const el = document.querySelector(`td.cell[data-row="${r}"][data-col="${c}"]`);
+          const rect = el.getBoundingClientRect();
+          return { r, c, x: rect.x + rect.width / 2, y: rect.y + rect.height / 2 };
+        }
+      }
+    }
+    return null;
+  });
+  const cancelPlace = await page.evaluate((t) => {
+    const td = document.querySelector(`td.cell[data-row="${t.r}"][data-col="${t.c}"]`);
+    const pid = 91;
+    const fire = (type, x, y, buttons) => {
+      td.dispatchEvent(
+        new PointerEvent(type, {
+          bubbles: true,
+          cancelable: true,
+          pointerId: pid,
+          pointerType: "touch",
+          isPrimary: true,
+          clientX: x,
+          clientY: y,
+          button: 0,
+          buttons,
+        })
+      );
+    };
+    fire("pointerdown", t.x, t.y, 1);
+    // Tiny jitter within slop, then browser cancel with wiped coords (iOS/Chromium zoom pan)
+    fire("pointermove", t.x + 6, t.y + 4, 1);
+    fire("pointercancel", 0, 0, 0);
+    const st = window.__minesweeperTest.getState();
+    return {
+      flagged: st.flagged[t.r][t.c] === true,
+      mine: document.getElementById("mineDisplay").textContent,
+      ui: document.querySelectorAll("td.cell.flagged").length >= 1,
+      mode: st.mode,
+    };
+  }, cancelTarget);
+  await assert(
+    "flag mode places flag when touch ends as pointercancel (mobile zoom)",
+    cancelPlace.flagged && cancelPlace.mine === "98" && cancelPlace.ui && cancelPlace.mode === "flag",
+    JSON.stringify(cancelPlace)
+  );
+  const cancelRemove = await page.evaluate((t) => {
+    const td = document.querySelector(`td.cell[data-row="${t.r}"][data-col="${t.c}"]`);
+    const pid = 92;
+    const fire = (type, x, y, buttons) => {
+      td.dispatchEvent(
+        new PointerEvent(type, {
+          bubbles: true,
+          cancelable: true,
+          pointerId: pid,
+          pointerType: "touch",
+          isPrimary: true,
+          clientX: x,
+          clientY: y,
+          button: 0,
+          buttons,
+        })
+      );
+    };
+    fire("pointerdown", t.x, t.y, 1);
+    fire("pointercancel", 0, 0, 0);
+    const st = window.__minesweeperTest.getState();
+    return {
+      flagged: st.flagged[t.r][t.c] === false,
+      mine: document.getElementById("mineDisplay").textContent,
+    };
+  }, cancelTarget);
+  await assert(
+    "second pointercancel tap in flag mode removes flag",
+    cancelRemove.flagged && cancelRemove.mine === "99",
+    JSON.stringify(cancelRemove)
+  );
+
+  // CDP iPhone-like path: page scale + touchStart/Move/End that becomes pointercancel
+  const mobileCtx = await browser.newContext({
+    viewport: PHONE,
+    hasTouch: true,
+    isMobile: true,
+  });
+  const mobilePage = await mobileCtx.newPage();
+  await mobilePage.goto(FILE_URL);
+  await mobilePage.evaluate(() => {
+    try {
+      localStorage.clear();
+    } catch (e) {}
+  });
+  await mobilePage.reload();
+  await mobilePage.click("#btnStart");
+  await mobilePage.click("#btnModeFlag");
+  const cdp = await mobileCtx.newCDPSession(mobilePage);
+  await cdp.send("Emulation.setPageScaleFactor", { pageScaleFactor: 2 });
+  await mobilePage.waitForTimeout(60);
+  await mobilePage.evaluate(() => {
+    window.__minesweeperTest.setMode("flag");
+    window.__minesweeperTest.pinModeToolbar();
+  });
+  const zoomCell = await mobilePage.evaluate(() => {
+    const el = document.querySelector("td.cell");
+    const rect = el.getBoundingClientRect();
+    return {
+      r: Number(el.dataset.row),
+      c: Number(el.dataset.col),
+      x: rect.x + rect.width / 2,
+      y: rect.y + rect.height / 2,
+    };
+  });
+  await cdp.send("Input.dispatchTouchEvent", {
+    type: "touchStart",
+    touchPoints: [{ x: zoomCell.x, y: zoomCell.y, id: 1 }],
+  });
+  await mobilePage.waitForTimeout(20);
+  await cdp.send("Input.dispatchTouchEvent", {
+    type: "touchMove",
+    touchPoints: [{ x: zoomCell.x + 10, y: zoomCell.y + 8, id: 1 }],
+  });
+  await mobilePage.waitForTimeout(20);
+  await cdp.send("Input.dispatchTouchEvent", {
+    type: "touchEnd",
+    touchPoints: [],
+  });
+  await mobilePage.waitForTimeout(80);
+  const cdpFlag = await mobilePage.evaluate((t) => {
+    const st = window.__minesweeperTest.getState();
+    return {
+      flagged: st.flagged[t.r][t.c] === true,
+      mine: document.getElementById("mineDisplay").textContent,
+      mode: st.mode,
+      scale: (window.visualViewport && window.visualViewport.scale) || 1,
+      ui: document.querySelectorAll("td.cell.flagged").length >= 1,
+    };
+  }, zoomCell);
+  await assert(
+    "iPhone zoom CDP touch (start/move/end→cancel) places flag",
+    cdpFlag.flagged && cdpFlag.mine === "98" && cdpFlag.mode === "flag" && cdpFlag.ui,
+    JSON.stringify({ zoomCell, cdpFlag })
+  );
+  // Toggle off with a second CDP touch (may cancel again)
+  await cdp.send("Input.dispatchTouchEvent", {
+    type: "touchStart",
+    touchPoints: [{ x: zoomCell.x, y: zoomCell.y, id: 2 }],
+  });
+  await mobilePage.waitForTimeout(20);
+  await cdp.send("Input.dispatchTouchEvent", {
+    type: "touchEnd",
+    touchPoints: [],
+  });
+  await mobilePage.waitForTimeout(80);
+  const cdpUnflag = await mobilePage.evaluate((t) => {
+    const st = window.__minesweeperTest.getState();
+    return {
+      flagged: st.flagged[t.r][t.c] === false,
+      mine: document.getElementById("mineDisplay").textContent,
+    };
+  }, zoomCell);
+  await assert(
+    "iPhone zoom CDP second tap removes flag",
+    cdpUnflag.flagged && cdpUnflag.mine === "99",
+    JSON.stringify(cdpUnflag)
+  );
+  await mobileCtx.close();
 
   await browser.close();
   console.log("\nUI results: " + pass + " passed, " + fail + " failed");

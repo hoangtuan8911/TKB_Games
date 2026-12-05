@@ -188,11 +188,23 @@
   .board-table td.cell.open.n6 { color: var(--num-6); }
   .board-table td.cell.open.n7 { color: var(--num-7); }
   .board-table td.cell.open.n8 { color: var(--num-8); }
+  /* Flagged cells must read clearly on ~12px phone cells (emoji alone is invisible) */
+  .board-table td.cell.flagged {
+    background:
+      linear-gradient(145deg, rgba(255, 255, 255, 0.18) 0%, transparent 42%, rgba(0, 0, 0, 0.22) 100%),
+      #9f1239;
+    border-color: #7f1d1d;
+    box-shadow:
+      inset 2px 2px 0 #fb7185,
+      inset -2px -2px 0 #7f1d1d;
+  }
   .board-table td.cell.flagged::after {
     content: "🚩";
     position: absolute; inset: 0;
     display: flex; align-items: center; justify-content: center;
-    font-size: 0.72em;
+    font-size: clamp(10px, 0.95em, 18px);
+    line-height: 1;
+    filter: drop-shadow(0 0 1px rgba(15, 23, 42, 0.55));
   }
   .board-table td.cell.mine {
     background: #fecaca !important;
@@ -340,7 +352,7 @@
         <p>Lưới cố định <strong>16×30</strong> với đúng <strong>99 mìn</strong>.</p>
         <ul>
           <li><strong>Mở</strong>: chạm/click ô để mở. Click đầu tiên luôn an toàn; vùng trống (0) sẽ mở lan.</li>
-          <li><strong>Cờ</strong>: gắn/gỡ cờ (mobile-friendly). Bộ đếm mìn = 99 − số cờ.</li>
+          <li><strong>Cờ</strong>: chạm nút <strong>Cờ</strong> (đỏ) rồi chạm ô đóng để gắn/gỡ cờ. Bộ đếm mìn = 99 − số cờ. Chạm nhẹ là đủ — kể cả khi đã pinch-zoom.</li>
           <li><strong>Chord</strong> (desktop): double-click / click giữa trên ô số khi đã gắn đủ cờ quanh nó → mở các ô còn lại.</li>
           <li>Thua khi mở trúng mìn. Thắng khi mở hết ô an toàn. Top 5 thời gian lưu trên máy (localStorage).</li>
           <li><strong>Pinch-zoom</strong>: chụm hai ngón trên lưới để phóng to / thu nhỏ, rồi vuốt để pan; vẫn chạm mở/cờ được khi đã zoom. Nút <strong>Mở</strong> / <strong>Cờ</strong> luôn neo ở cạnh dưới màn hình (kể cả khi zoom).</li>
@@ -909,7 +921,8 @@
     // Under page/visualViewport zoom, pointerup hit-testing often misses the original
     // td — activate the cell captured on pointerdown instead.
     const TAP_SLOP_PX = 28;
-    let tap = null; // { pointerId, r, c, x, y }
+    const TAP_CANCEL_MAX_MS = 700;
+    let tap = null; // { pointerId, r, c, x, y, t0 }
     let suppressClickUntil = 0;
 
     function cellFromEvent(e) {
@@ -948,6 +961,7 @@
       const slop = tapSlopPx();
       const dx = e.clientX - tap.x;
       const dy = e.clientY - tap.y;
+      // Real pan/scroll: drop tap. Stay within slop → keep pending for up/cancel.
       if (dx * dx + dy * dy > slop * slop) clearTap();
     }
 
@@ -964,12 +978,20 @@
     }
 
     function onPointerCancel(e) {
-      if (tap && e.pointerId === tap.pointerId) clearTap();
+      if (!tap || e.pointerId !== tap.pointerId) return;
+      const pending = tap;
+      clearTap();
+      // Mobile (esp. iOS / pinch-zoomed Chromium): browser claims the gesture for
+      // pan/zoom, fires pointercancel (often clientX/Y = 0), and suppresses click.
+      // If pointermove already exceeded slop, tap is null — so a still-pending tap
+      // means the finger barely moved → treat cancel as a tap.
+      if (Date.now() - pending.t0 > TAP_CANCEL_MAX_MS) return;
+      activatePendingTap(pending);
     }
 
     table.addEventListener("pointerdown", (e) => {
       if (e.pointerType === "mouse" && e.button !== 0) return;
-      // Multi-touch (pinch): cancel pending tap
+      // Multi-touch (pinch): cancel pending tap — do not activate
       if (tap && e.pointerId !== tap.pointerId) {
         clearTap();
         return;
@@ -985,6 +1007,7 @@
         c: hit.c,
         x: e.clientX,
         y: e.clientY,
+        t0: Date.now(),
       };
       // Keep receiving moves/ups even if the finger leaves the td under zoom/pan
       if (table.setPointerCapture) {
@@ -995,7 +1018,7 @@
     });
 
     // Listen on table + document: zoomed hit-testing / lost capture can deliver
-    // pointerup outside the board (e.g. over the sticky mode bar).
+    // pointerup/cancel outside the board (e.g. over the sticky mode bar).
     table.addEventListener("pointermove", onPointerMove);
     table.addEventListener("pointerup", onPointerUp);
     table.addEventListener("pointercancel", onPointerCancel);
