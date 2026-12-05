@@ -149,20 +149,58 @@ async function main() {
     JSON.stringify(noScrollEasy)
   );
 
-  // Highlight hàng khi pattern tô khớp clue (không cần đúng solution).
-  await page.evaluate(() => window.__nonogramTest.fillRowToMatchClues(0));
-  const rowHighlight = await page.evaluate(() => {
-    const th = document.querySelector("th.row-clue[data-row='0']");
-    const cell = document.querySelector("td.cell[data-row='0'][data-col='0']");
+  // Clue progress: tìm hàng có ≥2 số, tô đúng 1 clue đầu → chỉ số đầu xanh, chưa line-done.
+  const progressSetup = await page.evaluate(() => {
+    const st = window.__nonogramTest.getState();
+    let row = -1;
+    for (let r = 0; r < st.size; r++) {
+      const clues = st.rowClues[r];
+      if (clues && clues.length >= 2 && clues[0] > 0) {
+        row = r;
+        break;
+      }
+    }
+    if (row < 0) return { row: -1 };
+    window.__nonogramTest.fillRowPrefixClues(row, 1);
+    const th = document.querySelector('th.row-clue[data-row="' + row + '"]');
+    const spans = th ? Array.from(th.querySelectorAll(".clue-num")).map((s) => s.classList.contains("clue-hit")) : [];
     return {
-      clueDone: th && th.classList.contains("line-done"),
-      cellDone: cell && cell.classList.contains("line-done-row"),
-      matches: window.__nonogramTest.rowMatchesClues(0),
+      row,
+      clues: st.rowClues[row],
+      hits: spans,
+      lineDone: th && th.classList.contains("line-done"),
+      flags: window.__nonogramTest.clueProgressFlags(
+        st.player[row].map((v) => (v === 1 ? 1 : 0)),
+        st.rowClues[row]
+      ),
     };
   });
   await assert(
-    "row matching its clue numbers gets light highlight",
-    rowHighlight.matches && rowHighlight.clueDone && rowHighlight.cellDone,
+    "clue progress: prefix match greens first number only (multi-clue row)",
+    progressSetup.row >= 0 &&
+      progressSetup.hits[0] === true &&
+      progressSetup.hits.slice(1).every((h) => h === false) &&
+      progressSetup.lineDone === false,
+    JSON.stringify(progressSetup)
+  );
+
+  // Highlight hàng khi pattern tô khớp toàn bộ clue (không cần đúng solution).
+  await page.evaluate((r) => window.__nonogramTest.fillRowToMatchClues(r < 0 ? 0 : r), progressSetup.row);
+  const rowHighlight = await page.evaluate((r) => {
+    const row = r < 0 ? 0 : r;
+    const th = document.querySelector('th.row-clue[data-row="' + row + '"]');
+    const cell = document.querySelector('td.cell[data-row="' + row + '"][data-col="0"]');
+    const hits = th ? Array.from(th.querySelectorAll(".clue-num")).map((s) => s.classList.contains("clue-hit")) : [];
+    return {
+      clueDone: th && th.classList.contains("line-done"),
+      cellDone: cell && cell.classList.contains("line-done-row"),
+      matches: window.__nonogramTest.rowMatchesClues(row),
+      allNumsHit: hits.length > 0 && hits.every(Boolean),
+    };
+  }, progressSetup.row);
+  await assert(
+    "row matching its clue numbers gets light highlight + all clue nums green",
+    rowHighlight.matches && rowHighlight.clueDone && rowHighlight.cellDone && rowHighlight.allNumsHit,
     JSON.stringify(rowHighlight)
   );
 
@@ -170,6 +208,22 @@ async function main() {
   await startFresh(page, "hard");
   cellCount = await page.evaluate(() => document.querySelectorAll("td.cell").length);
   await assert("hard starts 20×20", cellCount === 400, `cells=${cellCount}`);
+
+  const hardPuzzleStats = await page.evaluate(() => {
+    const st = window.__nonogramTest.getState();
+    let filled = 0;
+    for (let r = 0; r < st.size; r++) for (let c = 0; c < st.size; c++) if (st.solution[r][c] === 1) filled++;
+    const dens = filled / (st.size * st.size);
+    const avg = window.__nonogramTest.averageClueCount(st.solution);
+    const cfg = window.__nonogramTest.DIFFICULTIES.hard;
+    return { dens, avg, fillRatio: cfg.fillRatio, minAvgClues: cfg.minAvgClues };
+  });
+  await assert(
+    "hard puzzle has elevated density and richer clues vs old easy blobs",
+    hardPuzzleStats.dens >= hardPuzzleStats.fillRatio - 0.12 &&
+      hardPuzzleStats.avg >= hardPuzzleStats.minAvgClues - 0.5,
+    JSON.stringify(hardPuzzleStats)
+  );
 
   const noScrollHard = await page.evaluate(() => {
     const app = document.getElementById("app");

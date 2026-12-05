@@ -154,6 +154,14 @@
     background: var(--clue-done-bg);
     color: #0f766e;
   }
+  .clue-num {
+    display: inline-block;
+  }
+  .clue-num.clue-hit {
+    color: #0d9488;
+    font-weight: 900;
+  }
+  .col-clue .clue-num { display: block; }
   .cell {
     background: #fff;
     cursor: pointer;
@@ -302,7 +310,7 @@
         <ul>
           <li><strong>Tô / ✕</strong>: chọn mode rồi chạm hoặc kéo qua ô trống để áp trạng thái. Ô đã tô hoặc đã ✕ sẽ không bị đè.</li>
           <li><strong>Xoá</strong>: đưa ô về trống.</li>
-          <li>Hàng/cột có pattern tô khớp dãy số sẽ được tô nền xanh nhạt.</li>
+          <li>Số gợi ý khớp đoạn tô từ mép trái/trên hoặc phải/dưới sẽ chuyển xanh; cả hàng/cột khớp đủ dãy thì tô nền xanh nhạt.</li>
           <li>Thắng khi mọi ô đen đúng và không tô thừa.</li>
         </ul>
       </div>
@@ -312,9 +320,10 @@
 
 <script>
 (function () {
+  // fillRatio cao hơn + khối nhỏ hơn → nhiều clue / khó hơn (Hard đặc biệt).
   const DIFFICULTIES = {
-    easy: { label: "Dễ", size: 15, fillRatio: 0.45 },
-    hard: { label: "Khó", size: 20, fillRatio: 0.48 },
+    easy: { label: "Dễ", size: 15, fillRatio: 0.56, maxBlock: 4, minAvgClues: 2.0 },
+    hard: { label: "Khó", size: 20, fillRatio: 0.64, maxBlock: 3, minAvgClues: 2.6 },
   };
   const SAVE_PREFIX = "nonogram_save_v2_";
   const CELL_EMPTY = 0;
@@ -391,25 +400,107 @@
     return line.map((v) => (v === CELL_FILL ? 1 : 0));
   }
 
+  function fillRuns(bits) {
+    const runs = [];
+    let i = 0;
+    while (i < bits.length) {
+      if (bits[i] !== 1) {
+        i++;
+        continue;
+      }
+      let len = 0;
+      while (i < bits.length && bits[i] === 1) {
+        len++;
+        i++;
+      }
+      runs.push(len);
+    }
+    return runs;
+  }
+
+  // Tô xanh từng số: khớp prefix runs↔clues từ đầu dãy và suffix từ cuối dãy.
+  // Hỗ trợ 1–N clue. Số được đánh dấu nếu khớp từ mép trái/trên HOẶC phải/dưới.
+  function clueProgressFlags(bits, clues) {
+    const n = clues.length;
+    const flags = Array(n).fill(false);
+    if (!clues || n === 0) return flags;
+    if (n === 1 && clues[0] === 0) {
+      flags[0] = bits.every((b) => b !== 1);
+      return flags;
+    }
+    const runs = fillRuns(bits);
+    // Từ đầu (mép trái / trên)
+    for (let i = 0; i < runs.length && i < n; i++) {
+      if (runs[i] === clues[i]) flags[i] = true;
+      else break;
+    }
+    // Từ cuối (mép phải / dưới)
+    for (let k = 0; k < runs.length && k < n; k++) {
+      const ri = runs.length - 1 - k;
+      const ci = n - 1 - k;
+      if (runs[ri] === clues[ci]) flags[ci] = true;
+      else break;
+    }
+    return flags;
+  }
+
+  function formatClueHtml(clues, flags, vertical) {
+    const sep = vertical ? "" : " ";
+    return clues
+      .map((num, i) => {
+        const hit = flags && flags[i] ? " clue-hit" : "";
+        return '<span class="clue-num' + hit + '">' + num + "</span>";
+      })
+      .join(sep);
+  }
+
+  function rowFillBits(r) {
+    return playerLineFillBits(state.player[r]);
+  }
+
+  function colFillBits(c) {
+    const col = [];
+    for (let r = 0; r < state.size; r++) col.push(state.player[r][c] === CELL_FILL ? 1 : 0);
+    return col;
+  }
+
   function rowMatchesClues(r) {
-    return cluesEqual(lineClues(playerLineFillBits(state.player[r])), state.rowClues[r]);
+    return cluesEqual(lineClues(rowFillBits(r)), state.rowClues[r]);
   }
 
   function colMatchesClues(c) {
-    const col = [];
-    for (let r = 0; r < state.size; r++) col.push(state.player[r][c] === CELL_FILL ? 1 : 0);
-    return cluesEqual(lineClues(col), state.colClues[c]);
+    return cluesEqual(lineClues(colFillBits(c)), state.colClues[c]);
   }
 
-  function generateSolution(size, fillRatio) {
+  function averageClueCount(grid) {
+    const { rows, cols } = computeClues(grid);
+    let total = 0;
+    let lines = 0;
+    rows.forEach((c) => {
+      total += c[0] === 0 && c.length === 1 ? 0 : c.length;
+      lines++;
+    });
+    cols.forEach((c) => {
+      total += c[0] === 0 && c.length === 1 ? 0 : c.length;
+      lines++;
+    });
+    return lines ? total / lines : 0;
+  }
+
+  // Sinh đề khó hơn: mật độ cao, khối nhỏ (nhiều đoạn), có bước “đục lỗ”
+  // để tăng số clue / dòng. opts = difficulty info hoặc fillRatio số (legacy).
+  function generateSolution(size, opts) {
+    const fillRatio = typeof opts === "number" ? opts : (opts && opts.fillRatio) || 0.55;
+    const maxBlock = typeof opts === "object" && opts.maxBlock ? opts.maxBlock : Math.max(2, Math.ceil(size / 5));
+    const minAvgClues = typeof opts === "object" && opts.minAvgClues ? opts.minAvgClues : 0;
     const grid = Array.from({ length: size }, () => Array(size).fill(0));
     const target = Math.max(1, Math.floor(size * size * fillRatio));
     let filled = 0;
     let guard = 0;
-    while (filled < target && guard < 200) {
+    while (filled < target && guard < 800) {
       guard++;
-      const h = 1 + Math.floor(Math.random() * Math.max(1, Math.ceil(size / 3)));
-      const w = 1 + Math.floor(Math.random() * Math.max(1, Math.ceil(size / 3)));
+      const h = 1 + Math.floor(Math.random() * maxBlock);
+      const w = 1 + Math.floor(Math.random() * maxBlock);
       const r0 = Math.floor(Math.random() * (size - h + 1));
       const c0 = Math.floor(Math.random() * (size - w + 1));
       for (let r = r0; r < r0 + h; r++) {
@@ -421,6 +512,32 @@
           }
         }
         if (filled >= target) break;
+      }
+    }
+    // Đục lỗ ngẫu nhiên trong các khối dài để tách thành nhiều clue hơn.
+    let punchGuard = 0;
+    while (minAvgClues > 0 && averageClueCount(grid) < minAvgClues && punchGuard < 400) {
+      punchGuard++;
+      const r = Math.floor(Math.random() * size);
+      const c = Math.floor(Math.random() * size);
+      if (grid[r][c] !== 1) continue;
+      // Chỉ đục nếu hai bên (ngang hoặc dọc) cũng đang tô → tách run.
+      const splitRow = (c > 0 && grid[r][c - 1] === 1) || (c + 1 < size && grid[r][c + 1] === 1);
+      const splitCol = (r > 0 && grid[r - 1][c] === 1) || (r + 1 < size && grid[r + 1][c] === 1);
+      if (splitRow || splitCol) {
+        grid[r][c] = 0;
+        filled--;
+      }
+    }
+    // Bù mật độ nếu đục quá nhiều.
+    guard = 0;
+    while (filled < target && guard < 500) {
+      guard++;
+      const r = Math.floor(Math.random() * size);
+      const c = Math.floor(Math.random() * size);
+      if (grid[r][c] === 0) {
+        grid[r][c] = 1;
+        filled++;
       }
     }
     if (filled === 0) grid[0][0] = 1;
@@ -622,22 +739,38 @@
     const table = document.getElementById("boardTable");
     const rowDone = [];
     const colDone = [];
-    for (let r = 0; r < n; r++) rowDone[r] = rowMatchesClues(r);
-    for (let c = 0; c < n; c++) colDone[c] = colMatchesClues(c);
+    const rowFlags = [];
+    const colFlags = [];
+    for (let r = 0; r < n; r++) {
+      const bits = rowFillBits(r);
+      rowDone[r] = cluesEqual(lineClues(bits), state.rowClues[r]);
+      rowFlags[r] = clueProgressFlags(bits, state.rowClues[r]);
+    }
+    for (let c = 0; c < n; c++) {
+      const bits = colFillBits(c);
+      colDone[c] = cluesEqual(lineClues(bits), state.colClues[c]);
+      colFlags[c] = clueProgressFlags(bits, state.colClues[c]);
+    }
 
     let html = "<tr><th class='corner-cell'></th>";
     for (let c = 0; c < n; c++) {
       let cls = "col-clue";
       if (colDone[c]) cls += " line-done";
       if ((c + 1) % 5 === 0 && c !== n - 1) cls += " block-r";
-      html += "<th class='" + cls + "' data-col='" + c + "'>" + state.colClues[c].join("<br>") + "</th>";
+      html +=
+        "<th class='" + cls + "' data-col='" + c + "'>" +
+        formatClueHtml(state.colClues[c], colFlags[c], true) +
+        "</th>";
     }
     html += "</tr>";
     for (let r = 0; r < n; r++) {
       let rowCls = "row-clue";
       if (rowDone[r]) rowCls += " line-done";
       if ((r + 1) % 5 === 0 && r !== n - 1) rowCls += " block-b";
-      html += "<tr><th class='" + rowCls + "' data-row='" + r + "'>" + state.rowClues[r].join(" ") + "</th>";
+      html +=
+        "<tr><th class='" + rowCls + "' data-row='" + r + "'>" +
+        formatClueHtml(state.rowClues[r], rowFlags[r], false) +
+        "</th>";
       for (let c = 0; c < n; c++) {
         const v = state.player[r][c];
         let cls = "cell";
@@ -669,25 +802,33 @@
     const n = state.size;
     const rows = affectedRows || Array.from({ length: n }, (_, i) => i);
     const cols = affectedCols || Array.from({ length: n }, (_, i) => i);
-    const rowDoneMap = {};
-    const colDoneMap = {};
-    rows.forEach((r) => { rowDoneMap[r] = rowMatchesClues(r); });
-    cols.forEach((c) => { colDoneMap[c] = colMatchesClues(c); });
 
     rows.forEach((r) => {
+      const bits = rowFillBits(r);
+      const full = cluesEqual(lineClues(bits), state.rowClues[r]);
+      const flags = clueProgressFlags(bits, state.rowClues[r]);
       const th = document.querySelector('th.row-clue[data-row="' + r + '"]');
-      if (th) th.classList.toggle("line-done", rowDoneMap[r]);
+      if (th) {
+        th.classList.toggle("line-done", full);
+        th.innerHTML = formatClueHtml(state.rowClues[r], flags, false);
+      }
       for (let c = 0; c < n; c++) {
         const td = document.querySelector('td.cell[data-row="' + r + '"][data-col="' + c + '"]');
-        if (td) td.classList.toggle("line-done-row", rowDoneMap[r]);
+        if (td) td.classList.toggle("line-done-row", full);
       }
     });
     cols.forEach((c) => {
+      const bits = colFillBits(c);
+      const full = cluesEqual(lineClues(bits), state.colClues[c]);
+      const flags = clueProgressFlags(bits, state.colClues[c]);
       const th = document.querySelector('th.col-clue[data-col="' + c + '"]');
-      if (th) th.classList.toggle("line-done", colDoneMap[c]);
+      if (th) {
+        th.classList.toggle("line-done", full);
+        th.innerHTML = formatClueHtml(state.colClues[c], flags, true);
+      }
       for (let r = 0; r < n; r++) {
         const td = document.querySelector('td.cell[data-row="' + r + '"][data-col="' + c + '"]');
-        if (td) td.classList.toggle("line-done-col", colDoneMap[c]);
+        if (td) td.classList.toggle("line-done-col", full);
       }
     });
   }
@@ -782,7 +923,7 @@
     showMessage("");
     state.difficulty = diffKey;
     state.size = info.size;
-    state.solution = generateSolution(info.size, info.fillRatio);
+    state.solution = generateSolution(info.size, info);
     state.player = emptyPlayer(info.size);
     bindPuzzleClues();
     state.wrong = null;
@@ -961,6 +1102,9 @@
     generateSolution,
     computeClues,
     cluesEqual,
+    clueProgressFlags,
+    fillRuns,
+    averageClueCount,
     rowMatchesClues: (r) => rowMatchesClues(r),
     colMatchesClues: (c) => colMatchesClues(c),
     DIFFICULTIES,
@@ -1001,6 +1145,24 @@
         const len = clues[k];
         if (len === 0) continue;
         if (k > 0) i++;
+        for (let t = 0; t < len && i < n; t++, i++) line[i] = CELL_FILL;
+      }
+      state.player[r] = line;
+      ensureTimerStarted();
+      renderBoard();
+      saveCurrent();
+    },
+    // Chỉ tô đúng k clue đầu từ mép trái (để test tô xanh từng số).
+    fillRowPrefixClues: (r, k) => {
+      const clues = state.rowClues[r];
+      const n = state.size;
+      const line = Array(n).fill(CELL_EMPTY);
+      let i = 0;
+      const take = Math.max(0, Math.min(k, clues.length));
+      for (let j = 0; j < take; j++) {
+        const len = clues[j];
+        if (len === 0) continue;
+        if (j > 0) i++;
         for (let t = 0; t < len && i < n; t++, i++) line[i] = CELL_FILL;
       }
       state.player[r] = line;
