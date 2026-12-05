@@ -133,6 +133,118 @@ async function main() {
     JSON.stringify(dragFilled)
   );
 
+  // Drag chỉ đường thẳng: bắt đầu (3,3) rồi kéo chéo qua (4,4)/(5,5) — ô lệch không tô.
+  // Trước đó xóa hàng 1 đã tô để tránh nhiễu; dùng hàng/cột trống hơn.
+  await page.click("#btnModeErase");
+  for (const [r, c] of [
+    [1, 0],
+    [1, 1],
+    [1, 2],
+  ]) {
+    await page.click(`td.cell[data-row='${r}'][data-col='${c}']`);
+  }
+  await page.click("#btnModePaint");
+  // Dùng API test set origin + kiểm tra cellAllowedOnDrag (logic thuần).
+  const axisLogic = await page.evaluate(() => {
+    const t = window.__nonogramTest;
+    t.setDragOriginForTest(3, 3, null);
+    const diag = t.cellAllowedOnDrag(4, 4); // chéo — false, chưa khóa
+    t.setDragOriginForTest(3, 3, null);
+    const rowOk = t.cellAllowedOnDrag(3, 5); // cùng hàng — true, khóa row
+    const rowAxisLocked = t.cellAllowedOnDrag(4, 5); // lệch hàng sau khi khóa — false
+    t.setDragOriginForTest(3, 3, null);
+    const colOk = t.cellAllowedOnDrag(6, 3); // cùng cột — true, khóa col
+    const colAxisLocked = t.cellAllowedOnDrag(6, 4); // lệch cột — false
+    return { diag, rowOk, rowAxisLocked, colOk, colAxisLocked };
+  });
+  await assert(
+    "straight-line drag logic: diagonal ignored; axis locks to row or col",
+    axisLogic.diag === false &&
+      axisLogic.rowOk === true &&
+      axisLogic.rowAxisLocked === false &&
+      axisLogic.colOk === true &&
+      axisLogic.colAxisLocked === false,
+    JSON.stringify(axisLogic)
+  );
+
+  // Drag UI: click tô (4,0) rồi kéo chéo qua (5,1)/(6,2) — ô lệch đường không tô.
+  await page.evaluate(() => {
+    const t = window.__nonogramTest;
+    const st = t.getState();
+    for (const r of [4, 5, 6]) {
+      const line = st.player[r].slice();
+      for (let c = 0; c < st.size; c++) line[c] = t.CELL_EMPTY;
+      t.setPlayerRowAndRender(r, line);
+    }
+  });
+  await page.click("td.cell[data-row='4'][data-col='0']");
+  const d0 = await page.locator("td.cell[data-row='4'][data-col='0']").boundingBox();
+  const d1 = await page.locator("td.cell[data-row='5'][data-col='1']").boundingBox();
+  const d2 = await page.locator("td.cell[data-row='6'][data-col='2']").boundingBox();
+  await page.mouse.move(d0.x + d0.width / 2, d0.y + d0.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(d1.x + d1.width / 2, d1.y + d1.height / 2, { steps: 8 });
+  await page.mouse.move(d2.x + d2.width / 2, d2.y + d2.height / 2, { steps: 8 });
+  await page.mouse.up();
+  const diagDrag = await page.evaluate(() => ({
+    start: document.querySelector("td.cell[data-row='4'][data-col='0']").classList.contains("filled"),
+    mid: document.querySelector("td.cell[data-row='5'][data-col='1']").classList.contains("filled"),
+    end: document.querySelector("td.cell[data-row='6'][data-col='2']").classList.contains("filled"),
+    rowNeighbor: document.querySelector("td.cell[data-row='4'][data-col='1']").classList.contains("filled"),
+    colNeighbor: document.querySelector("td.cell[data-row='5'][data-col='0']").classList.contains("filled"),
+  }));
+  await assert(
+    "diagonal drag does not fill off-axis cells (only start may fill)",
+    diagDrag.start === true &&
+      diagDrag.mid === false &&
+      diagDrag.end === false &&
+      diagDrag.rowNeighbor === false &&
+      diagDrag.colNeighbor === false,
+    JSON.stringify(diagDrag)
+  );
+
+  // Undo: kéo một hàng 3 ô → Undo → cả stroke về trống; nút disabled khi hết stack.
+  await page.click("#btnModePaint");
+  const u0 = await page.locator("td.cell[data-row='8'][data-col='0']").boundingBox();
+  const u1 = await page.locator("td.cell[data-row='8'][data-col='1']").boundingBox();
+  const u2 = await page.locator("td.cell[data-row='8'][data-col='2']").boundingBox();
+  // clear row 8 first via erase drag
+  await page.click("#btnModeErase");
+  await page.mouse.move(u0.x + u0.width / 2, u0.y + u0.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(u2.x + u2.width / 2, u2.y + u2.height / 2, { steps: 5 });
+  await page.mouse.up();
+  await page.click("#btnModePaint");
+  await page.mouse.move(u0.x + u0.width / 2, u0.y + u0.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(u1.x + u1.width / 2, u1.y + u1.height / 2, { steps: 4 });
+  await page.mouse.move(u2.x + u2.width / 2, u2.y + u2.height / 2, { steps: 4 });
+  await page.mouse.up();
+  const beforeUndo = await page.evaluate(() => ({
+    filled: [0, 1, 2].every((c) =>
+      document.querySelector(`td.cell[data-row='8'][data-col='${c}']`).classList.contains("filled")
+    ),
+    depth: window.__nonogramTest.getUndoDepth(),
+    undoEnabled: !document.getElementById("btnUndo").disabled,
+  }));
+  await assert(
+    "undo setup: row stroke filled and undo enabled",
+    beforeUndo.filled && beforeUndo.depth >= 1 && beforeUndo.undoEnabled,
+    JSON.stringify(beforeUndo)
+  );
+  await page.click("#btnUndo");
+  const afterUndo = await page.evaluate(() => ({
+    anyFilled: [0, 1, 2].some((c) =>
+      document.querySelector(`td.cell[data-row='8'][data-col='${c}']`).classList.contains("filled")
+    ),
+    depth: window.__nonogramTest.getUndoDepth(),
+  }));
+  await assert(
+    "undo restores the latest drag stroke (row 8 cells empty again)",
+    afterUndo.anyFilled === false,
+    JSON.stringify(afterUndo)
+  );
+
   // Không scroll trang trên màn chơi (15×15).
   const noScrollEasy = await page.evaluate(() => {
     const app = document.getElementById("app");
@@ -150,8 +262,20 @@ async function main() {
   );
 
   // Clue lock (khoanh đỏ): prefix fill không ✕ → không xanh; có ✕ khóa → xanh số đầu.
+  // Tránh hàng clues[0]===clues[last]: 1 run khóa có thể “xanh” cả hai đầu (left+right scan).
   const progressRow = await page.evaluate(() => {
     const st = window.__nonogramTest.getState();
+    for (let r = 0; r < st.size; r++) {
+      const clues = st.rowClues[r];
+      if (
+        clues &&
+        clues.length >= 2 &&
+        clues[0] > 0 &&
+        clues[0] !== clues[clues.length - 1]
+      ) {
+        return r;
+      }
+    }
     for (let r = 0; r < st.size; r++) {
       const clues = st.rowClues[r];
       if (clues && clues.length >= 2 && clues[0] > 0) return r;

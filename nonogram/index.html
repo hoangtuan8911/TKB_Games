@@ -286,7 +286,8 @@
       </div>
       <button id="btnModePaint" class="btn mode-btn active" type="button" aria-label="Tô đen">⬛</button>
       <button id="btnModeMark" class="btn mode-btn mode-mark" type="button" aria-label="Đánh dấu X">✕</button>
-      <div class="tool-side">
+      <div class="tool-side" style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;">
+        <button id="btnUndo" class="btn" type="button" disabled title="Hoàn tác thao tác gần nhất">↩ Undo</button>
         <button id="btnCheck" class="btn btn-success" type="button">✅ Kiểm tra</button>
       </div>
     </div>
@@ -308,8 +309,8 @@
       <div class="help-body">
         <p>Đọc số ở hàng/cột: đó là độ dài các khối ô đen liên tiếp (theo thứ tự).</p>
         <ul>
-          <li><strong>Tô / ✕</strong>: chọn mode rồi chạm hoặc kéo qua ô trống để áp trạng thái. Ô đã tô hoặc đã ✕ sẽ không bị đè.</li>
-          <li><strong>Xoá</strong>: đưa ô về trống.</li>
+          <li><strong>Tô / ✕</strong>: chọn mode rồi chạm hoặc kéo qua ô trống. Kéo chỉ tô theo <strong>một đường thẳng</strong> (cùng hàng hoặc cùng cột với ô bắt đầu); ô lệch đường không đổi. Ô đã tô/đã ✕ không bị đè.</li>
+          <li><strong>Xoá</strong>: đưa ô về trống. <strong>Undo</strong>: hoàn tác thao tác/kéo gần nhất.</li>
           <li>Số gợi ý chỉ xanh khi đoạn tô tương ứng đã <strong>khóa</strong> (kẹp giữa biên hoặc ✕, không còn chỗ dịch). Cả hàng/cột khớp đủ dãy thì tô nền xanh nhạt.</li>
           <li>Thắng khi mọi ô đen đúng và không tô thừa.</li>
         </ul>
@@ -350,7 +351,13 @@
   let dragActive = false;
   let dragValue = null; // CELL_FILL | CELL_MARK | CELL_EMPTY (erase)
   let lastDragKey = null;
+  let dragOriginR = -1;
+  let dragOriginC = -1;
+  let dragAxis = null; // null | "row" | "col" — khóa sau ô thứ 2 thẳng hàng/cột
   let fitRaf = 0;
+  const UNDO_MAX = 40;
+  let undoStack = []; // mỗi phần tử = [{r,c,prev,next}, ...]
+  let currentStroke = null;
 
   function formatTime(sec) {
     const s = Math.max(0, Math.floor(sec || 0));
@@ -885,18 +892,94 @@
     });
   }
 
+  function updateUndoButton() {
+    const btn = document.getElementById("btnUndo");
+    if (!btn) return;
+    btn.disabled = state.phase !== "playing" || undoStack.length === 0;
+  }
+
+  function clearUndoStack() {
+    undoStack = [];
+    currentStroke = null;
+    updateUndoButton();
+  }
+
+  function beginStroke() {
+    currentStroke = [];
+  }
+
+  function endStroke() {
+    if (currentStroke && currentStroke.length > 0) {
+      undoStack.push(currentStroke);
+      if (undoStack.length > UNDO_MAX) undoStack.shift();
+    }
+    currentStroke = null;
+    updateUndoButton();
+  }
+
+  function recordStrokeChange(r, c, prev, next) {
+    if (!currentStroke) return;
+    for (let i = 0; i < currentStroke.length; i++) {
+      if (currentStroke[i].r === r && currentStroke[i].c === c) return;
+    }
+    currentStroke.push({ r: r, c: c, prev: prev, next: next });
+  }
+
+  function undoLast() {
+    if (state.phase !== "playing") return false;
+    if (!undoStack.length) return false;
+    const stroke = undoStack.pop();
+    const rows = {};
+    const cols = {};
+    for (let i = stroke.length - 1; i >= 0; i--) {
+      const ch = stroke[i];
+      state.player[ch.r][ch.c] = ch.prev;
+      if (state.wrong) state.wrong[ch.r][ch.c] = false;
+      updateCellDom(ch.r, ch.c);
+      rows[ch.r] = true;
+      cols[ch.c] = true;
+    }
+    refreshLineHighlights(Object.keys(rows).map(Number), Object.keys(cols).map(Number));
+    saveCurrent();
+    updateUndoButton();
+    showMessage("");
+    return true;
+  }
+
+  // Drag chỉ theo đường thẳng từ ô bắt đầu (cùng hàng hoặc cùng cột).
+  function cellAllowedOnDrag(r, c) {
+    if (r === dragOriginR && c === dragOriginC) return true;
+    if (dragAxis === null) {
+      if (r === dragOriginR && c !== dragOriginC) {
+        dragAxis = "row";
+        return true;
+      }
+      if (c === dragOriginC && r !== dragOriginR) {
+        dragAxis = "col";
+        return true;
+      }
+      return false; // lệch chéo — bỏ qua, chưa khóa trục
+    }
+    if (dragAxis === "row") return r === dragOriginR;
+    if (dragAxis === "col") return c === dragOriginC;
+    return false;
+  }
+
   // Tô/X: chỉ áp lên ô trống. Xoá: xoá mọi ô. Không đè ô đã tô/đã X khi đang tô hoặc X.
   function tryApplyCell(r, c, value) {
     if (state.phase !== "playing") return false;
     if (r < 0 || c < 0 || r >= state.size || c >= state.size) return false;
     const cur = state.player[r][c];
+    let next;
     if (value === CELL_EMPTY) {
       if (cur === CELL_EMPTY) return false;
-      state.player[r][c] = CELL_EMPTY;
+      next = CELL_EMPTY;
     } else {
       if (cur !== CELL_EMPTY) return false; // giữ nguyên ô đã tô / đã X
-      state.player[r][c] = value;
+      next = value;
     }
+    state.player[r][c] = next;
+    recordStrokeChange(r, c, cur, next);
     if (state.wrong) state.wrong[r][c] = false;
     ensureTimerStarted();
     updateCellDom(r, c);
@@ -960,6 +1043,7 @@
     document.getElementById("winTime").textContent = formatTime(currentElapsedSeconds());
     document.getElementById("winOverlay").classList.remove("hidden");
     document.getElementById("btnCheck").disabled = true;
+    clearUndoStack();
   }
 
   function bindPuzzleClues() {
@@ -987,6 +1071,7 @@
     setMode("paint");
     document.getElementById("diffLabel").textContent = "Mức " + info.label + " — " + info.size + "×" + info.size;
     document.getElementById("btnCheck").disabled = false;
+    clearUndoStack();
     renderBoard();
     updateTimerDisplay();
     showScreen("game");
@@ -1012,6 +1097,7 @@
     document.getElementById("diffLabel").textContent =
       "Mức " + info.label + " — " + state.size + "×" + state.size + " (tiếp tục)";
     document.getElementById("btnCheck").disabled = false;
+    clearUndoStack();
     if (state.hasStarted) {
       const elapsed = Math.max(0, saved.elapsedSeconds || 0);
       if (document.hidden) {
@@ -1058,9 +1144,46 @@
   }
 
   function endDrag() {
+    if (dragActive) endStroke();
     dragActive = false;
     dragValue = null;
     lastDragKey = null;
+    dragOriginR = -1;
+    dragOriginC = -1;
+    dragAxis = null;
+  }
+
+  // Khi pointer nhảy ô: điền các ô trung gian trên đường thẳng đã khóa.
+  function applyDragAlongLine(toR, toC) {
+    if (!cellAllowedOnDrag(toR, toC)) return;
+    let fromR = dragOriginR;
+    let fromC = dragOriginC;
+    if (lastDragKey) {
+      const parts = lastDragKey.split(",");
+      fromR = Number(parts[0]);
+      fromC = Number(parts[1]);
+    }
+    if (dragAxis === "row" || (dragAxis === null && toR === dragOriginR)) {
+      const c0 = Math.min(fromC, toC);
+      const c1 = Math.max(fromC, toC);
+      for (let c = c0; c <= c1; c++) {
+        const key = toR + "," + c;
+        if (key === lastDragKey) continue;
+        tryApplyCell(toR, c, dragValue);
+      }
+      lastDragKey = toR + "," + toC;
+      return;
+    }
+    if (dragAxis === "col" || (dragAxis === null && toC === dragOriginC)) {
+      const r0 = Math.min(fromR, toR);
+      const r1 = Math.max(fromR, toR);
+      for (let r = r0; r <= r1; r++) {
+        const key = r + "," + toC;
+        if (key === lastDragKey) continue;
+        tryApplyCell(r, toC, dragValue);
+      }
+      lastDragKey = toR + "," + toC;
+    }
   }
 
   document.addEventListener("DOMContentLoaded", () => {
@@ -1096,6 +1219,10 @@
     document.getElementById("btnCheck").addEventListener("click", doCheck);
 
     const table = document.getElementById("boardTable");
+    document.getElementById("btnUndo").addEventListener("click", () => {
+      undoLast();
+    });
+
     table.addEventListener("pointerdown", (e) => {
       const td = e.target.closest("td.cell");
       if (!td || state.phase !== "playing") return;
@@ -1103,9 +1230,13 @@
       dragActive = true;
       dragValue = modeToValue();
       lastDragKey = null;
+      dragAxis = null;
+      beginStroke();
       try { table.setPointerCapture(e.pointerId); } catch (err) {}
       const r = Number(td.dataset.row);
       const c = Number(td.dataset.col);
+      dragOriginR = r;
+      dragOriginC = c;
       lastDragKey = r + "," + c;
       tryApplyCell(r, c, dragValue);
     });
@@ -1116,8 +1247,8 @@
       if (!hit) return;
       const key = hit.r + "," + hit.c;
       if (key === lastDragKey) return;
-      lastDragKey = key;
-      tryApplyCell(hit.r, hit.c, dragValue);
+      if (!cellAllowedOnDrag(hit.r, hit.c)) return; // ô lệch đường thẳng — bỏ qua
+      applyDragAlongLine(hit.r, hit.c);
     });
     table.addEventListener("pointerup", endDrag);
     table.addEventListener("pointercancel", endDrag);
@@ -1177,6 +1308,20 @@
       colClues: state.colClues,
     }),
     tryApplyCell,
+    undoLast,
+    clearUndoStack,
+    getUndoDepth: () => undoStack.length,
+    beginStroke,
+    endStroke,
+    cellAllowedOnDrag: (r, c) => {
+      // helper cho test: giả lập drag origin/axis
+      return cellAllowedOnDrag(r, c);
+    },
+    setDragOriginForTest: (r, c, axis) => {
+      dragOriginR = r;
+      dragOriginC = c;
+      dragAxis = axis == null ? null : axis;
+    },
     fillSolution: () => {
       if (!state.solution) return;
       for (let r = 0; r < state.size; r++) {
