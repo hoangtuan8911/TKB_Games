@@ -58,6 +58,18 @@ function isRunLocked(line, run) {
   return leftOk && rightOk;
 }
 
+function runMatchesFromStart(line, run, clueLen) {
+  if (run.len !== clueLen) return false;
+  if (run.start === 0) return true;
+  return isRunLocked(line, run);
+}
+
+function runMatchesFromEnd(line, run, clueLen) {
+  if (run.len !== clueLen) return false;
+  if (run.end === line.length - 1) return true;
+  return isRunLocked(line, run);
+}
+
 function cluesEqual(a, b) {
   if (!a || !b || a.length !== b.length) return false;
   for (let i = 0; i < a.length; i++) if (a[i] !== b[i]) return false;
@@ -81,8 +93,7 @@ function clueProgressFlags(line, clues) {
   let leftRuns = 0;
   for (let ri = 0; ri < runs.length && leftClues < n; ri++) {
     const run = runs[ri];
-    if (!isRunLocked(line, run)) break;
-    if (run.len !== clues[leftClues]) break;
+    if (!runMatchesFromStart(line, run, clues[leftClues])) break;
     flags[leftClues] = true;
     leftClues++;
     leftRuns++;
@@ -92,8 +103,7 @@ function clueProgressFlags(line, clues) {
     const clueIdx = n - 1 - rightClues;
     if (clueIdx < leftClues) break;
     const run = runs[ri];
-    if (!isRunLocked(line, run)) break;
-    if (run.len !== clues[clueIdx]) break;
+    if (!runMatchesFromEnd(line, run, clues[clueIdx])) break;
     flags[clueIdx] = true;
     rightClues++;
   }
@@ -237,12 +247,12 @@ assert(
     JSON.stringify(fEdge)
   );
 
-  // Greedy cũ SAI: ■■ □□ không khóa → không xanh
+  // Neo mép đầu + đúng length: ■■ □□ → xanh số 2 đầu (đầu kia được phép trống)
   const unlockedEdge = [CELL_FILL, CELL_FILL, 0, 0, 0, 0];
   const fUnlock = clueProgressFlags(unlockedEdge, [2, 3]);
   assert(
-    "edge fill without trailing X does NOT green",
-    fUnlock.every((x) => x === false),
+    "top/left edge exact length greens first clue even if far side empty",
+    fUnlock[0] === true && fUnlock[1] === false,
     JSON.stringify(fUnlock)
   );
 
@@ -332,6 +342,73 @@ assert(
     "false-neg: bottom edge sealed by X greens last clue exact length",
     fEdgeBottom[0] === false && fEdgeBottom[1] === false && fEdgeBottom[2] === true,
     JSON.stringify(fEdgeBottom)
+  );
+
+  // --- bottom-edge-green.jpg: neo đáy + exact length, phía trên còn trống ---
+  // Cột 3-16: 4 trống + 16 tô từ đáy → số 16 phải xanh
+  const col316 = [];
+  for (let i = 0; i < 4; i++) col316.push(0);
+  for (let i = 0; i < 16; i++) col316.push(CELL_FILL);
+  const f316 = clueProgressFlags(col316, [3, 16]);
+  assert(
+    "bottom-edge: clues 3-16 with 16 fills from bottom → last clue green",
+    f316[0] === false && f316[1] === true,
+    JSON.stringify(f316)
+  );
+
+  // Cột 9-7: trống trên + 7 tô từ đáy
+  const col97 = [];
+  for (let i = 0; i < 13; i++) col97.push(0);
+  for (let i = 0; i < 7; i++) col97.push(CELL_FILL);
+  const f97 = clueProgressFlags(col97, [9, 7]);
+  assert(
+    "bottom-edge: clues 9-7 with 7 fills from bottom → last clue green",
+    f97[0] === false && f97[1] === true,
+    JSON.stringify(f97)
+  );
+
+  // Cột 2-3-1-2: 2 tô từ đáy
+  const col2312 = [];
+  for (let i = 0; i < 18; i++) col2312.push(0);
+  col2312.push(CELL_FILL, CELL_FILL);
+  const f2312 = clueProgressFlags(col2312, [2, 3, 1, 2]);
+  assert(
+    "bottom-edge: clues 2-3-1-2 with 2 fills from bottom → last clue green",
+    f2312[0] === false && f2312[1] === false && f2312[2] === false && f2312[3] === true,
+    JSON.stringify(f2312)
+  );
+
+  // Wrong length from bottom: 5 fills but last clue 7 → không xanh
+  const colWrong = [];
+  for (let i = 0; i < 15; i++) colWrong.push(0);
+  for (let i = 0; i < 5; i++) colWrong.push(CELL_FILL);
+  const fWrong = clueProgressFlags(colWrong, [9, 7]);
+  assert(
+    "bottom-edge: wrong length 5 ≠ clue 7 → last stays dark",
+    fWrong.every((x) => x === false),
+    JSON.stringify(fWrong)
+  );
+
+  // Hàng: neo mép phải + exact length (đối xứng biên dưới của cột)
+  const rowRight = [];
+  for (let i = 0; i < 12; i++) rowRight.push(0);
+  for (let i = 0; i < 8; i++) rowRight.push(CELL_FILL);
+  const fRowR = clueProgressFlags(rowRight, [4, 8]);
+  assert(
+    "right-edge: clues 4-8 with 8 fills from right → last clue green",
+    fRowR[0] === false && fRowR[1] === true,
+    JSON.stringify(fRowR)
+  );
+
+  // Vẫn không tái sử dụng 1 run mép cho 2 clue trùng length
+  const oneRunBottom = [];
+  for (let i = 0; i < 18; i++) oneRunBottom.push(0);
+  oneRunBottom.push(CELL_FILL, CELL_FILL);
+  const fOne = clueProgressFlags(oneRunBottom, [2, 2]);
+  assert(
+    "bottom-edge: single run of 2 for clues 2-2 → only LAST greens (no reuse)",
+    fOne[0] === false && fOne[1] === true,
+    JSON.stringify(fOne)
   );
 }
 

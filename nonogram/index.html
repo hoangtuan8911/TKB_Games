@@ -311,7 +311,7 @@
         <ul>
           <li><strong>Tô / ✕</strong>: chọn mode rồi chạm hoặc kéo qua ô trống. Kéo chỉ tô theo <strong>một đường thẳng</strong> (cùng hàng hoặc cùng cột với ô bắt đầu); ô lệch đường không đổi. Ô đã tô/đã ✕ không bị đè.</li>
           <li><strong>Xoá</strong>: đưa ô về trống. <strong>Undo</strong>: hoàn tác thao tác/kéo gần nhất.</li>
-          <li>Số gợi ý chỉ xanh khi đoạn tô tương ứng đã <strong>khóa</strong> (kẹp giữa biên hoặc ✕, không còn chỗ dịch). Cả hàng/cột khớp đủ dãy thì tô nền xanh nhạt.</li>
+          <li>Số gợi ý xanh khi đoạn tô <strong>đúng độ dài</strong> và neo mép lưới (đầu kia có thể còn trống), hoặc bị kẹp ✕/biên cả hai đầu. Cả hàng/cột khớp đủ dãy thì tô nền xanh nhạt.</li>
           <li>Thắng khi mọi ô đen đúng và không tô thừa.</li>
         </ul>
       </div>
@@ -441,17 +441,33 @@
     return runs;
   }
 
-  // Khóa 2 đầu: mép lưới hoặc ô ✕. Ô trống (chưa đánh) = chưa khóa → block còn dịch/nở được.
+  // Khóa 2 đầu kiểu ✕/biên: dùng cho run không neo mép lưới.
   function isRunLocked(line, run) {
     const leftOk = run.start === 0 || line[run.start - 1] === CELL_MARK;
     const rightOk = run.end === line.length - 1 || line[run.end + 1] === CELL_MARK;
     return leftOk && rightOk;
   }
 
-  // Tô xanh từng số CHỈ khi đoạn filled tương ứng bị khóa (không greedy khi còn trống để dịch).
-  // line: 0/1/2. Nếu cả dãy đã khớp pattern tô → mọi số xanh (kèm line-done ở chỗ khác).
-  // Quét trái + phải nhưng KHÔNG tái sử dụng cùng một run / cùng một clue
-  // (tránh false positive: 1 run dài 2 làm xanh cả hai số "2" trong đề 2-2-11).
+  // Match run → clue khi quét từ đầu line (trái/trên):
+  // - Neo mép đầu (start===0) + đúng length → OK dù đầu kia còn trống
+  //   (vd cột: 16 ô từ đáy… đối xứng đầu line; hàng: từ mép trái).
+  // - Không neo mép: phải khóa ✕/biên cả hai đầu (tránh XX■□ / X■■□ xanh sớm).
+  function runMatchesFromStart(line, run, clueLen) {
+    if (run.len !== clueLen) return false;
+    if (run.start === 0) return true;
+    return isRunLocked(line, run);
+  }
+
+  // Quét từ cuối line (phải/dưới): neo mép cuối + đúng length → xanh số cuối
+  // dù phía trong còn trống (đúng case ảnh bottom-edge: 3-16 với 16 từ đáy).
+  function runMatchesFromEnd(line, run, clueLen) {
+    if (run.len !== clueLen) return false;
+    if (run.end === line.length - 1) return true;
+    return isRunLocked(line, run);
+  }
+
+  // Tô xanh từng số theo run khóa / neo mép + đúng length.
+  // Quét trái + phải không tái sử dụng cùng run/clue.
   function clueProgressFlags(line, clues) {
     const n = clues.length;
     const flags = Array(n).fill(false);
@@ -472,8 +488,7 @@
     let leftRuns = 0;
     for (let ri = 0; ri < runs.length && leftClues < n; ri++) {
       const run = runs[ri];
-      if (!isRunLocked(line, run)) break;
-      if (run.len !== clues[leftClues]) break;
+      if (!runMatchesFromStart(line, run, clues[leftClues])) break;
       flags[leftClues] = true;
       leftClues++;
       leftRuns++;
@@ -488,8 +503,7 @@
       const clueIdx = n - 1 - rightClues;
       if (clueIdx < leftClues) break;
       const run = runs[ri];
-      if (!isRunLocked(line, run)) break;
-      if (run.len !== clues[clueIdx]) break;
+      if (!runMatchesFromEnd(line, run, clues[clueIdx])) break;
       flags[clueIdx] = true;
       rightClues++;
     }
@@ -1292,6 +1306,8 @@
     fillRuns,
     findFillRuns,
     isRunLocked,
+    runMatchesFromStart,
+    runMatchesFromEnd,
     averageClueCount,
     rowMatchesClues: (r) => rowMatchesClues(r),
     colMatchesClues: (c) => colMatchesClues(c),

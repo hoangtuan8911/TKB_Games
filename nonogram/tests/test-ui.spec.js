@@ -261,8 +261,8 @@ async function main() {
     JSON.stringify(noScrollEasy)
   );
 
-  // Clue lock (khoanh đỏ): prefix fill không ✕ → không xanh; có ✕ khóa → xanh số đầu.
-  // Tránh hàng clues[0]===clues[last]: 1 run khóa có thể “xanh” cả hai đầu (left+right scan).
+  // Clue progress: neo mép + exact length → xanh; XX■□ vẫn không xanh.
+  // Tránh hàng clues[0]===clues[last].
   const progressRow = await page.evaluate(() => {
     const st = window.__nonogramTest.getState();
     for (let r = 0; r < st.size; r++) {
@@ -291,31 +291,7 @@ async function main() {
     for (let i = 0; i < len; i++) line[i] = F;
     window.__nonogramTest.setPlayerRowAndRender(row, line);
   }, progressRow);
-  const unlockedUi = await page.evaluate((row) => {
-    const th = document.querySelector('th.row-clue[data-row="' + row + '"]');
-    return {
-      hits: th ? Array.from(th.querySelectorAll(".clue-num")).map((s) => s.classList.contains("clue-hit")) : [],
-      lineDone: !!th && th.classList.contains("line-done"),
-    };
-  }, progressRow);
-  await assert(
-    "clue lock: unlocked prefix fill (no X) does NOT green first clue",
-    unlockedUi.hits.every((h) => h === false) && unlockedUi.lineDone === false,
-    JSON.stringify(unlockedUi)
-  );
-
-  await page.evaluate((row) => {
-    const st = window.__nonogramTest.getState();
-    const F = window.__nonogramTest.CELL_FILL;
-    const M = window.__nonogramTest.CELL_MARK;
-    const E = window.__nonogramTest.CELL_EMPTY;
-    const len = st.rowClues[row][0];
-    const line = Array(st.size).fill(E);
-    for (let i = 0; i < len; i++) line[i] = F;
-    if (len < st.size) line[len] = M;
-    window.__nonogramTest.setPlayerRowAndRender(row, line);
-  }, progressRow);
-  const lockedUi = await page.evaluate((row) => {
+  const edgeExactUi = await page.evaluate((row) => {
     const th = document.querySelector('th.row-clue[data-row="' + row + '"]');
     const st = window.__nonogramTest.getState();
     return {
@@ -325,12 +301,27 @@ async function main() {
     };
   }, progressRow);
   await assert(
-    "clue lock: first clue greens only when run sealed by edge+X",
-    lockedUi.flags[0] === true &&
-      lockedUi.hits[0] === true &&
-      lockedUi.hits.slice(1).every((h) => h === false) &&
-      lockedUi.lineDone === false,
-    JSON.stringify(lockedUi)
+    "edge exact: prefix fill from left edge greens first clue (far side may be empty)",
+    edgeExactUi.flags[0] === true &&
+      edgeExactUi.hits[0] === true &&
+      edgeExactUi.hits.slice(1).every((h) => h === false) &&
+      edgeExactUi.lineDone === false,
+    JSON.stringify(edgeExactUi)
+  );
+
+  // Không neo mép: X■■□ → không xanh số 2
+  const openAfterX = await page.evaluate(() => {
+    const F = window.__nonogramTest.CELL_FILL;
+    const M = window.__nonogramTest.CELL_MARK;
+    return window.__nonogramTest.clueProgressFlags(
+      [0, 0, M, F, F, 0, 0, 0],
+      [2, 7, 1, 4]
+    );
+  });
+  await assert(
+    "clue lock: X-FF-empty (not board edge) does NOT green clue 2",
+    openAfterX.every((h) => h === false),
+    JSON.stringify(openAfterX)
   );
 
   // bug2 (ảnh): cột 2-2-11 chỉ có run khóa 2 + 11 → số 2 giữa không xanh.
@@ -348,6 +339,20 @@ async function main() {
     "bug2 UI: clues 2-2-11 with locked runs 2+11 → middle 2 stays dark",
     bug2Flags[0] === true && bug2Flags[1] === false && bug2Flags[2] === true,
     JSON.stringify(bug2Flags)
+  );
+
+  // bottom-edge-green.jpg: 3-16 với 16 từ đáy (phía trên trống) → số 16 xanh
+  const bottomEdgeFlags = await page.evaluate(() => {
+    const F = window.__nonogramTest.CELL_FILL;
+    const line = [];
+    for (let i = 0; i < 4; i++) line.push(0);
+    for (let i = 0; i < 16; i++) line.push(F);
+    return window.__nonogramTest.clueProgressFlags(line, [3, 16]);
+  });
+  await assert(
+    "bottom-edge UI: clues 3-16 with 16 from bottom → last green",
+    bottomEdgeFlags[0] === false && bottomEdgeFlags[1] === true,
+    JSON.stringify(bottomEdgeFlags)
   );
 
   // Highlight hàng khi pattern tô khớp toàn bộ clue (không cần đúng solution).
