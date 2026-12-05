@@ -309,7 +309,7 @@
       <div class="help-body">
         <p>Đọc số ở hàng/cột: đó là độ dài các khối ô đen liên tiếp (theo thứ tự).</p>
         <ul>
-          <li><strong>Tô / ✕</strong>: chọn mode rồi chạm hoặc kéo qua ô trống. Kéo chỉ tô theo <strong>một đường thẳng</strong> (cùng hàng hoặc cùng cột với ô bắt đầu); ô lệch đường không đổi. Ô đã tô/đã ✕ không bị đè.</li>
+          <li><strong>Tô / ✕</strong>: chọn mode rồi chạm hoặc kéo qua ô trống. Chạm lại ô cùng mode (đã tô khi đang Tô, đã ✕ khi đang ✕) → về trắng. Ô khác mode không đổi. Kéo chỉ theo <strong>một đường thẳng</strong> (cùng hàng/cột với ô bắt đầu); kéo không đè ô đã tô/đã ✕.</li>
           <li><strong>Xoá</strong>: đưa ô về trống. <strong>Undo</strong>: hoàn tác thao tác/kéo gần nhất.</li>
           <li>Số gợi ý xanh khi đoạn tô <strong>đúng độ dài</strong> và neo mép lưới (đầu kia có thể còn trống), hoặc bị kẹp ✕/biên cả hai đầu. Cả hàng/cột khớp đủ dãy thì tô nền xanh nhạt.</li>
           <li>Thắng khi mọi ô đen đúng và không tô thừa.</li>
@@ -982,18 +982,23 @@
     return false;
   }
 
-  // Tô/X: chỉ áp lên ô trống. Xoá: xoá mọi ô. Không đè ô đã tô/đã X khi đang tô hoặc X.
-  function tryApplyCell(r, c, value) {
+  // Tô/X: chỉ áp lên ô trống; click cùng mode (allowToggle) → về trắng.
+  // Xoá: xoá mọi ô. Kéo không đè ô đã tô/đã X (không truyền allowToggle).
+  function tryApplyCell(r, c, value, opts) {
     if (state.phase !== "playing") return false;
     if (r < 0 || c < 0 || r >= state.size || c >= state.size) return false;
+    const allowToggle = !!(opts && opts.allowToggle);
     const cur = state.player[r][c];
     let next;
     if (value === CELL_EMPTY) {
       if (cur === CELL_EMPTY) return false;
       next = CELL_EMPTY;
-    } else {
-      if (cur !== CELL_EMPTY) return false; // giữ nguyên ô đã tô / đã X
+    } else if (cur === CELL_EMPTY) {
       next = value;
+    } else if (allowToggle && cur === value) {
+      next = CELL_EMPTY; // cùng mode: tô→trắng hoặc X→trắng
+    } else {
+      return false; // khác mode, hoặc kéo đè ô đã có — giữ nguyên
     }
     state.player[r][c] = next;
     recordStrokeChange(r, c, cur, next);
@@ -1255,7 +1260,8 @@
       dragOriginR = r;
       dragOriginC = c;
       lastDragKey = r + "," + c;
-      tryApplyCell(r, c, dragValue);
+      // Click đầu stroke: cùng mode thì toggle về trắng; kéo tiếp vẫn không đè ô đã có.
+      tryApplyCell(r, c, dragValue, { allowToggle: true });
     });
     table.addEventListener("pointermove", (e) => {
       if (!dragActive) return;

@@ -103,6 +103,67 @@ async function main() {
   );
   await assert("paint mode does not overwrite an already-marked cell", stillMarked);
 
+  // Same-mode click toggle: tô→tô→trắng; ✕→✕→trắng; mode ngược không đổi.
+  await page.click("#btnModePaint");
+  await page.click("td.cell[data-row='0'][data-col='2']");
+  const paintOnce = await page.evaluate(() =>
+    document.querySelector("td.cell[data-row='0'][data-col='2']").classList.contains("filled")
+  );
+  await assert("paint click fills empty cell", paintOnce);
+  await page.click("td.cell[data-row='0'][data-col='2']");
+  const paintToggleEmpty = await page.evaluate(() => {
+    const el = document.querySelector("td.cell[data-row='0'][data-col='2']");
+    return !el.classList.contains("filled") && !el.classList.contains("marked");
+  });
+  await assert("paint click on filled cell clears to empty", paintToggleEmpty);
+
+  await page.click("#btnModeMark");
+  await page.click("td.cell[data-row='0'][data-col='3']");
+  const markOnce = await page.evaluate(() =>
+    document.querySelector("td.cell[data-row='0'][data-col='3']").classList.contains("marked")
+  );
+  await assert("mark click puts × on empty cell", markOnce);
+  await page.click("td.cell[data-row='0'][data-col='3']");
+  const markToggleEmpty = await page.evaluate(() => {
+    const el = document.querySelector("td.cell[data-row='0'][data-col='3']");
+    return !el.classList.contains("filled") && !el.classList.contains("marked");
+  });
+  await assert("mark click on × cell clears to empty", markToggleEmpty);
+
+  // Mode ngược: ✕ không xoá tô; tô không xoá ✕ (đã assert ở trên cho ô 0,1).
+  await page.click("#btnModePaint");
+  await page.click("td.cell[data-row='0'][data-col='4']");
+  await page.click("#btnModeMark");
+  await page.click("td.cell[data-row='0'][data-col='4']");
+  const markLeavesFill = await page.evaluate(() =>
+    document.querySelector("td.cell[data-row='0'][data-col='4']").classList.contains("filled")
+  );
+  await assert("mark mode does not clear a filled cell", markLeavesFill);
+
+  // Drag không toggle-clear: kéo tô qua ô đã tô → ô đó vẫn tô.
+  await page.evaluate(() => {
+    const t = window.__nonogramTest;
+    const st = t.getState();
+    const line = st.player[2].slice();
+    for (let c = 0; c < st.size; c++) line[c] = t.CELL_EMPTY;
+    line[1] = t.CELL_FILL; // ô giữa đã tô sẵn
+    t.setPlayerRowAndRender(2, line);
+  });
+  await page.click("#btnModePaint");
+  await page
+    .locator("td.cell[data-row='2'][data-col='0']")
+    .dragTo(page.locator("td.cell[data-row='2'][data-col='2']"));
+  const dragNoClear = await page.evaluate(() => ({
+    c0: document.querySelector("td.cell[data-row='2'][data-col='0']").classList.contains("filled"),
+    c1: document.querySelector("td.cell[data-row='2'][data-col='1']").classList.contains("filled"),
+    c2: document.querySelector("td.cell[data-row='2'][data-col='2']").classList.contains("filled"),
+  }));
+  await assert(
+    "drag paint does not clear a filled cell mid-stroke",
+    dragNoClear.c0 && dragNoClear.c1 && dragNoClear.c2,
+    JSON.stringify(dragNoClear)
+  );
+
   await page.click("#btnModeErase");
   await page.click("td.cell[data-row='0'][data-col='1']");
   const erased = await page.evaluate(() => {
@@ -113,15 +174,16 @@ async function main() {
 
   // Drag tô: kéo qua vài ô trống → chỉ ô trống được tô; ô đã tô giữ nguyên.
   await page.click("#btnModePaint");
-  await page.click("td.cell[data-row='1'][data-col='0']");
-  const dragStart = await page.locator("td.cell[data-row='1'][data-col='0']").boundingBox();
-  const dragMid = await page.locator("td.cell[data-row='1'][data-col='1']").boundingBox();
-  const dragEnd = await page.locator("td.cell[data-row='1'][data-col='2']").boundingBox();
-  await page.mouse.move(dragStart.x + dragStart.width / 2, dragStart.y + dragStart.height / 2);
-  await page.mouse.down();
-  await page.mouse.move(dragMid.x + dragMid.width / 2, dragMid.y + dragMid.height / 2, { steps: 4 });
-  await page.mouse.move(dragEnd.x + dragEnd.width / 2, dragEnd.y + dragEnd.height / 2, { steps: 4 });
-  await page.mouse.up();
+  await page.evaluate(() => {
+    const t = window.__nonogramTest;
+    const st = t.getState();
+    const line = st.player[1].slice();
+    for (let c = 0; c < 3; c++) line[c] = t.CELL_EMPTY;
+    t.setPlayerRowAndRender(1, line);
+  });
+  await page
+    .locator("td.cell[data-row='1'][data-col='0']")
+    .dragTo(page.locator("td.cell[data-row='1'][data-col='2']"));
   const dragFilled = await page.evaluate(() => ({
     c0: document.querySelector("td.cell[data-row='1'][data-col='0']").classList.contains("filled"),
     c1: document.querySelector("td.cell[data-row='1'][data-col='1']").classList.contains("filled"),
@@ -167,7 +229,7 @@ async function main() {
     JSON.stringify(axisLogic)
   );
 
-  // Drag UI: click tô (4,0) rồi kéo chéo qua (5,1)/(6,2) — ô lệch đường không tô.
+  // Drag UI: bắt đầu tại (4,0) rồi kéo chéo qua (5,1)/(6,2) — ô lệch đường không tô.
   await page.evaluate(() => {
     const t = window.__nonogramTest;
     const st = t.getState();
@@ -177,7 +239,7 @@ async function main() {
       t.setPlayerRowAndRender(r, line);
     }
   });
-  await page.click("td.cell[data-row='4'][data-col='0']");
+  await page.click("#btnModePaint");
   const d0 = await page.locator("td.cell[data-row='4'][data-col='0']").boundingBox();
   const d1 = await page.locator("td.cell[data-row='5'][data-col='1']").boundingBox();
   const d2 = await page.locator("td.cell[data-row='6'][data-col='2']").boundingBox();
