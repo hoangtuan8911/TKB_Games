@@ -1,0 +1,742 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<title>Nonogram luyện trí não</title>
+<style>
+  :root {
+    --bg1: #1e1b4b;
+    --bg2: #312e81;
+    --panel: #ffffff;
+    --text-dark: #1e293b;
+    --accent: #4f46e5;
+    --success: #16a34a;
+    --secondary: #64748b;
+    --fill: #0f172a;
+    --mark: #94a3b8;
+    --selected-bg: #1d4ed8;
+    --diff-easy: #14b8a6;
+    --diff-easy-bg: rgba(20, 184, 166, 0.28);
+    --diff-medium: #f59e0b;
+    --diff-medium-bg: rgba(245, 158, 11, 0.28);
+    --diff-hard: #f43f5e;
+    --diff-hard-bg: rgba(244, 63, 94, 0.28);
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; }
+  body {
+    min-height: 100%;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: linear-gradient(135deg, var(--bg1), var(--bg2));
+    color: var(--text-dark);
+  }
+  .hidden { display: none !important; }
+  .screen-static {
+    min-height: 100vh;
+    min-height: 100dvh;
+    display: flex;
+    justify-content: center;
+    padding: 28px 16px 40px;
+  }
+  .screen-inner { width: 100%; max-width: 480px; color: #f1f5f9; }
+  .screen-inner h1 { font-size: 1.35rem; margin: 4px 0; }
+  .screen-sub { opacity: 0.8; font-size: 0.88rem; margin: 0 0 16px; }
+  .link-back {
+    background: none; border: none; color: #c7d2fe; font-size: 0.85rem;
+    cursor: pointer; padding: 0 0 16px; text-align: left; display: block;
+  }
+  .diff-pick-list { display: flex; flex-direction: column; gap: 10px; margin-bottom: 20px; }
+  .diff-pick-btn {
+    position: relative;
+    border: 2px solid transparent;
+    border-radius: 12px;
+    padding: 14px 16px;
+    font-size: 1rem;
+    font-weight: 700;
+    text-align: left;
+    cursor: pointer;
+    width: 100%;
+    color: #fff;
+  }
+  .diff-pick-btn[data-diff="easy"] { background: var(--diff-easy-bg); border-color: var(--diff-easy); color: #ccfbf1; }
+  .diff-pick-btn[data-diff="medium"] { background: var(--diff-medium-bg); border-color: var(--diff-medium); color: #fef3c7; }
+  .diff-pick-btn[data-diff="hard"] { background: var(--diff-hard-bg); border-color: var(--diff-hard); color: #ffe4e6; }
+  .diff-pick-btn small { display: block; font-weight: 400; opacity: 0.8; font-size: 0.78rem; margin-top: 2px; }
+  .diff-pick-badge {
+    position: absolute; top: 10px; right: 14px; background: #fde68a; color: #92400e;
+    font-size: 0.65rem; font-weight: 700; padding: 3px 8px; border-radius: 999px;
+  }
+  .btn {
+    border: none; border-radius: 10px; padding: 10px 14px; font-weight: 700;
+    cursor: pointer; color: #fff; background: var(--secondary);
+  }
+  .btn-primary { background: var(--accent); }
+  .btn-success { background: var(--success); }
+  .btn.active { outline: 2px solid #fde68a; outline-offset: 1px; }
+  .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+  .app {
+    height: 100vh; height: 100dvh; max-width: 560px; margin: 0 auto;
+    display: flex; flex-direction: column; overflow: hidden; color: #f1f5f9;
+  }
+  .topbar { flex: 0 0 auto; padding: 8px 10px 4px; display: flex; flex-direction: column; gap: 6px; }
+  .topbar-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .hint-banner { flex: 1; font-size: 0.78rem; opacity: 0.9; }
+  .message { flex: 1; font-size: 0.78rem; color: #fde68a; min-height: 1.1em; }
+  .btn-compact { padding: 8px 10px; font-size: 0.85rem; }
+
+  .board-wrap {
+    flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center;
+    padding: 4px 8px;
+  }
+  .board-scroll {
+    max-width: 100%; max-height: 100%; overflow: auto;
+  }
+  .board-table {
+    border-collapse: collapse;
+    user-select: none;
+    touch-action: manipulation;
+  }
+  .board-table th, .board-table td {
+    border: 1px solid #94a3b8;
+    text-align: center;
+    vertical-align: middle;
+  }
+  .corner-cell { background: transparent; border: none; }
+  .col-clue, .row-clue {
+    background: rgba(255,255,255,0.08);
+    color: #e2e8f0;
+    font-size: 0.62rem;
+    font-weight: 700;
+    line-height: 1.15;
+    padding: 2px 3px;
+  }
+  .col-clue { min-width: 22px; }
+  .row-clue { text-align: right; white-space: nowrap; padding-right: 6px; }
+  .cell {
+    background: #fff;
+    width: 22px; height: 22px;
+    cursor: pointer;
+    position: relative;
+  }
+  .cell.filled { background: var(--fill); }
+  .cell.marked::after {
+    content: "×";
+    color: var(--mark);
+    font-size: 0.95rem;
+    font-weight: 800;
+    position: absolute; inset: 0;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .cell.wrong { box-shadow: inset 0 0 0 2px #ef4444; }
+  .cell.selected { outline: 2px solid var(--selected-bg); outline-offset: -2px; }
+
+  .toolbar {
+    flex: 0 0 auto;
+    display: flex; gap: 8px; padding: 6px 10px; flex-wrap: wrap;
+  }
+  .toolbar .btn { flex: 1; min-width: 90px; }
+  .bottom-actions {
+    flex: 0 0 auto;
+    display: flex; gap: 8px; padding: 6px 10px 10px;
+  }
+  .bottom-actions .btn { flex: 1; }
+
+  .win-overlay, .prompt-overlay {
+    position: fixed; inset: 0; background: rgba(15,23,42,0.55);
+    display: flex; align-items: center; justify-content: center; z-index: 40; padding: 16px;
+  }
+  .win-card {
+    background: var(--panel); color: var(--text-dark); border-radius: 14px;
+    padding: 18px 16px; width: min(360px, 100%); text-align: center;
+  }
+  .win-card .btn { margin-top: 10px; width: 100%; }
+  .help-body { text-align: left; font-size: 0.88rem; line-height: 1.45; }
+  .help-body ul { padding-left: 1.1rem; margin: 8px 0; }
+</style>
+</head>
+<body>
+  <div id="selectScreen" class="screen-static">
+    <div class="screen-inner">
+      <a class="link-back" href="../">⬅ Trang chủ TKB Games</a>
+      <h1>▦ Nonogram luyện trí não</h1>
+      <p class="screen-sub">Chọn kích thước lưới để bắt đầu:</p>
+      <div class="diff-pick-list">
+        <button class="diff-pick-btn" data-diff="easy" type="button">
+          Dễ<small>5×5</small>
+          <span class="diff-pick-badge hidden">Đang chơi dở</span>
+        </button>
+        <button class="diff-pick-btn" data-diff="medium" type="button">
+          Trung bình<small>10×10</small>
+          <span class="diff-pick-badge hidden">Đang chơi dở</span>
+        </button>
+        <button class="diff-pick-btn" data-diff="hard" type="button">
+          Khó<small>15×15</small>
+          <span class="diff-pick-badge hidden">Đang chơi dở</span>
+        </button>
+      </div>
+      <button id="btnHelpSelect" class="btn btn-primary" type="button" style="width:100%;">📖 Hướng dẫn</button>
+    </div>
+  </div>
+
+  <div id="continuePrompt" class="prompt-overlay hidden">
+    <div class="win-card">
+      <h2>Có ván chơi dở</h2>
+      <p>Mức <strong id="continuePromptDiff"></strong> đang có 1 ván chưa xong (<strong id="continuePromptTime"></strong>).</p>
+      <button id="btnContinueSaved" class="btn btn-primary" type="button">Tiếp tục ván cũ</button>
+      <button id="btnStartFreshDiscard" class="btn" type="button">Chơi ván mới</button>
+      <button id="btnCancelPrompt" class="btn" style="background:transparent;color:#64748b;" type="button">Huỷ</button>
+    </div>
+  </div>
+
+  <div id="app" class="app hidden">
+    <div class="topbar">
+      <div class="topbar-row">
+        <button id="btnBackToSelect" class="btn btn-compact" type="button">⬅</button>
+        <span class="hint-banner" id="diffLabel"></span>
+        <button id="btnNewGame" class="btn btn-primary btn-compact" type="button">🔁</button>
+        <button id="btnHelpGame" class="btn btn-compact" type="button">📖</button>
+      </div>
+      <div class="topbar-row">
+        <span class="message" id="message"></span>
+        <strong id="timerDisplay">00:00</strong>
+      </div>
+    </div>
+    <div class="board-wrap">
+      <div class="board-scroll">
+        <table class="board-table" id="boardTable" aria-label="Lưới Nonogram"></table>
+      </div>
+    </div>
+    <div class="toolbar">
+      <button id="btnModePaint" class="btn btn-primary active" type="button">⬛ Tô</button>
+      <button id="btnModeMark" class="btn" type="button">✕ Đánh dấu</button>
+      <button id="btnModeErase" class="btn" type="button">⌫ Xoá</button>
+    </div>
+    <div class="bottom-actions">
+      <button id="btnCheck" class="btn btn-success" type="button">✅ Kiểm tra</button>
+    </div>
+  </div>
+
+  <div id="winOverlay" class="win-overlay hidden">
+    <div class="win-card">
+      <h2>🎉 Thắng!</h2>
+      <p>Mức: <strong id="winDiff"></strong></p>
+      <p>Thời gian: <strong id="winTime"></strong></p>
+      <button id="btnPlayAgainWin" class="btn btn-primary" type="button">Chơi lại</button>
+      <button id="btnBackFromWin" class="btn" type="button">Về chọn mức</button>
+    </div>
+  </div>
+
+  <div id="helpOverlay" class="prompt-overlay hidden">
+    <div class="win-card">
+      <h2>Hướng dẫn Nonogram</h2>
+      <div class="help-body">
+        <p>Đọc số ở hàng/cột: đó là độ dài các khối ô đen liên tiếp (theo thứ tự).</p>
+        <ul>
+          <li><strong>Tô</strong>: bấm ô để tô đen (là ô thuộc hình).</li>
+          <li><strong>Đánh dấu</strong>: bấm ô để ghi ✕ (ô chắc trống).</li>
+          <li><strong>Xoá</strong>: đưa ô về trống.</li>
+          <li>Thắng khi mọi ô đen đúng và không tô thừa.</li>
+        </ul>
+      </div>
+      <button id="btnCloseHelp" class="btn btn-primary" type="button">Đóng</button>
+    </div>
+  </div>
+
+<script>
+(function () {
+  const DIFFICULTIES = {
+    easy: { label: "Dễ", size: 5, fillRatio: 0.42 },
+    medium: { label: "Trung bình", size: 10, fillRatio: 0.45 },
+    hard: { label: "Khó", size: 15, fillRatio: 0.48 },
+  };
+  const SAVE_PREFIX = "nonogram_save_v1_";
+  const CELL_EMPTY = 0;
+  const CELL_FILL = 1;
+  const CELL_MARK = 2;
+
+  const state = {
+    screen: "select",
+    difficulty: null,
+    size: 0,
+    solution: null, // 0/1
+    player: null, // 0 empty / 1 fill / 2 mark
+    mode: "paint", // paint | mark | erase
+    phase: "idle",
+    timerStartMs: null,
+    timerIntervalId: null,
+    timerPausedElapsed: null,
+    hasStarted: false,
+    wrong: null,
+  };
+  let pendingDiff = null;
+
+  function formatTime(sec) {
+    const s = Math.max(0, Math.floor(sec || 0));
+    const m = Math.floor(s / 60);
+    const r = s % 60;
+    return String(m).padStart(2, "0") + ":" + String(r).padStart(2, "0");
+  }
+
+  function emptyPlayer(n) {
+    return Array.from({ length: n }, () => Array(n).fill(CELL_EMPTY));
+  }
+
+  function lineClues(line) {
+    const clues = [];
+    let run = 0;
+    for (let i = 0; i < line.length; i++) {
+      if (line[i] === 1) run++;
+      else if (run > 0) {
+        clues.push(run);
+        run = 0;
+      }
+    }
+    if (run > 0) clues.push(run);
+    return clues.length ? clues : [0];
+  }
+
+  function computeClues(solution) {
+    const n = solution.length;
+    const rows = solution.map((row) => lineClues(row));
+    const cols = [];
+    for (let c = 0; c < n; c++) {
+      const col = [];
+      for (let r = 0; r < n; r++) col.push(solution[r][c]);
+      cols.push(lineClues(col));
+    }
+    return { rows, cols };
+  }
+
+  // Sinh đề đơn giản: vài khối hình chữ nhật ngẫu nhiên chồng lên lưới.
+  function generateSolution(size, fillRatio) {
+    const grid = Array.from({ length: size }, () => Array(size).fill(0));
+    const target = Math.max(1, Math.floor(size * size * fillRatio));
+    let filled = 0;
+    let guard = 0;
+    while (filled < target && guard < 200) {
+      guard++;
+      const h = 1 + Math.floor(Math.random() * Math.max(1, Math.ceil(size / 3)));
+      const w = 1 + Math.floor(Math.random() * Math.max(1, Math.ceil(size / 3)));
+      const r0 = Math.floor(Math.random() * (size - h + 1));
+      const c0 = Math.floor(Math.random() * (size - w + 1));
+      for (let r = r0; r < r0 + h; r++) {
+        for (let c = c0; c < c0 + w; c++) {
+          if (grid[r][c] === 0) {
+            grid[r][c] = 1;
+            filled++;
+            if (filled >= target) break;
+          }
+        }
+        if (filled >= target) break;
+      }
+    }
+    if (filled === 0) grid[0][0] = 1;
+    return grid;
+  }
+
+  function saveKey(diff) { return SAVE_PREFIX + diff; }
+
+  function loadSaved(diff) {
+    try {
+      const raw = localStorage.getItem(saveKey(diff));
+      if (!raw) return null;
+      const data = JSON.parse(raw);
+      if (!data || !data.solution || !data.player) return null;
+      return data;
+    } catch (e) { return null; }
+  }
+
+  function clearSaved(diff) {
+    try { localStorage.removeItem(saveKey(diff)); } catch (e) {}
+  }
+
+  function savedLooksStarted(saved) {
+    if (saved.hasStarted) return true;
+    if ((saved.elapsedSeconds || 0) > 0) return true;
+    for (let r = 0; r < saved.player.length; r++) {
+      for (let c = 0; c < saved.player[r].length; c++) {
+        if (saved.player[r][c] !== CELL_EMPTY) return true;
+      }
+    }
+    return false;
+  }
+
+  function currentElapsedSeconds() {
+    if (state.timerPausedElapsed !== null) return state.timerPausedElapsed;
+    if (!state.timerStartMs) return 0;
+    return (Date.now() - state.timerStartMs) / 1000;
+  }
+
+  function updateTimerDisplay() {
+    document.getElementById("timerDisplay").textContent = formatTime(currentElapsedSeconds());
+  }
+
+  function clearAllTimers() {
+    clearInterval(state.timerIntervalId);
+    state.timerIntervalId = null;
+  }
+
+  function startTimerInterval() {
+    clearAllTimers();
+    updateTimerDisplay();
+    state.timerIntervalId = setInterval(updateTimerDisplay, 250);
+  }
+
+  function ensureTimerStarted() {
+    if (state.timerStartMs !== null || state.timerPausedElapsed !== null) return;
+    state.hasStarted = true;
+    if (document.hidden) {
+      state.timerPausedElapsed = 0;
+      state.timerStartMs = null;
+      updateTimerDisplay();
+      return;
+    }
+    state.timerStartMs = Date.now();
+    startTimerInterval();
+  }
+
+  function pauseTimerForVisibility() {
+    if (state.phase !== "playing") return;
+    clearAllTimers();
+    if (!state.hasStarted) return;
+    if (state.timerPausedElapsed !== null) return;
+    if (state.timerStartMs === null) {
+      state.timerPausedElapsed = 0;
+      return;
+    }
+    state.timerPausedElapsed = (Date.now() - state.timerStartMs) / 1000;
+    state.timerStartMs = null;
+    updateTimerDisplay();
+  }
+
+  function resumeTimerForVisibility() {
+    if (state.phase !== "playing" || !state.hasStarted) return;
+    if (state.timerPausedElapsed === null) {
+      if (state.timerStartMs !== null && !state.timerIntervalId) startTimerInterval();
+      return;
+    }
+    state.timerStartMs = Date.now() - state.timerPausedElapsed * 1000;
+    state.timerPausedElapsed = null;
+    startTimerInterval();
+  }
+
+  function saveCurrent() {
+    if (state.phase !== "playing" || !state.difficulty) return;
+    if (!state.hasStarted) {
+      clearSaved(state.difficulty);
+      return;
+    }
+    try {
+      localStorage.setItem(saveKey(state.difficulty), JSON.stringify({
+        difficulty: state.difficulty,
+        size: state.size,
+        solution: state.solution,
+        player: state.player,
+        elapsedSeconds: currentElapsedSeconds(),
+        hasStarted: state.hasStarted,
+        savedAt: new Date().toISOString(),
+      }));
+    } catch (e) {}
+  }
+
+  function showScreen(name) {
+    document.getElementById("selectScreen").classList.toggle("hidden", name !== "select");
+    document.getElementById("app").classList.toggle("hidden", name !== "game");
+    state.screen = name;
+    if (name === "select") renderDiffBadges();
+  }
+
+  function renderDiffBadges() {
+    document.querySelectorAll(".diff-pick-btn").forEach((btn) => {
+      const saved = loadSaved(btn.dataset.diff);
+      const show = !!(saved && savedLooksStarted(saved));
+      const badge = btn.querySelector(".diff-pick-badge");
+      if (badge) badge.classList.toggle("hidden", !show);
+    });
+  }
+
+  function showMessage(text) {
+    document.getElementById("message").textContent = text || "";
+  }
+
+  function setMode(mode) {
+    state.mode = mode;
+    document.getElementById("btnModePaint").classList.toggle("active", mode === "paint");
+    document.getElementById("btnModeMark").classList.toggle("active", mode === "mark");
+    document.getElementById("btnModeErase").classList.toggle("active", mode === "erase");
+  }
+
+  function cellSizePx(n) {
+    if (n <= 5) return 36;
+    if (n <= 10) return 26;
+    return 18;
+  }
+
+  function renderBoard() {
+    const n = state.size;
+    const clues = computeClues(state.solution);
+    const table = document.getElementById("boardTable");
+    const px = cellSizePx(n);
+    let html = "<tr><th class='corner-cell'></th>";
+    for (let c = 0; c < n; c++) {
+      html += "<th class='col-clue'>" + clues.cols[c].join("<br>") + "</th>";
+    }
+    html += "</tr>";
+    for (let r = 0; r < n; r++) {
+      html += "<tr><th class='row-clue'>" + clues.rows[r].join(" ") + "</th>";
+      for (let c = 0; c < n; c++) {
+        const v = state.player[r][c];
+        let cls = "cell";
+        if (v === CELL_FILL) cls += " filled";
+        if (v === CELL_MARK) cls += " marked";
+        if (state.wrong && state.wrong[r][c]) cls += " wrong";
+        html += '<td class="' + cls + '" data-row="' + r + '" data-col="' + c + '" style="width:' + px + "px;height:" + px + 'px"></td>';
+      }
+      html += "</tr>";
+    }
+    table.innerHTML = html;
+  }
+
+  function applyCell(r, c) {
+    if (state.phase !== "playing") return;
+    ensureTimerStarted();
+    if (state.wrong) state.wrong[r][c] = false;
+    if (state.mode === "paint") {
+      state.player[r][c] = state.player[r][c] === CELL_FILL ? CELL_EMPTY : CELL_FILL;
+    } else if (state.mode === "mark") {
+      state.player[r][c] = state.player[r][c] === CELL_MARK ? CELL_EMPTY : CELL_MARK;
+    } else {
+      state.player[r][c] = CELL_EMPTY;
+    }
+    renderBoard();
+    saveCurrent();
+    if (isSolved()) winGame();
+  }
+
+  function isSolved() {
+    const n = state.size;
+    for (let r = 0; r < n; r++) {
+      for (let c = 0; c < n; c++) {
+        const need = state.solution[r][c] === 1;
+        const filled = state.player[r][c] === CELL_FILL;
+        if (need !== filled) return false;
+      }
+    }
+    return true;
+  }
+
+  function doCheck() {
+    if (state.phase !== "playing") return;
+    const n = state.size;
+    let wrongCount = 0;
+    let missing = 0;
+    state.wrong = Array.from({ length: n }, () => Array(n).fill(false));
+    for (let r = 0; r < n; r++) {
+      for (let c = 0; c < n; c++) {
+        const filled = state.player[r][c] === CELL_FILL;
+        const need = state.solution[r][c] === 1;
+        if (filled && !need) {
+          state.wrong[r][c] = true;
+          wrongCount++;
+        } else if (!filled && need) {
+          missing++;
+        }
+      }
+    }
+    renderBoard();
+    if (wrongCount === 0 && missing === 0) {
+      winGame();
+      return;
+    }
+    showMessage("Sai " + wrongCount + " ô tô thừa · còn thiếu " + missing + " ô đen");
+    saveCurrent();
+  }
+
+  function winGame() {
+    state.phase = "won";
+    clearAllTimers();
+    showMessage("");
+    clearSaved(state.difficulty);
+    document.getElementById("winDiff").textContent = DIFFICULTIES[state.difficulty].label + " (" + state.size + "×" + state.size + ")";
+    document.getElementById("winTime").textContent = formatTime(currentElapsedSeconds());
+    document.getElementById("winOverlay").classList.remove("hidden");
+    document.getElementById("btnCheck").disabled = true;
+  }
+
+  function startFresh(diffKey) {
+    const info = DIFFICULTIES[diffKey];
+    clearAllTimers();
+    document.getElementById("winOverlay").classList.add("hidden");
+    showMessage("");
+    state.difficulty = diffKey;
+    state.size = info.size;
+    state.solution = generateSolution(info.size, info.fillRatio);
+    state.player = emptyPlayer(info.size);
+    state.wrong = null;
+    state.mode = "paint";
+    state.phase = "playing";
+    state.timerStartMs = null;
+    state.timerPausedElapsed = null;
+    state.hasStarted = false;
+    setMode("paint");
+    document.getElementById("diffLabel").textContent = "Mức " + info.label + " — " + info.size + "×" + info.size;
+    document.getElementById("btnCheck").disabled = false;
+    renderBoard();
+    updateTimerDisplay();
+    showScreen("game");
+    clearSaved(diffKey);
+  }
+
+  function resumeSaved(diffKey, saved) {
+    const info = DIFFICULTIES[diffKey];
+    clearAllTimers();
+    document.getElementById("winOverlay").classList.add("hidden");
+    showMessage("");
+    state.difficulty = diffKey;
+    state.size = saved.size || info.size;
+    state.solution = saved.solution;
+    state.player = saved.player;
+    state.wrong = null;
+    state.mode = "paint";
+    state.phase = "playing";
+    state.hasStarted = savedLooksStarted(saved);
+    state.timerPausedElapsed = null;
+    setMode("paint");
+    document.getElementById("diffLabel").textContent =
+      "Mức " + info.label + " — " + state.size + "×" + state.size + " (tiếp tục)";
+    document.getElementById("btnCheck").disabled = false;
+    if (state.hasStarted) {
+      const elapsed = Math.max(0, saved.elapsedSeconds || 0);
+      if (document.hidden) {
+        state.timerPausedElapsed = elapsed;
+        state.timerStartMs = null;
+      } else {
+        state.timerStartMs = Date.now() - elapsed * 1000;
+      }
+    } else {
+      state.timerStartMs = null;
+    }
+    renderBoard();
+    showScreen("game");
+    if (state.hasStarted && state.timerPausedElapsed === null) startTimerInterval();
+    else updateTimerDisplay();
+  }
+
+  function onPickDifficulty(diffKey) {
+    const saved = loadSaved(diffKey);
+    if (saved && savedLooksStarted(saved)) {
+      pendingDiff = diffKey;
+      document.getElementById("continuePromptDiff").textContent = DIFFICULTIES[diffKey].label;
+      document.getElementById("continuePromptTime").textContent = formatTime(saved.elapsedSeconds || 0);
+      document.getElementById("continuePrompt").classList.remove("hidden");
+    } else {
+      if (saved) clearSaved(diffKey);
+      startFresh(diffKey);
+    }
+  }
+
+  function backToSelect() {
+    if (state.phase === "playing") saveCurrent();
+    clearAllTimers();
+    state.phase = "idle";
+    showScreen("select");
+  }
+
+  document.addEventListener("DOMContentLoaded", () => {
+    document.querySelectorAll(".diff-pick-btn").forEach((btn) => {
+      btn.addEventListener("click", () => onPickDifficulty(btn.dataset.diff));
+    });
+    document.getElementById("btnContinueSaved").addEventListener("click", () => {
+      const key = pendingDiff;
+      const saved = key ? loadSaved(key) : null;
+      document.getElementById("continuePrompt").classList.add("hidden");
+      pendingDiff = null;
+      if (key && saved) resumeSaved(key, saved);
+    });
+    document.getElementById("btnStartFreshDiscard").addEventListener("click", () => {
+      const key = pendingDiff;
+      document.getElementById("continuePrompt").classList.add("hidden");
+      pendingDiff = null;
+      if (key) {
+        clearSaved(key);
+        startFresh(key);
+      }
+    });
+    document.getElementById("btnCancelPrompt").addEventListener("click", () => {
+      document.getElementById("continuePrompt").classList.add("hidden");
+      pendingDiff = null;
+    });
+
+    document.getElementById("btnBackToSelect").addEventListener("click", backToSelect);
+    document.getElementById("btnNewGame").addEventListener("click", () => startFresh(state.difficulty));
+    document.getElementById("btnModePaint").addEventListener("click", () => setMode("paint"));
+    document.getElementById("btnModeMark").addEventListener("click", () => setMode("mark"));
+    document.getElementById("btnModeErase").addEventListener("click", () => setMode("erase"));
+    document.getElementById("btnCheck").addEventListener("click", doCheck);
+
+    document.getElementById("boardTable").addEventListener("click", (e) => {
+      const td = e.target.closest("td.cell");
+      if (!td) return;
+      applyCell(Number(td.dataset.row), Number(td.dataset.col));
+    });
+
+    const openHelp = () => document.getElementById("helpOverlay").classList.remove("hidden");
+    document.getElementById("btnHelpSelect").addEventListener("click", openHelp);
+    document.getElementById("btnHelpGame").addEventListener("click", openHelp);
+    document.getElementById("btnCloseHelp").addEventListener("click", () => {
+      document.getElementById("helpOverlay").classList.add("hidden");
+    });
+
+    document.getElementById("btnPlayAgainWin").addEventListener("click", () => {
+      document.getElementById("winOverlay").classList.add("hidden");
+      startFresh(state.difficulty);
+    });
+    document.getElementById("btnBackFromWin").addEventListener("click", () => {
+      document.getElementById("winOverlay").classList.add("hidden");
+      state.phase = "idle";
+      showScreen("select");
+    });
+
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden) pauseTimerForVisibility();
+      else resumeTimerForVisibility();
+    });
+
+    showScreen("select");
+  });
+
+  // Hook cho Playwright / debug (không dùng trong UI người chơi).
+  window.__nonogramTest = {
+    lineClues,
+    generateSolution,
+    computeClues,
+    DIFFICULTIES,
+    getState: () => ({
+      phase: state.phase,
+      difficulty: state.difficulty,
+      size: state.size,
+      hasStarted: state.hasStarted,
+      mode: state.mode,
+      solution: state.solution,
+      player: state.player,
+    }),
+    fillSolution: () => {
+      if (!state.solution) return;
+      for (let r = 0; r < state.size; r++) {
+        for (let c = 0; c < state.size; c++) {
+          state.player[r][c] = state.solution[r][c] === 1 ? CELL_FILL : CELL_EMPTY;
+        }
+      }
+      ensureTimerStarted();
+      renderBoard();
+      saveCurrent();
+      if (isSolved()) winGame();
+    },
+  };
+})();
+</script>
+</body>
+</html>

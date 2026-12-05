@@ -34,13 +34,16 @@ jobs:
           BUILD_DATE=$(LC_TIME=C date -u -d '+7 hours' +"%d-%b-%Y; %H:%M:%S")
           NEW_TEXT="Cập nhật lần cuối: ${BUILD_DATE} · ${SHORT_SHA}"
           sed -i -E "s|(<div id=\"buildInfo\"[^>]*>)[^<]*(</div>)|\1${NEW_TEXT}\2|" sudoku/index.html
+          if [ -f index.html ]; then
+            sed -i -E "s|(<div id=\"buildInfo\"[^>]*>)[^<]*(</div>)|\1${NEW_TEXT}\2|" index.html
+          fi
 
       - name: Commit nếu có thay đổi
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          if ! git diff --quiet -- sudoku/index.html; then
-            git add sudoku/index.html
+          if ! git diff --quiet -- sudoku/index.html index.html 2>/dev/null; then
+            git add sudoku/index.html index.html 2>/dev/null || git add sudoku/index.html
             git commit -m "chore: update build-info line [skip ci]"
             git push
           else
