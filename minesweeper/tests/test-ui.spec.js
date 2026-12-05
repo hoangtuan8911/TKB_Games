@@ -506,38 +506,56 @@ async function main() {
     JSON.stringify(stickyBar)
   );
 
-  // Simulate visualViewport pan/zoom offset — toolbar must stay at visual bottom
+  // Simulate visualViewport pan/zoom offset + scale — sticky bottom + counter-scale
   const stickyAfterOffset = await page.evaluate(() => {
     const bar = document.getElementById("modeToolbar");
     const vv = window.visualViewport;
-    // Manually apply the pin math as if vv scrolled (API is read-only in Chromium)
+    // Manually apply the pin math as if vv scrolled/scaled (API is read-only in Chromium)
+    const fakeScale = 2;
     const fake = {
       offsetLeft: 40,
       offsetTop: 80,
       width: Math.max(200, (vv && vv.width) || window.innerWidth) * 0.7,
       height: Math.max(300, (vv && vv.height) || window.innerHeight) * 0.7,
+      scale: fakeScale,
     };
+    bar.style.transform = "none";
+    const layoutWidth = fake.width * fake.scale;
+    bar.style.width = layoutWidth + "px";
     const height = Math.max(bar.offsetHeight, 72);
     bar.style.left = fake.offsetLeft + "px";
-    bar.style.width = fake.width + "px";
+    bar.style.width = layoutWidth + "px";
     bar.style.top = fake.offsetTop + fake.height - height + "px";
     bar.style.bottom = "auto";
+    bar.style.transformOrigin = "left bottom";
+    bar.style.transform = "scale(" + 1 / fake.scale + ")";
     const rect = bar.getBoundingClientRect();
     return {
       left: Math.round(rect.left),
       width: Math.round(rect.width),
       top: Math.round(rect.top),
       bottom: Math.round(rect.bottom),
+      height: Math.round(rect.height),
+      transform: getComputedStyle(bar).transform,
       expectLeft: fake.offsetLeft,
+      // After counter-scale, visual width ≈ vv.width (layoutWidth / scale)
       expectWidth: Math.round(fake.width),
       expectBottom: Math.round(fake.offsetTop + fake.height),
+      expectHeight: Math.round(height / fake.scale),
     };
   });
   await assert(
     "mode toolbar follows visualViewport bottom when offset (zoom pan)",
     stickyAfterOffset.left === stickyAfterOffset.expectLeft &&
-      stickyAfterOffset.width === stickyAfterOffset.expectWidth &&
+      Math.abs(stickyAfterOffset.width - stickyAfterOffset.expectWidth) <= 2 &&
       Math.abs(stickyAfterOffset.bottom - stickyAfterOffset.expectBottom) <= 2,
+    JSON.stringify(stickyAfterOffset)
+  );
+  await assert(
+    "mode toolbar counter-scales so visual size stays ~1/scale of layout box",
+    Math.abs(stickyAfterOffset.height - stickyAfterOffset.expectHeight) <= 2 &&
+      stickyAfterOffset.transform !== "none" &&
+      stickyAfterOffset.transform.includes("matrix"),
     JSON.stringify(stickyAfterOffset)
   );
   // Restore pin from real visualViewport
@@ -758,12 +776,60 @@ async function main() {
   await mobilePage.click("#btnStart");
   await mobilePage.click("#btnModeFlag");
   const cdp = await mobileCtx.newCDPSession(mobilePage);
+  // Baseline button size at scale 1 (before page zoom)
+  const baselineBtn = await mobilePage.evaluate(() => {
+    window.__minesweeperTest.pinModeToolbar();
+    const btn = document.getElementById("btnModeFlag");
+    const bar = document.getElementById("modeToolbar");
+    const br = btn.getBoundingClientRect();
+    const barR = bar.getBoundingClientRect();
+    return {
+      btnH: br.height,
+      btnW: br.width,
+      barH: barR.height,
+      transform: getComputedStyle(bar).transform,
+      scale: (window.visualViewport && window.visualViewport.scale) || 1,
+    };
+  });
   await cdp.send("Emulation.setPageScaleFactor", { pageScaleFactor: 2 });
   await mobilePage.waitForTimeout(60);
   await mobilePage.evaluate(() => {
     window.__minesweeperTest.setMode("flag");
     window.__minesweeperTest.pinModeToolbar();
   });
+  const zoomedToolbar = await mobilePage.evaluate((base) => {
+    const vv = window.visualViewport;
+    const scale = (vv && vv.scale) || 1;
+    const bar = document.getElementById("modeToolbar");
+    const btn = document.getElementById("btnModeFlag");
+    const br = btn.getBoundingClientRect();
+    const barR = bar.getBoundingClientRect();
+    const nearBottom =
+      vv && Math.abs(barR.bottom - (vv.offsetTop + vv.height)) < 4;
+    // Layout CSS px shrink by 1/scale; × scale ≈ constant visual size vs baseline.
+    const visualBtnH = br.height * scale;
+    const visualRatio = base.btnH ? visualBtnH / base.btnH : 0;
+    return {
+      scale,
+      transform: getComputedStyle(bar).transform,
+      btnH: br.height,
+      btnW: br.width,
+      barH: barR.height,
+      nearBottom: !!nearBottom,
+      visualBtnH,
+      visualRatio,
+    };
+  }, baselineBtn);
+  await assert(
+    "CDP page zoom: mode toolbar counter-scales (transform + ~constant button size)",
+    zoomedToolbar.scale >= 1.5 &&
+      zoomedToolbar.transform !== "none" &&
+      zoomedToolbar.transform.includes("matrix") &&
+      zoomedToolbar.nearBottom &&
+      zoomedToolbar.visualRatio > 0.75 &&
+      zoomedToolbar.visualRatio < 1.35,
+    JSON.stringify({ baselineBtn, zoomedToolbar })
+  );
   const zoomCell = await mobilePage.evaluate(() => {
     const el = document.querySelector("td.cell");
     const rect = el.getBoundingClientRect();

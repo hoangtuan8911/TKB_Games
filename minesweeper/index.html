@@ -243,6 +243,8 @@
     position: fixed;
     margin: 0;
     max-width: none;
+    /* Counter-scale origin: bottom-left stays glued to visual viewport */
+    transform-origin: left bottom;
   }
   .mode-btn {
     min-height: 56px; border-radius: 16px; font-size: 1.05rem;
@@ -356,7 +358,7 @@
           <li><strong>Cờ</strong>: chạm nút <strong>Cờ</strong> (đỏ) rồi chạm ô đóng để gắn/gỡ cờ. Bộ đếm mìn = 99 − số cờ. Chạm nhẹ là đủ — kể cả khi đã pinch-zoom.</li>
           <li><strong>Chord</strong> (desktop): double-click / click giữa trên ô số khi đã gắn đủ cờ quanh nó → mở các ô còn lại.</li>
           <li>Thua khi mở trúng mìn. Thắng khi mở hết ô an toàn. Top 5 thời gian lưu trên máy (localStorage).</li>
-          <li><strong>Pinch-zoom</strong>: chụm hai ngón trên lưới để phóng to / thu nhỏ, rồi vuốt để pan; vẫn chạm mở/cờ được khi đã zoom. Nút <strong>Mở</strong> / <strong>Cờ</strong> luôn neo ở cạnh dưới màn hình (kể cả khi zoom).</li>
+          <li><strong>Pinch-zoom</strong>: chụm hai ngón trên lưới để phóng to / thu nhỏ, rồi vuốt để pan; vẫn chạm mở/cờ được khi đã zoom. Nút <strong>Mở</strong> / <strong>Cờ</strong> luôn neo ở cạnh dưới màn hình và giữ kích thước nút cố định (không phóng theo trang khi zoom).</li>
           <li><strong>Ctrl+Alt+T</strong>: xem mã nguồn trong popup.</li>
         </ul>
       </div>
@@ -824,10 +826,16 @@
     bar.style.width = "";
     bar.style.bottom = "";
     bar.style.right = "";
+    bar.style.transform = "";
+    bar.style.transformOrigin = "";
     if (dock) dock.style.height = "";
   }
 
-  /** Keep Mở/Cờ glued to the visual viewport bottom (stays on-screen while pinch-zoomed). */
+  /**
+   * Keep Mở/Cờ glued to the visual viewport bottom while pinch-zoomed, and
+   * counter-scale by 1/visualViewport.scale so button visual size stays constant
+   * (browser page zoom would otherwise enlarge the fixed toolbar with the board).
+   */
   function pinModeToolbar() {
     const app = document.getElementById("app");
     const dock = document.getElementById("toolbarDock");
@@ -837,24 +845,33 @@
       unpinModeToolbar();
       return;
     }
-    // Measure natural height before fixing (dock may already reserve space)
+    const vv = window.visualViewport;
+    const scale = (vv && vv.scale) || 1;
     bar.classList.add("is-vv-pinned");
+    // Measure natural (unscaled) height at the layout width we will use
+    bar.style.transform = "none";
+    const layoutWidth = vv ? vv.width * scale : window.innerWidth;
+    bar.style.width = layoutWidth + "px";
     const height = Math.max(bar.offsetHeight, 72);
     dock.style.height = height + "px";
-    const vv = window.visualViewport;
     if (!vv) {
       bar.style.left = "0px";
       bar.style.width = "100%";
       bar.style.top = "auto";
       bar.style.bottom = "0px";
       bar.style.right = "auto";
+      bar.style.transform = "";
       return;
     }
+    // Layout box is scale× larger; transform scale(1/scale) cancels page zoom.
+    // transform-origin left bottom keeps the bar flush with the visual bottom edge.
     bar.style.left = vv.offsetLeft + "px";
-    bar.style.width = vv.width + "px";
+    bar.style.width = layoutWidth + "px";
     bar.style.top = vv.offsetTop + vv.height - height + "px";
     bar.style.bottom = "auto";
     bar.style.right = "auto";
+    bar.style.transformOrigin = "left bottom";
+    bar.style.transform = scale === 1 ? "none" : "scale(" + 1 / scale + ")";
   }
 
   function bindModeToolbarPin() {
