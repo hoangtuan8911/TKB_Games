@@ -16,6 +16,9 @@ function lineClues(line) {
   return clues.length ? clues : [0];
 }
 
+const CELL_FILL = 1;
+const CELL_MARK = 2;
+
 function fillRuns(bits) {
   const runs = [];
   let i = 0;
@@ -34,30 +37,63 @@ function fillRuns(bits) {
   return runs;
 }
 
+function findFillRuns(line) {
+  const runs = [];
+  let i = 0;
+  while (i < line.length) {
+    if (line[i] !== CELL_FILL) {
+      i++;
+      continue;
+    }
+    const start = i;
+    while (i < line.length && line[i] === CELL_FILL) i++;
+    runs.push({ start: start, end: i - 1, len: i - start });
+  }
+  return runs;
+}
+
+function isRunLocked(line, run) {
+  const leftOk = run.start === 0 || line[run.start - 1] === CELL_MARK;
+  const rightOk = run.end === line.length - 1 || line[run.end + 1] === CELL_MARK;
+  return leftOk && rightOk;
+}
+
 function cluesEqual(a, b) {
   if (!a || !b || a.length !== b.length) return false;
   for (let i = 0; i < a.length; i++) if (a[i] !== b[i]) return false;
   return true;
 }
 
-function clueProgressFlags(bits, clues) {
+function clueProgressFlags(line, clues) {
   const n = clues.length;
   const flags = Array(n).fill(false);
   if (!clues || n === 0) return flags;
+  const fillBits = line.map((v) => (v === CELL_FILL ? 1 : 0));
   if (n === 1 && clues[0] === 0) {
-    flags[0] = bits.every((b) => b !== 1);
+    flags[0] = fillBits.every((b) => b !== 1);
     return flags;
   }
-  const runs = fillRuns(bits);
-  for (let i = 0; i < runs.length && i < n; i++) {
-    if (runs[i] === clues[i]) flags[i] = true;
-    else break;
+  if (cluesEqual(lineClues(fillBits), clues)) {
+    return clues.map(() => true);
   }
-  for (let k = 0; k < runs.length && k < n; k++) {
-    const ri = runs.length - 1 - k;
-    const ci = n - 1 - k;
-    if (runs[ri] === clues[ci]) flags[ci] = true;
-    else break;
+  const runs = findFillRuns(line);
+  let ci = 0;
+  for (let ri = 0; ri < runs.length && ci < n; ri++) {
+    const run = runs[ri];
+    if (!isRunLocked(line, run)) break;
+    if (run.len === clues[ci]) {
+      flags[ci] = true;
+      ci++;
+    } else break;
+  }
+  ci = n - 1;
+  for (let ri = runs.length - 1; ri >= 0 && ci >= 0; ri--) {
+    const run = runs[ri];
+    if (!isRunLocked(line, run)) break;
+    if (run.len === clues[ci]) {
+      flags[ci] = true;
+      ci--;
+    } else break;
   }
   return flags;
 }
@@ -161,49 +197,75 @@ assert(
   cluesEqual([2], lineClues([1, 1, 0, 0])) && cluesEqual([2], lineClues([1, 1, 0, 0]))
 );
 
-// Clue progress: nhiều số, từ hai mép
+// Clue progress — chỉ xanh khi run bị KHÓA (biên/✕ hai đầu). Case khoanh đỏ.
 {
-  const clues = [2, 3, 1, 2];
-  const bitsPrefix = [1, 1, 0, 1, 1, 1, 0, 0, 0, 0]; // runs 2,3 — khớp 2 số đầu
-  const f1 = clueProgressFlags(bitsPrefix, clues);
+  // Đỏ 1: ✕✕ ■ □ … clues 1 3 4 — ô 1 chưa khóa phải → không xanh số 1
+  const red1 = [CELL_MARK, CELL_MARK, CELL_FILL, 0, 0, 0, 0, 0];
+  const fRed1 = clueProgressFlags(red1, [1, 3, 4]);
   assert(
-    "clueProgress prefix hits first two only",
-    f1[0] === true && f1[1] === true && f1[2] === false && f1[3] === false,
-    JSON.stringify(f1)
+    "red-circle: XX fill empty → first clue 1 NOT green (can grow)",
+    fRed1.every((x) => x === false),
+    JSON.stringify(fRed1)
   );
 
-  const bitsSuffix = [0, 0, 0, 1, 1, 1, 0, 1, 1]; // runs 3,2 — không khớp đầu; khớp 3 và cuối? 3≠1 stop from end... 
-  // From end: last run 2 === clues[3]=2 → hit[3]; next run 3 === clues[2]=1? no → stop. Only last.
-  const f2 = clueProgressFlags(bitsSuffix, clues);
+  // Đỏ 3: … ✕ ■■ □ … clues 2 7 1 4 — block 2 mở phải → không xanh số 2
+  const red3 = [0, 0, 0, 0, CELL_MARK, CELL_FILL, CELL_FILL, 0, 0, 0];
+  const fRed3 = clueProgressFlags(red3, [2, 7, 1, 4]);
   assert(
-    "clueProgress suffix hits last when end run matches",
-    f2[0] === false && f2[3] === true && f2[2] === false,
-    JSON.stringify(f2)
+    "red-circle: X fill fill empty → clue 2 NOT green",
+    fRed3.every((x) => x === false),
+    JSON.stringify(fRed3)
   );
 
-  const bitsBoth = [1, 1, 0, 0, 0, 0, 0, 1, 1]; // 2 ... 2 → first + last
-  const f3 = clueProgressFlags(bitsBoth, clues);
+  // Khóa đúng: ✕ ■■ ✕ → số 2 đầu xanh
+  const locked2 = [CELL_MARK, CELL_FILL, CELL_FILL, CELL_MARK, 0, 0, 0];
+  const fLock = clueProgressFlags(locked2, [2, 7, 1, 4]);
   assert(
-    "clueProgress both edges can light first and last",
-    f3[0] === true && f3[3] === true && f3[1] === false && f3[2] === false,
-    JSON.stringify(f3)
+    "locked run X-FF-X greens first clue 2 only",
+    fLock[0] === true && fLock[1] === false && fLock[2] === false && fLock[3] === false,
+    JSON.stringify(fLock)
   );
 
-  const bitsFull = [1, 1, 0, 1, 1, 1, 0, 1, 0, 1, 1];
-  const f4 = clueProgressFlags(bitsFull, clues);
+  // Khóa từ mép: ■■ ✕ … clues 2 3
+  const edgeLock = [CELL_FILL, CELL_FILL, CELL_MARK, 0, 0, 0];
+  const fEdge = clueProgressFlags(edgeLock, [2, 3]);
   assert(
-    "clueProgress full sequence lights all",
-    f4.every(Boolean),
-    JSON.stringify(f4)
+    "edge+X lock greens first clue",
+    fEdge[0] === true && fEdge[1] === false,
+    JSON.stringify(fEdge)
   );
 
-  const bitsLong = [1, 1, 1, 0]; // 3 ≠ first 2 → none from left
-  const f5 = clueProgressFlags(bitsLong, clues);
+  // Greedy cũ SAI: ■■ □□ không khóa → không xanh
+  const unlockedEdge = [CELL_FILL, CELL_FILL, 0, 0, 0, 0];
+  const fUnlock = clueProgressFlags(unlockedEdge, [2, 3]);
   assert(
-    "clueProgress stops on length mismatch",
-    f5.every((x) => x === false),
-    JSON.stringify(f5)
+    "edge fill without trailing X does NOT green",
+    fUnlock.every((x) => x === false),
+    JSON.stringify(fUnlock)
   );
+
+  // Hai mép khóa: ■■ ✕ … ✕ ■■
+  const both = [CELL_FILL, CELL_FILL, CELL_MARK, 0, 0, CELL_MARK, CELL_FILL, CELL_FILL];
+  const fBoth = clueProgressFlags(both, [2, 3, 2]);
+  assert(
+    "locked both edges green first+last",
+    fBoth[0] === true && fBoth[1] === false && fBoth[2] === true,
+    JSON.stringify(fBoth)
+  );
+
+  // Full pattern match (không cần ✕) → mọi số xanh
+  const full = [CELL_FILL, CELL_FILL, 0, CELL_FILL, CELL_FILL, CELL_FILL, 0, CELL_FILL, 0, CELL_FILL, CELL_FILL];
+  const fFull = clueProgressFlags(full, [2, 3, 1, 2]);
+  assert("full sequence lights all even without X", fFull.every(Boolean), JSON.stringify(fFull));
+
+  // Cột kiểu ảnh: 3 + 15 tách ✕, hai run khóa → xanh cả hai (+ full match cũng xanh)
+  const colDone = [];
+  for (let i = 0; i < 3; i++) colDone.push(CELL_FILL);
+  colDone.push(CELL_MARK);
+  for (let i = 0; i < 15; i++) colDone.push(CELL_FILL);
+  while (colDone.length < 20) colDone.push(CELL_MARK);
+  const fCol = clueProgressFlags(colDone, [3, 15]);
+  assert("locked 3|X|15 greens both clues", fCol[0] === true && fCol[1] === true, JSON.stringify(fCol));
 }
 
 const DIFFICULTIES = {

@@ -149,45 +149,69 @@ async function main() {
     JSON.stringify(noScrollEasy)
   );
 
-  // Clue progress: tìm hàng có ≥2 số, tô đúng 1 clue đầu → chỉ số đầu xanh, chưa line-done.
-  const progressSetup = await page.evaluate(() => {
+  // Clue lock (khoanh đỏ): prefix fill không ✕ → không xanh; có ✕ khóa → xanh số đầu.
+  const progressRow = await page.evaluate(() => {
     const st = window.__nonogramTest.getState();
-    let row = -1;
     for (let r = 0; r < st.size; r++) {
       const clues = st.rowClues[r];
-      if (clues && clues.length >= 2 && clues[0] > 0) {
-        row = r;
-        break;
-      }
+      if (clues && clues.length >= 2 && clues[0] > 0) return r;
     }
-    if (row < 0) return { row: -1 };
-    window.__nonogramTest.fillRowPrefixClues(row, 1);
-    const th = document.querySelector('th.row-clue[data-row="' + row + '"]');
-    const spans = th ? Array.from(th.querySelectorAll(".clue-num")).map((s) => s.classList.contains("clue-hit")) : [];
-    return {
-      row,
-      clues: st.rowClues[row],
-      hits: spans,
-      lineDone: th && th.classList.contains("line-done"),
-      flags: window.__nonogramTest.clueProgressFlags(
-        st.player[row].map((v) => (v === 1 ? 1 : 0)),
-        st.rowClues[row]
-      ),
-    };
+    return 0;
   });
+  await page.evaluate((row) => {
+    const st = window.__nonogramTest.getState();
+    const F = window.__nonogramTest.CELL_FILL;
+    const E = window.__nonogramTest.CELL_EMPTY;
+    const len = st.rowClues[row][0];
+    const line = Array(st.size).fill(E);
+    for (let i = 0; i < len; i++) line[i] = F;
+    window.__nonogramTest.setPlayerRowAndRender(row, line);
+  }, progressRow);
+  const unlockedUi = await page.evaluate((row) => {
+    const th = document.querySelector('th.row-clue[data-row="' + row + '"]');
+    return {
+      hits: th ? Array.from(th.querySelectorAll(".clue-num")).map((s) => s.classList.contains("clue-hit")) : [],
+      lineDone: !!th && th.classList.contains("line-done"),
+    };
+  }, progressRow);
   await assert(
-    "clue progress: prefix match greens first number only (multi-clue row)",
-    progressSetup.row >= 0 &&
-      progressSetup.hits[0] === true &&
-      progressSetup.hits.slice(1).every((h) => h === false) &&
-      progressSetup.lineDone === false,
-    JSON.stringify(progressSetup)
+    "clue lock: unlocked prefix fill (no X) does NOT green first clue",
+    unlockedUi.hits.every((h) => h === false) && unlockedUi.lineDone === false,
+    JSON.stringify(unlockedUi)
+  );
+
+  await page.evaluate((row) => {
+    const st = window.__nonogramTest.getState();
+    const F = window.__nonogramTest.CELL_FILL;
+    const M = window.__nonogramTest.CELL_MARK;
+    const E = window.__nonogramTest.CELL_EMPTY;
+    const len = st.rowClues[row][0];
+    const line = Array(st.size).fill(E);
+    for (let i = 0; i < len; i++) line[i] = F;
+    if (len < st.size) line[len] = M;
+    window.__nonogramTest.setPlayerRowAndRender(row, line);
+  }, progressRow);
+  const lockedUi = await page.evaluate((row) => {
+    const th = document.querySelector('th.row-clue[data-row="' + row + '"]');
+    const st = window.__nonogramTest.getState();
+    return {
+      hits: th ? Array.from(th.querySelectorAll(".clue-num")).map((s) => s.classList.contains("clue-hit")) : [],
+      lineDone: !!th && th.classList.contains("line-done"),
+      flags: window.__nonogramTest.clueProgressFlags(st.player[row], st.rowClues[row]),
+    };
+  }, progressRow);
+  await assert(
+    "clue lock: first clue greens only when run sealed by edge+X",
+    lockedUi.flags[0] === true &&
+      lockedUi.hits[0] === true &&
+      lockedUi.hits.slice(1).every((h) => h === false) &&
+      lockedUi.lineDone === false,
+    JSON.stringify(lockedUi)
   );
 
   // Highlight hàng khi pattern tô khớp toàn bộ clue (không cần đúng solution).
-  await page.evaluate((r) => window.__nonogramTest.fillRowToMatchClues(r < 0 ? 0 : r), progressSetup.row);
-  const rowHighlight = await page.evaluate((r) => {
-    const row = r < 0 ? 0 : r;
+  await page.evaluate((r) => window.__nonogramTest.fillRowToMatchClues(r), progressRow);
+  const rowHighlight = await page.evaluate((row) => {
     const th = document.querySelector('th.row-clue[data-row="' + row + '"]');
     const cell = document.querySelector('td.cell[data-row="' + row + '"][data-col="0"]');
     const hits = th ? Array.from(th.querySelectorAll(".clue-num")).map((s) => s.classList.contains("clue-hit")) : [];
@@ -197,7 +221,7 @@ async function main() {
       matches: window.__nonogramTest.rowMatchesClues(row),
       allNumsHit: hits.length > 0 && hits.every(Boolean),
     };
-  }, progressSetup.row);
+  }, progressRow);
   await assert(
     "row matching its clue numbers gets light highlight + all clue nums green",
     rowHighlight.matches && rowHighlight.clueDone && rowHighlight.cellDone && rowHighlight.allNumsHit,

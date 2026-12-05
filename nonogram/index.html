@@ -310,7 +310,7 @@
         <ul>
           <li><strong>Tô / ✕</strong>: chọn mode rồi chạm hoặc kéo qua ô trống để áp trạng thái. Ô đã tô hoặc đã ✕ sẽ không bị đè.</li>
           <li><strong>Xoá</strong>: đưa ô về trống.</li>
-          <li>Số gợi ý khớp đoạn tô từ mép trái/trên hoặc phải/dưới sẽ chuyển xanh; cả hàng/cột khớp đủ dãy thì tô nền xanh nhạt.</li>
+          <li>Số gợi ý chỉ xanh khi đoạn tô tương ứng đã <strong>khóa</strong> (kẹp giữa biên hoặc ✕, không còn chỗ dịch). Cả hàng/cột khớp đủ dãy thì tô nền xanh nhạt.</li>
           <li>Thắng khi mọi ô đen đúng và không tô thừa.</li>
         </ul>
       </div>
@@ -418,28 +418,70 @@
     return runs;
   }
 
-  // Tô xanh từng số: khớp prefix runs↔clues từ đầu dãy và suffix từ cuối dãy.
-  // Hỗ trợ 1–N clue. Số được đánh dấu nếu khớp từ mép trái/trên HOẶC phải/dưới.
-  function clueProgressFlags(bits, clues) {
+  // Các đoạn FILL trên line đầy đủ (0 trống / 1 tô / 2 ✕).
+  function findFillRuns(line) {
+    const runs = [];
+    let i = 0;
+    while (i < line.length) {
+      if (line[i] !== CELL_FILL) {
+        i++;
+        continue;
+      }
+      const start = i;
+      while (i < line.length && line[i] === CELL_FILL) i++;
+      runs.push({ start: start, end: i - 1, len: i - start });
+    }
+    return runs;
+  }
+
+  // Khóa 2 đầu: mép lưới hoặc ô ✕. Ô trống (chưa đánh) = chưa khóa → block còn dịch/nở được.
+  function isRunLocked(line, run) {
+    const leftOk = run.start === 0 || line[run.start - 1] === CELL_MARK;
+    const rightOk = run.end === line.length - 1 || line[run.end + 1] === CELL_MARK;
+    return leftOk && rightOk;
+  }
+
+  // Tô xanh từng số CHỈ khi đoạn filled tương ứng bị khóa (không greedy khi còn trống để dịch).
+  // line: 0/1/2. Nếu cả dãy đã khớp pattern tô → mọi số xanh (kèm line-done ở chỗ khác).
+  function clueProgressFlags(line, clues) {
     const n = clues.length;
     const flags = Array(n).fill(false);
     if (!clues || n === 0) return flags;
+
+    const fillBits = line.map((v) => (v === CELL_FILL ? 1 : 0));
     if (n === 1 && clues[0] === 0) {
-      flags[0] = bits.every((b) => b !== 1);
+      flags[0] = fillBits.every((b) => b !== 1);
       return flags;
     }
-    const runs = fillRuns(bits);
-    // Từ đầu (mép trái / trên)
-    for (let i = 0; i < runs.length && i < n; i++) {
-      if (runs[i] === clues[i]) flags[i] = true;
-      else break;
+    // Khớp đủ toàn dãy (theo ô tô) → xanh hết số (nền line-done xử lý riêng).
+    if (cluesEqual(lineClues(fillBits), clues)) {
+      return clues.map(() => true);
     }
-    // Từ cuối (mép phải / dưới)
-    for (let k = 0; k < runs.length && k < n; k++) {
-      const ri = runs.length - 1 - k;
-      const ci = n - 1 - k;
-      if (runs[ri] === clues[ci]) flags[ci] = true;
-      else break;
+
+    const runs = findFillRuns(line);
+    // Từ trái/trên: chỉ đi qua các run ĐÃ KHÓA, khớp lần lượt.
+    let ci = 0;
+    for (let ri = 0; ri < runs.length && ci < n; ri++) {
+      const run = runs[ri];
+      if (!isRunLocked(line, run)) break;
+      if (run.len === clues[ci]) {
+        flags[ci] = true;
+        ci++;
+      } else {
+        break;
+      }
+    }
+    // Từ phải/dưới
+    ci = n - 1;
+    for (let ri = runs.length - 1; ri >= 0 && ci >= 0; ri--) {
+      const run = runs[ri];
+      if (!isRunLocked(line, run)) break;
+      if (run.len === clues[ci]) {
+        flags[ci] = true;
+        ci--;
+      } else {
+        break;
+      }
     }
     return flags;
   }
@@ -461,6 +503,16 @@
   function colFillBits(c) {
     const col = [];
     for (let r = 0; r < state.size; r++) col.push(state.player[r][c] === CELL_FILL ? 1 : 0);
+    return col;
+  }
+
+  function rowLine(r) {
+    return state.player[r].slice();
+  }
+
+  function colLine(c) {
+    const col = [];
+    for (let r = 0; r < state.size; r++) col.push(state.player[r][c]);
     return col;
   }
 
@@ -744,12 +796,12 @@
     for (let r = 0; r < n; r++) {
       const bits = rowFillBits(r);
       rowDone[r] = cluesEqual(lineClues(bits), state.rowClues[r]);
-      rowFlags[r] = clueProgressFlags(bits, state.rowClues[r]);
+      rowFlags[r] = clueProgressFlags(rowLine(r), state.rowClues[r]);
     }
     for (let c = 0; c < n; c++) {
       const bits = colFillBits(c);
       colDone[c] = cluesEqual(lineClues(bits), state.colClues[c]);
-      colFlags[c] = clueProgressFlags(bits, state.colClues[c]);
+      colFlags[c] = clueProgressFlags(colLine(c), state.colClues[c]);
     }
 
     let html = "<tr><th class='corner-cell'></th>";
@@ -806,7 +858,7 @@
     rows.forEach((r) => {
       const bits = rowFillBits(r);
       const full = cluesEqual(lineClues(bits), state.rowClues[r]);
-      const flags = clueProgressFlags(bits, state.rowClues[r]);
+      const flags = clueProgressFlags(rowLine(r), state.rowClues[r]);
       const th = document.querySelector('th.row-clue[data-row="' + r + '"]');
       if (th) {
         th.classList.toggle("line-done", full);
@@ -820,7 +872,7 @@
     cols.forEach((c) => {
       const bits = colFillBits(c);
       const full = cluesEqual(lineClues(bits), state.colClues[c]);
-      const flags = clueProgressFlags(bits, state.colClues[c]);
+      const flags = clueProgressFlags(colLine(c), state.colClues[c]);
       const th = document.querySelector('th.col-clue[data-col="' + c + '"]');
       if (th) {
         th.classList.toggle("line-done", full);
@@ -1104,6 +1156,8 @@
     cluesEqual,
     clueProgressFlags,
     fillRuns,
+    findFillRuns,
+    isRunLocked,
     averageClueCount,
     rowMatchesClues: (r) => rowMatchesClues(r),
     colMatchesClues: (c) => colMatchesClues(c),
@@ -1152,7 +1206,7 @@
       renderBoard();
       saveCurrent();
     },
-    // Chỉ tô đúng k clue đầu từ mép trái (để test tô xanh từng số).
+    // Chỉ tô đúng k clue đầu từ mép trái (không ✕ — dùng test “chưa khóa”).
     fillRowPrefixClues: (r, k) => {
       const clues = state.rowClues[r];
       const n = state.size;
@@ -1166,6 +1220,12 @@
         for (let t = 0; t < len && i < n; t++, i++) line[i] = CELL_FILL;
       }
       state.player[r] = line;
+      ensureTimerStarted();
+      renderBoard();
+      saveCurrent();
+    },
+    setPlayerRowAndRender: (r, line) => {
+      state.player[r] = line.slice();
       ensureTimerStarted();
       renderBoard();
       saveCurrent();
