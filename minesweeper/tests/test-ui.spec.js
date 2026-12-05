@@ -20,7 +20,12 @@ async function assert(name, ok, detail) {
 
 async function main() {
   const browser = await chromium.launch();
-  const page = await browser.newPage({ viewport: PHONE });
+  const context = await browser.newContext({
+    viewport: PHONE,
+    hasTouch: true,
+    isMobile: true,
+  });
+  const page = await context.newPage();
   await page.goto(FILE_URL);
 
   await page.evaluate(() => {
@@ -104,24 +109,46 @@ async function main() {
     (await page.textContent("#timerDisplay")) !== "00:00"
   );
 
-  // Flag mode toggles flag + counter
+  // Flag mode: UI click must place + remove flag (not only the API hook)
   await page.click("#btnModeFlag");
-  await page.evaluate(() => {
+  const flagTarget = await page.evaluate(() => {
     const t = window.__minesweeperTest;
-    // Find a closed unflagged cell
     const st = t.getState();
     for (let r = 0; r < t.ROWS; r++) {
       for (let c = 0; c < t.COLS; c++) {
         if (!st.opened[r][c] && !st.flagged[r][c]) {
-          t.toggleFlag(r, c);
-          return;
+          return { r, c, sel: `td.cell[data-row="${r}"][data-col="${c}"]` };
         }
       }
     }
+    return null;
   });
-  await assert("flag reduces mine counter to 98", (await page.textContent("#mineDisplay")) === "98");
-  const flaggedUi = await page.evaluate(() => document.querySelectorAll("td.cell.flagged").length >= 1);
-  await assert("flagged cell shows in UI", flaggedUi);
+  await assert("found closed cell for flag UI click", !!flagTarget, JSON.stringify(flagTarget));
+  await page.click(flagTarget.sel);
+  await assert("flag UI click reduces mine counter to 98", (await page.textContent("#mineDisplay")) === "98");
+  const flaggedUi = await page.evaluate((t) => {
+    const st = window.__minesweeperTest.getState();
+    return {
+      count: document.querySelectorAll("td.cell.flagged").length,
+      cell: st.flagged[t.r][t.c] === true,
+      mode: st.mode,
+    };
+  }, flagTarget);
+  await assert("flagged cell shows in UI after click", flaggedUi.count >= 1 && flaggedUi.cell, JSON.stringify(flaggedUi));
+  await page.click(flagTarget.sel);
+  const unflagged = await page.evaluate((t) => {
+    const st = window.__minesweeperTest.getState();
+    return {
+      cell: st.flagged[t.r][t.c] === false,
+      mine: document.getElementById("mineDisplay").textContent,
+      count: document.querySelectorAll("td.cell.flagged").length,
+    };
+  }, flagTarget);
+  await assert(
+    "second flag-mode click removes flag",
+    unflagged.cell && unflagged.mine === "99",
+    JSON.stringify(unflagged)
+  );
 
   // Chord: seed a tiny local pattern
   const chordResult = await page.evaluate(() => {
@@ -295,36 +322,84 @@ async function main() {
     })
   );
 
-  // Still playable after a CSS zoom simulation on the board wrap
-  const playAfterZoom = await page.evaluate(() => {
-    const wrap = document.getElementById("boardWrap");
-    wrap.style.zoom = "1.6";
+  // Still playable after a CSS zoom simulation — must use real UI click, not API
+  await page.evaluate(() => {
+    document.getElementById("boardWrap").style.zoom = "1.6";
+    window.__minesweeperTest.setMode("flag");
+  });
+  await page.click("#btnModeFlag");
+  const zoomFlagTarget = await page.evaluate(() => {
     const t = window.__minesweeperTest;
     const st = t.getState();
-    let target = null;
-    for (let r = 0; r < t.ROWS && !target; r++) {
+    for (let r = 0; r < t.ROWS; r++) {
       for (let c = 0; c < t.COLS; c++) {
         if (!st.opened[r][c] && !st.flagged[r][c]) {
-          target = [r, c];
-          break;
+          return { r, c, sel: `td.cell[data-row="${r}"][data-col="${c}"]` };
         }
       }
     }
-    if (!target) return { ok: false, reason: "no closed cell" };
-    t.setMode("flag");
-    t.toggleFlag(target[0], target[1]);
-    const after = t.getState();
-    wrap.style.zoom = "";
-    return {
-      ok: after.flagged[target[0]][target[1]] === true,
-      target,
-      mineDisplay: document.getElementById("mineDisplay").textContent,
-    };
+    return null;
   });
+  await page.click(zoomFlagTarget.sel);
+  const playAfterZoom = await page.evaluate((t) => {
+    const after = window.__minesweeperTest.getState();
+    document.getElementById("boardWrap").style.zoom = "";
+    return {
+      ok: after.flagged[t.r][t.c] === true,
+      target: [t.r, t.c],
+      mineDisplay: document.getElementById("mineDisplay").textContent,
+      mode: after.mode,
+    };
+  }, zoomFlagTarget);
   await assert(
-    "flag mode still works under zoomed board",
-    playAfterZoom.ok,
+    "flag mode UI click works under zoomed board",
+    playAfterZoom.ok && playAfterZoom.mode === "flag",
     JSON.stringify(playAfterZoom)
+  );
+
+  // Touch tap in flag mode (mobile path) — place then remove
+  await page.click("#btnNewGame");
+  await page.click("#btnModeFlag");
+  const touchTarget = await page.evaluate(() => {
+    const t = window.__minesweeperTest;
+    const st = t.getState();
+    for (let r = 0; r < t.ROWS; r++) {
+      for (let c = 0; c < t.COLS; c++) {
+        if (!st.opened[r][c] && !st.flagged[r][c]) {
+          const el = document.querySelector(`td.cell[data-row="${r}"][data-col="${c}"]`);
+          const rect = el.getBoundingClientRect();
+          return { r, c, x: rect.x + rect.width / 2, y: rect.y + rect.height / 2 };
+        }
+      }
+    }
+    return null;
+  });
+  await page.touchscreen.tap(touchTarget.x, touchTarget.y);
+  const afterTouchFlag = await page.evaluate((t) => {
+    const st = window.__minesweeperTest.getState();
+    return {
+      flagged: st.flagged[t.r][t.c] === true,
+      mine: document.getElementById("mineDisplay").textContent,
+      ui: document.querySelectorAll("td.cell.flagged").length >= 1,
+    };
+  }, touchTarget);
+  await assert(
+    "touch tap in flag mode places flag",
+    afterTouchFlag.flagged && afterTouchFlag.mine === "98" && afterTouchFlag.ui,
+    JSON.stringify(afterTouchFlag)
+  );
+  await page.touchscreen.tap(touchTarget.x, touchTarget.y);
+  const afterTouchUnflag = await page.evaluate((t) => {
+    const st = window.__minesweeperTest.getState();
+    return {
+      flagged: st.flagged[t.r][t.c] === false,
+      mine: document.getElementById("mineDisplay").textContent,
+    };
+  }, touchTarget);
+  await assert(
+    "second touch tap in flag mode removes flag",
+    afterTouchUnflag.flagged && afterTouchUnflag.mine === "99",
+    JSON.stringify(afterTouchUnflag)
   );
 
   await browser.close();
