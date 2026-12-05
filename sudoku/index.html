@@ -549,7 +549,7 @@
     </div>
   </div>
 
-  <!-- F17: hỏi tiếp tục ván cũ hay chơi ván mới (chỉ hiện khi mức được chọn có ván lưu dở). -->
+  <!-- F17: hỏi tiếp tục ván cũ hay chơi ván mới (chỉ hiện khi mức được chọn có ván lưu dở ĐÃ bắt đầu). -->
   <div id="continuePrompt" class="win-overlay hidden">
     <div class="win-card prompt-card">
       <h2>Có ván chơi dở</h2>
@@ -558,6 +558,17 @@
       <button id="btnContinueSaved" class="btn btn-primary" type="button">Tiếp tục ván cũ</button>
       <button id="btnStartFreshDiscard" class="btn" style="background:var(--secondary);" type="button">Chơi ván mới (xoá ván cũ)</button>
       <button id="btnCancelPrompt" class="btn" style="background:transparent;color:#94a3b8;" type="button">Huỷ</button>
+    </div>
+  </div>
+
+  <!-- F6: lần ĐẦU bấm "Kiểm tra" trong ván -- xác nhận trước vì thắng sau đó sẽ không ghi lịch sử. -->
+  <div id="checkConfirmPrompt" class="win-overlay hidden">
+    <div class="win-card prompt-card">
+      <h2>Dùng Kiểm tra?</h2>
+      <p>Nếu thắng sau khi dùng "Kiểm tra", kết quả sẽ <strong>KHÔNG</strong> được lưu vào lịch sử thành tích.</p>
+      <p style="font-size:0.95rem;">Anh vẫn muốn kiểm tra chứ?</p>
+      <button id="btnCheckConfirmOk" class="btn btn-success" type="button">Đồng ý</button>
+      <button id="btnCheckConfirmCancel" class="btn" style="background:transparent;color:#94a3b8;" type="button">Huỷ</button>
     </div>
   </div>
 
@@ -910,6 +921,13 @@ if (typeof document !== "undefined") {
 
     function saveCurrentGame() {
       if (!state.puzzle || state.phase !== "playing" || !state.difficulty) return;
+      // Bug 1: ván chưa start (đồng hồ 00:00, chưa điền/ghi chú) thì KHÔNG
+      // giữ save resume-able -- xoá slot nếu có, để lần chọn mức sau vào ván
+      // mới luôn, không hỏi "tiếp tục ván cũ".
+      if (!state.hasStarted) {
+        clearSavedGame(state.difficulty);
+        return;
+      }
       try {
         const data = {
           difficulty: state.difficulty,
@@ -1029,8 +1047,11 @@ if (typeof document !== "undefined") {
       document.querySelectorAll(".diff-pick-btn").forEach((btn) => {
         const diffKey = btn.dataset.diff;
         const saved = loadSavedGame(diffKey);
+        // Chỉ hiện badge "Đang chơi dở" khi save đã thật sự bắt đầu (có điền/
+        // ghi chú). Save chưa start (legacy) không tính là ván dở.
+        const showBadge = !!(saved && savedGameLooksStarted(saved));
         const badge = btn.querySelector(".diff-pick-badge");
-        if (badge) badge.classList.toggle("hidden", !saved);
+        if (badge) badge.classList.toggle("hidden", !showBadge);
       });
     }
 
@@ -1364,7 +1385,9 @@ if (typeof document !== "undefined") {
       showScreen("game");
       updateTimerDisplay(); // hiện 00:00 ngay, không chạy interval tới khi có input đầu tiên
 
-      saveCurrentGame(); // F18: lưu ngay bản mới, ghi đè/xoá tiến trình cũ của mức này
+      // F18 + Bug 1: ván mới chưa start -> xoá slot save cũ của mức này (nếu có),
+      // chưa ghi save mới cho tới lần điền/ghi chú đầu tiên.
+      clearSavedGame(diffKey);
     }
 
     // F17: tiếp tục ván đã lưu dở của `diffKey`. Không khôi phục `pencilMode`
@@ -1419,14 +1442,15 @@ if (typeof document !== "undefined") {
       }
     }
 
-    // F17: bấm 1 nút mức độ ở màn chọn mức -- có ván lưu dở thì hỏi trước,
-    // không có thì vào thẳng ván mới.
+    // F17: bấm 1 nút mức độ ở màn chọn mức -- có ván lưu dở ĐÃ bắt đầu thì hỏi
+    // trước; không có / chỉ còn save chưa start thì vào thẳng ván mới (Bug 1).
     function onPickDifficulty(diffKey) {
       const saved = loadSavedGame(diffKey);
-      if (saved) {
+      if (saved && savedGameLooksStarted(saved)) {
         pendingDiffChoice = diffKey;
         showContinuePrompt(diffKey, saved);
       } else {
+        if (saved) clearSavedGame(diffKey); // bỏ save legacy chưa start
         startFreshGameForDifficulty(diffKey);
       }
     }
@@ -1506,10 +1530,21 @@ if (typeof document !== "undefined") {
     // Ô". Không đụng flow "chọn Ô trước rồi chọn Số" cũ -- chỉ CHO PHÉP thêm
     // 1 cách nhập mới: bấm số (chưa chọn ô, hoặc sau khi bỏ chọn) để "gắn"
     // số đó, rồi bấm vào ô trống để điền/ghi chú ngay (xem selectCell()).
+    //
+    // Bug 3 — quyết định đơn giản khi đổi mode: reset sạch trạng thái chọn
+    // ô / số đang armed. Lý do: nếu đang Cell First + đã chọn ô rồi mới bật
+    // Digits First mà vẫn giữ `selected`, lần bấm số kế tiếp sẽ đi nhầm vào
+    // nhánh Cell First (điền ô cũ) thay vì arm số cho Digits First. Clear hết
+    // selection/highlight khi toggle thì 2 mode luôn nhất quán từ "chưa chọn
+    // gì", người chơi bắt đầu lại đúng flow của mode mới.
     function toggleDigitFirstMode() {
       if (state.phase !== "playing") return;
       state.digitFirstMode = !state.digitFirstMode;
+      state.selected = null;
+      state.highlightNumber = null;
+      state.highlightOriginCell = null;
       updateDigitFirstButtonUI();
+      renderBoard();
     }
 
     // F4 + F9 + F11: chọn ô trước, bấm số sau — TRỪ các trường hợp đặc biệt:
@@ -1605,21 +1640,41 @@ if (typeof document !== "undefined") {
       updatePencilButtonUI();
     }
 
-    const CHECK_WARNING_TEXT =
-      'Đã dùng "Kiểm tra" -- nếu thắng sau đó, kết quả sẽ KHÔNG được lưu vào lịch sử thành tích. ';
+    // F6: Kiểm tra kết quả. Lần ĐẦU trong ván (usedCheck=false) hiện popup
+    // confirm cảnh báo thắng sau đó sẽ không ghi lịch sử; chỉ chạy check +
+    // đặt usedCheck sau khi bấm Đồng ý. Huỷ thì không làm gì. Các lần sau
+    // (usedCheck=true) chạy luôn, không hỏi lại.
+    function showCheckConfirmPrompt() {
+      document.getElementById("checkConfirmPrompt").classList.remove("hidden");
+    }
 
-    // F6: Kiểm tra kết quả. Bấm nút này (bất kỳ lúc nào, dù bàn đã điền xong
-    // hay chưa) đều coi là "đã dùng trợ giúp" cho cả ván -- giữ nguyên tới
-    // hết ván, không reset khi tiếp tục ván cũ (xem state.usedCheck, lưu
-    // trong save). Lần đầu dùng trong ván thì cảnh báo trước hậu quả (không
-    // được tính vào lịch sử nếu thắng sau đó); các lần sau không lặp lại
-    // cảnh báo để khỏi che mất thông báo chính (đúng/sai hoặc còn trống).
+    function hideCheckConfirmPrompt() {
+      document.getElementById("checkConfirmPrompt").classList.add("hidden");
+    }
+
     function doCheck() {
       if (state.phase !== "playing") return;
+      if (!state.usedCheck) {
+        showCheckConfirmPrompt();
+        return;
+      }
+      runCheck();
+    }
 
-      const firstTimeUsingCheck = !state.usedCheck;
+    function confirmCheckAndRun() {
+      if (state.phase !== "playing") return;
+      hideCheckConfirmPrompt();
       state.usedCheck = true;
-      const warningPrefix = firstTimeUsingCheck ? CHECK_WARNING_TEXT : "";
+      runCheck();
+    }
+
+    function cancelCheckConfirm() {
+      hideCheckConfirmPrompt();
+      // Huỷ: không đặt usedCheck, không chạy check.
+    }
+
+    function runCheck() {
+      if (state.phase !== "playing") return;
 
       let blanks = 0;
       for (let r = 0; r < 9; r++) {
@@ -1629,7 +1684,7 @@ if (typeof document !== "undefined") {
       }
 
       if (blanks > 0) {
-        showMessage(warningPrefix + "Còn " + blanks + " ô trống");
+        showMessage("Còn " + blanks + " ô trống");
         saveCurrentGame();
         return;
       }
@@ -1653,7 +1708,7 @@ if (typeof document !== "undefined") {
       if (wrongCount === 0) {
         winGame();
       } else {
-        showMessage(warningPrefix + "Đúng " + correctCount + ", sai " + wrongCount + ". Các ô sai đã tô viền đỏ.");
+        showMessage("Đúng " + correctCount + ", sai " + wrongCount + ". Các ô sai đã tô viền đỏ.");
         saveCurrentGame();
       }
     }
@@ -1760,6 +1815,8 @@ if (typeof document !== "undefined") {
       });
 
       document.getElementById("btnCheck").addEventListener("click", doCheck);
+      document.getElementById("btnCheckConfirmOk").addEventListener("click", confirmCheckAndRun);
+      document.getElementById("btnCheckConfirmCancel").addEventListener("click", cancelCheckConfirm);
       document.getElementById("btnPencil").addEventListener("click", togglePencilMode);
       document.getElementById("btnDigitFirst").addEventListener("click", toggleDigitFirstMode);
 

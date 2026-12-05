@@ -151,6 +151,28 @@ async function clickNum(page, num) {
   await page.click(`.num-btn[data-num="${num}"]`);
 }
 
+// Bấm "Kiểm tra": lần đầu trong ván sẽ hiện popup confirm (Đồng ý/Huỷ).
+// Mặc định bấm Đồng ý để các test cũ vẫn chạy được check thật.
+async function clickCheck(page, { confirm = true } = {}) {
+  await page.click("#btnCheck");
+  await page.waitForTimeout(30);
+  const promptVisible = await page.evaluate(
+    () => {
+      const el = document.getElementById("checkConfirmPrompt");
+      return el && !el.classList.contains("hidden");
+    }
+  );
+  if (promptVisible) {
+    if (confirm) {
+      await page.click("#btnCheckConfirmOk");
+    } else {
+      await page.click("#btnCheckConfirmCancel");
+    }
+    await page.waitForTimeout(30);
+  }
+  return promptVisible;
+}
+
 // Keyboard digit entry bypasses the numpad button's hidden/disabled DOM state
 // entirely (inputNumber() never consults it) -- useful for deliberately typing
 // a digit whose button F13 may have already hidden (e.g. near full-board).
@@ -728,7 +750,7 @@ async function main() {
   await clickCell(page, noteOnlyR, noteOnlyC);
   await clickNum(page, 5);
   await page.click("#btnPencil"); // OFF again, but never tapped a number while off for this cell
-  await page.click("#btnCheck");
+  await clickCheck(page); // lần đầu trong ván -> confirm Đồng ý rồi mới check
   const messageAfterNoteOnlyCheck = await page.textContent("#message");
   await assert(
     "TC11: cell with only a note (no committed answer) still counts as empty -> 'Còn X ô trống'",
@@ -739,7 +761,7 @@ async function main() {
   await page.click(".num-btn.clear-btn");
 
   // ---- TC07: incomplete fill -> "Còn X ô trống" ----
-  await page.click("#btnCheck");
+  await clickCheck(page); // usedCheck đã true từ TC11 -> chạy luôn, không hỏi lại
   const msgIncomplete = await page.textContent("#message");
   await assert(
     "TC07: incomplete fill reports missing cell count",
@@ -987,7 +1009,7 @@ async function main() {
   await typeNum(page, wrongLast);
 
   // ---- TC06: wrong fill -> red highlight, no win ----
-  await page.click("#btnCheck");
+  await clickCheck(page);
   let afterWrongCheck = await readBoard(page);
   const wrongCellMarked = afterWrongCheck[lastR][lastC].isWrong;
   const winOverlayVisibleWrong = await page.evaluate(
@@ -1427,35 +1449,65 @@ async function main() {
   );
 
   // ========================================================================
-  // Điểm 4: "Kiểm tra" đếm và báo số ô đúng/sai, và đánh dấu ván đã "dùng
-  // trợ giúp" (usedCheck) -- cảnh báo chỉ hiện LẦN ĐẦU bấm trong ván, và cờ
-  // này phải SỐNG SÓT qua back-to-select + resume (không bị reset).
+  // Điểm 4 / Bug 2: "Kiểm tra" lần ĐẦU trong ván phải hiện popup confirm
+  // (cảnh báo thắng sau đó không ghi lịch sử) với Đồng ý/Huỷ. Chỉ chạy check
+  // + đặt usedCheck sau Đồng ý; Huỷ thì không làm gì. Lần sau (usedCheck=true)
+  // chạy luôn, không hỏi lại.
   // ========================================================================
   await startFreshDifficulty(page, "hard");
+  // Điền 1 ô để ván được coi là "đã bắt đầu" (có save thật) trước khi test check.
+  board = await readBoard(page);
+  solution = solveFromBoard(board);
+  const [hardSeedR, hardSeedC] = findFirstEmptyCell(board);
+  await clickCell(page, hardSeedR, hardSeedC);
+  await clickNum(page, solution[hardSeedR][hardSeedC]);
+
   const savedBeforeAnyCheck = await readSavedGame(page, "hard");
   await assert(
-    "Điểm 4 setup: a brand-new game's save has usedCheck=false before any Kiểm tra press",
+    "Điểm 4 setup: a started game's save has usedCheck=false before any Kiểm tra press",
     savedBeforeAnyCheck && savedBeforeAnyCheck.usedCheck === false,
     `saved=${JSON.stringify(savedBeforeAnyCheck)}`
   );
 
-  await page.click("#btnCheck"); // bàn còn trống toàn bộ
+  // Huỷ: hiện popup, bấm Huỷ -> không check, usedCheck vẫn false.
+  const promptOnCancelPath = await clickCheck(page, { confirm: false });
+  const msgAfterCancel = await page.textContent("#message");
+  const savedAfterCancelCheck = await readSavedGame(page, "hard");
+  const promptHiddenAfterCancel = await page.evaluate(
+    () => document.getElementById("checkConfirmPrompt").classList.contains("hidden")
+  );
+  await assert(
+    "Bug2/Điểm 4: lần ĐẦU bấm Kiểm tra hiện popup confirm (Đồng ý/Huỷ)",
+    promptOnCancelPath === true,
+    `promptVisible=${promptOnCancelPath}`
+  );
+  await assert(
+    "Bug2/Điểm 4: bấm Huỷ đóng popup, không chạy check, usedCheck vẫn false",
+    promptHiddenAfterCancel === true &&
+      !/Còn \d+ ô trống/.test(msgAfterCancel || "") &&
+      savedAfterCancelCheck.usedCheck === false,
+    `msg="${msgAfterCancel}" usedCheck=${savedAfterCancelCheck && savedAfterCancelCheck.usedCheck}`
+  );
+
+  // Đồng ý: hiện popup lần nữa, bấm Đồng ý -> chạy check + usedCheck=true.
+  const promptOnOkPath = await clickCheck(page, { confirm: true });
   const msgFirstCheck = await page.textContent("#message");
   const savedAfterFirstCheck = await readSavedGame(page, "hard");
   await assert(
-    'Điểm 4: lần ĐẦU bấm Kiểm tra (bàn còn trống) báo "Còn X ô trống" kèm cảnh báo "không lưu lịch sử" và đặt cờ usedCheck=true',
-    /Còn \d+ ô trống/.test(msgFirstCheck) &&
-      /KHÔNG được lưu vào lịch sử/.test(msgFirstCheck) &&
+    "Bug2/Điểm 4: bấm Đồng ý trên popup confirm mới chạy check và đặt usedCheck=true",
+    promptOnOkPath === true &&
+      /Còn \d+ ô trống/.test(msgFirstCheck) &&
       savedAfterFirstCheck.usedCheck === true,
-    `msg="${msgFirstCheck}" usedCheck=${savedAfterFirstCheck && savedAfterFirstCheck.usedCheck}`
+    `promptVisible=${promptOnOkPath} msg="${msgFirstCheck}" usedCheck=${savedAfterFirstCheck && savedAfterFirstCheck.usedCheck}`
   );
 
-  await page.click("#btnCheck"); // bấm lần 2 trong cùng ván
+  // Lần 2: không hỏi confirm nữa, chạy luôn.
+  const promptOnSecond = await clickCheck(page);
   const msgSecondCheck = await page.textContent("#message");
   await assert(
-    "Điểm 4: lần bấm Kiểm tra THỨ 2 trong cùng ván KHÔNG lặp lại cảnh báo nữa (đỡ che thông báo chính)",
-    /Còn \d+ ô trống/.test(msgSecondCheck) && !/KHÔNG được lưu vào lịch sử/.test(msgSecondCheck),
-    `msg="${msgSecondCheck}"`
+    "Bug2/Điểm 4: lần bấm Kiểm tra THỨ 2 (usedCheck=true) chạy luôn, KHÔNG hiện popup confirm",
+    promptOnSecond === false && /Còn \d+ ô trống/.test(msgSecondCheck),
+    `promptVisible=${promptOnSecond} msg="${msgSecondCheck}"`
   );
 
   // Điền sai 1 ô, đúng các ô còn lại, rồi bấm Kiểm tra -> "Đúng X, sai Y".
@@ -1474,13 +1526,13 @@ async function main() {
     await clickCell(page, r, c);
     await clickNum(page, valueToType);
   }
-  await page.click("#btnCheck");
+  await clickCheck(page);
   const msgCountCheck = await page.textContent("#message");
   const countMatch = msgCountCheck.match(/Đúng (\d+), sai (\d+)/);
   await assert(
-    'Điểm 4: bàn điền đầy đủ nhưng còn sai 1 ô -> thông báo dạng "Đúng X, sai Y" với tổng đúng+sai = số ô trống ban đầu',
-    !!countMatch && Number(countMatch[1]) === hardEmptyCells.length - 1 && Number(countMatch[2]) === 1,
-    `msg="${msgCountCheck}" correct=${countMatch && countMatch[1]} wrong=${countMatch && countMatch[2]} expectedCorrect=${hardEmptyCells.length - 1}`
+    'Điểm 4: bàn điền đầy đủ nhưng còn sai 1 ô -> thông báo dạng "Đúng X, sai Y" (đã điền sẵn 1 ô đúng trước đó nên đúng = hardEmptyCells.length)',
+    !!countMatch && Number(countMatch[1]) === hardEmptyCells.length && Number(countMatch[2]) === 1,
+    `msg="${msgCountCheck}" correct=${countMatch && countMatch[1]} wrong=${countMatch && countMatch[2]} expectedCorrect=${hardEmptyCells.length}`
   );
   const wrongCellAfterCountCheck = (await readBoard(page))[hardEmptyCells[0][0]][hardEmptyCells[0][1]];
   await assert(
@@ -1539,9 +1591,9 @@ async function main() {
   );
   const savedBeforeFirstInput = await readSavedGame(page, "expert");
   await assert(
-    "Điểm 6: trước khi điền gì, bản lưu có elapsedSeconds=0 (đồng hồ chưa chạy thật)",
-    savedBeforeFirstInput && savedBeforeFirstInput.elapsedSeconds === 0,
-    `elapsedSeconds=${savedBeforeFirstInput && savedBeforeFirstInput.elapsedSeconds}`
+    "Điểm 6 + Bug1: trước khi điền gì, KHÔNG còn bản lưu resume-able (ván chưa start)",
+    savedBeforeFirstInput === null,
+    `saved=${JSON.stringify(savedBeforeFirstInput)}`
   );
 
   // Điền 1 ghi chú bút chì (không phải số thật) -- theo quyết định đã chọn,
@@ -1591,21 +1643,90 @@ async function main() {
   await page.click("#btnBackToSelect");
   await page.waitForTimeout(50);
 
-  // Một ván KHÁC (chưa hề điền gì) khi tiếp tục lại thì vẫn phải đứng yên ở 0.
+  // ========================================================================
+  // Bug 1: ván mới, đồng hồ 00:00 (hasStarted=false), thoát ra vào lại
+  // KHÔNG hỏi resume -- vào ván mới luôn (xoá/bỏ qua save chưa start).
+  // ========================================================================
   await startFreshDifficulty(page, "medium");
-  await page.click("#btnBackToSelect"); // rời ngay, chưa điền gì -- lưu dở ở elapsedSeconds=0, hasStarted=false
+  const timerUnstartedFresh = await page.textContent("#timerDisplay");
+  await assert(
+    "Bug1 setup: ván mới hiện 00:00 trước khi điền gì",
+    timerUnstartedFresh === "00:00",
+    `timer="${timerUnstartedFresh}"`
+  );
+  await page.click("#btnBackToSelect"); // rời ngay, chưa điền gì
   await page.waitForTimeout(50);
+
+  const savedUnstartedAfterLeave = await readSavedGame(page, "medium");
+  const mediumBadgeAfterUnstartedLeave = await page.evaluate(
+    () => document.querySelector('.diff-pick-btn[data-diff="medium"] .diff-pick-badge').classList.contains("hidden")
+  );
+  await assert(
+    "Bug1: rời ván chưa start thì KHÔNG giữ save resume-able (hoặc không hiện badge đang chơi dở)",
+    (savedUnstartedAfterLeave === null || savedUnstartedAfterLeave.hasStarted === false) &&
+      mediumBadgeAfterUnstartedLeave === true,
+    `saved=${JSON.stringify(savedUnstartedAfterLeave)} badgeHidden=${mediumBadgeAfterUnstartedLeave}`
+  );
+
   await page.click('.diff-pick-btn[data-diff="medium"]');
   await page.waitForTimeout(50);
-  await page.click("#btnContinueSaved");
-  await page.waitForTimeout(50);
-  const timerRightAfterResumeUnstarted = await page.textContent("#timerDisplay");
-  await page.waitForTimeout(650);
-  const timerAfterWaitResumeUnstarted = await page.textContent("#timerDisplay");
+  const promptAfterUnstartedLeave = await page.evaluate(
+    () => !document.getElementById("continuePrompt").classList.contains("hidden")
+  );
+  screen = await visibleScreen(page);
+  const timerAfterReenterUnstarted = await page.textContent("#timerDisplay");
   await assert(
-    "Điểm 6: tiếp tục 1 ván lưu dở CHƯA từng điền gì thì đồng hồ vẫn đứng yên ở 00:00 (không tự chạy)",
-    timerRightAfterResumeUnstarted === "00:00" && timerAfterWaitResumeUnstarted === "00:00",
-    `rightAfterResume="${timerRightAfterResumeUnstarted}" afterWait="${timerAfterWaitResumeUnstarted}"`
+    "Bug1: chọn lại mức sau khi rời ván chưa start -> KHÔNG hỏi resume, vào thẳng ván mới (00:00)",
+    promptAfterUnstartedLeave === false &&
+      screen === "game" &&
+      timerAfterReenterUnstarted === "00:00",
+    `promptVisible=${promptAfterUnstartedLeave} screen=${screen} timer="${timerAfterReenterUnstarted}"`
+  );
+
+  // ========================================================================
+  // Bug 3: đang Cell First, chọn ô trống rồi mới bật Digits First -> hành vi
+  // phải nhất quán với Digits First (không còn giữ ô đã chọn theo Cell First).
+  // Quyết định đơn giản: bật Digits First thì clear selection; lần bấm số kế
+  // tiếp chỉ ARM số (tô sáng), KHÔNG điền vào ô vừa chọn trước khi toggle.
+  // ========================================================================
+  await startFreshDifficulty(page, "medium");
+  board = await readBoard(page);
+  const [dfR, dfC] = findFirstEmptyCell(board);
+  await clickCell(page, dfR, dfC);
+  board = await readBoard(page);
+  await assert(
+    "Bug3 setup: Cell First -- ô trống vừa chọn đang selected",
+    board[dfR][dfC].isSelected === true,
+    `isSelected=${board[dfR][dfC].isSelected}`
+  );
+
+  await page.click("#btnDigitFirst"); // bật Digits First khi đang có ô selected
+  await page.waitForTimeout(30);
+  board = await readBoard(page);
+  const digitFirstOn = await page.evaluate(
+    () => document.getElementById("btnDigitFirst").classList.contains("active")
+  );
+  await assert(
+    "Bug3: bật Digits First khi đang có ô selected -> clear selection (ô không còn selected)",
+    digitFirstOn === true && board[dfR][dfC].isSelected === false,
+    `digitFirstOn=${digitFirstOn} isSelected=${board[dfR][dfC].isSelected}`
+  );
+
+  await clickNum(page, 6);
+  board = await readBoard(page);
+  await assert(
+    "Bug3: sau khi bật Digits First (và đã clear ô), bấm số chỉ ARM/tô sáng -- KHÔNG điền vào ô đã chọn trước toggle",
+    board[dfR][dfC].isUserFilled === false && board[dfR][dfC].text === "",
+    `isUserFilled=${board[dfR][dfC].isUserFilled} text="${board[dfR][dfC].text}"`
+  );
+  // Xác nhận số đã armed: bấm ô trống khác phải điền được số 6 (Digits First).
+  const [df2R, df2C] = findFirstEmptyCell(board, [[dfR, dfC]]);
+  await clickCell(page, df2R, df2C);
+  board = await readBoard(page);
+  await assert(
+    "Bug3: Digits First sau toggle vẫn hoạt động -- bấm ô trống điền số đang armed",
+    board[df2R][df2C].isUserFilled === true && board[df2R][df2C].text === "6",
+    `text="${board[df2R][df2C].text}"`
   );
 
   await browser.close();
