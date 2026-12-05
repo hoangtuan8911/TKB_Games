@@ -212,17 +212,31 @@
     box-shadow: inset 0 0 0 2px #b91c1c;
   }
 
-  .toolbar {
+  /* Dock keeps layout space; .toolbar is pinned to visual viewport while playing */
+  .toolbar-dock {
     flex: 0 0 auto;
+    min-height: 72px;
+  }
+  .toolbar {
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: 8px;
-    padding: 8px 10px 10px;
+    padding: 8px 10px calc(10px + env(safe-area-inset-bottom, 0px));
+    background: linear-gradient(180deg, rgba(168, 208, 239, 0.95) 0%, rgba(217, 234, 247, 0.98) 100%);
+    box-shadow: 0 -6px 18px rgba(15, 23, 42, 0.14);
+    z-index: 35;
+    box-sizing: border-box;
+  }
+  .toolbar.is-vv-pinned {
+    position: fixed;
+    margin: 0;
+    max-width: none;
   }
   .mode-btn {
     min-height: 56px; border-radius: 16px; font-size: 1.05rem;
     display: flex; align-items: center; justify-content: center; gap: 8px;
     background: var(--accent-soft); color: #1e3a5f;
+    touch-action: manipulation;
   }
   .mode-btn.active {
     background: var(--accent); color: #fff;
@@ -301,9 +315,11 @@
         <table class="board-table" id="boardTable" aria-label="Lưới Minesweeper"></table>
       </div>
     </div>
-    <div class="toolbar">
-      <button id="btnModeOpen" class="btn mode-btn active" type="button" aria-label="Mở ô">🖐 Mở</button>
-      <button id="btnModeFlag" class="btn mode-btn mode-flag" type="button" aria-label="Gắn cờ">🚩 Cờ</button>
+    <div class="toolbar-dock" id="toolbarDock">
+      <div class="toolbar" id="modeToolbar" role="toolbar" aria-label="Chế độ chơi">
+        <button id="btnModeOpen" class="btn mode-btn active" type="button" aria-label="Mở ô">🖐 Mở</button>
+        <button id="btnModeFlag" class="btn mode-btn mode-flag" type="button" aria-label="Gắn cờ">🚩 Cờ</button>
+      </div>
     </div>
   </div>
 
@@ -327,7 +343,7 @@
           <li><strong>Cờ</strong>: gắn/gỡ cờ (mobile-friendly). Bộ đếm mìn = 99 − số cờ.</li>
           <li><strong>Chord</strong> (desktop): double-click / click giữa trên ô số khi đã gắn đủ cờ quanh nó → mở các ô còn lại.</li>
           <li>Thua khi mở trúng mìn. Thắng khi mở hết ô an toàn. Top 5 thời gian lưu trên máy (localStorage).</li>
-          <li><strong>Pinch-zoom</strong>: chụm hai ngón trên lưới để phóng to / thu nhỏ, rồi vuốt để pan; vẫn chạm mở/cờ được khi đã zoom.</li>
+          <li><strong>Pinch-zoom</strong>: chụm hai ngón trên lưới để phóng to / thu nhỏ, rồi vuốt để pan; vẫn chạm mở/cờ được khi đã zoom. Nút <strong>Mở</strong> / <strong>Cờ</strong> luôn neo ở cạnh dưới màn hình (kể cả khi zoom).</li>
           <li><strong>Ctrl+Alt+T</strong>: xem mã nguồn trong popup.</li>
         </ul>
       </div>
@@ -781,12 +797,65 @@
     renderBoard();
   }
 
+  function unpinModeToolbar() {
+    const dock = document.getElementById("toolbarDock");
+    const bar = document.getElementById("modeToolbar");
+    if (!bar) return;
+    bar.classList.remove("is-vv-pinned");
+    bar.style.left = "";
+    bar.style.top = "";
+    bar.style.width = "";
+    bar.style.bottom = "";
+    bar.style.right = "";
+    if (dock) dock.style.height = "";
+  }
+
+  /** Keep Mở/Cờ glued to the visual viewport bottom (stays on-screen while pinch-zoomed). */
+  function pinModeToolbar() {
+    const app = document.getElementById("app");
+    const dock = document.getElementById("toolbarDock");
+    const bar = document.getElementById("modeToolbar");
+    if (!app || !bar || !dock) return;
+    if (app.classList.contains("hidden")) {
+      unpinModeToolbar();
+      return;
+    }
+    // Measure natural height before fixing (dock may already reserve space)
+    bar.classList.add("is-vv-pinned");
+    const height = Math.max(bar.offsetHeight, 72);
+    dock.style.height = height + "px";
+    const vv = window.visualViewport;
+    if (!vv) {
+      bar.style.left = "0px";
+      bar.style.width = "100%";
+      bar.style.top = "auto";
+      bar.style.bottom = "0px";
+      bar.style.right = "auto";
+      return;
+    }
+    bar.style.left = vv.offsetLeft + "px";
+    bar.style.width = vv.width + "px";
+    bar.style.top = vv.offsetTop + vv.height - height + "px";
+    bar.style.bottom = "auto";
+    bar.style.right = "auto";
+  }
+
+  function bindModeToolbarPin() {
+    pinModeToolbar();
+    window.addEventListener("resize", pinModeToolbar);
+    if (window.visualViewport) {
+      window.visualViewport.addEventListener("resize", pinModeToolbar);
+      window.visualViewport.addEventListener("scroll", pinModeToolbar);
+    }
+  }
+
   function showHome() {
     stopTimer();
     document.getElementById("app").classList.add("hidden");
     document.getElementById("homeScreen").classList.remove("hidden");
     document.getElementById("endOverlay").classList.add("hidden");
     document.body.classList.remove("game-lock");
+    unpinModeToolbar();
     renderBestList();
   }
 
@@ -795,6 +864,7 @@
     document.getElementById("app").classList.remove("hidden");
     document.body.classList.add("game-lock");
     resetGame();
+    pinModeToolbar();
   }
 
   function setMode(mode) {
@@ -836,7 +906,9 @@
     const table = document.getElementById("boardTable");
     // Pointer taps survive when overflow/pan would suppress the synthesized click
     // (regression risk after contrast/pinch-zoom touch-action + overflow:auto).
-    const TAP_SLOP_PX = 12;
+    // Under page/visualViewport zoom, pointerup hit-testing often misses the original
+    // td — activate the cell captured on pointerdown instead.
+    const TAP_SLOP_PX = 28;
     let tap = null; // { pointerId, r, c, x, y }
     let suppressClickUntil = 0;
 
@@ -852,6 +924,47 @@
 
     function markClickSuppressed() {
       suppressClickUntil = Date.now() + 450;
+    }
+
+    function tapSlopPx() {
+      // client coords stay CSS px; allow a bit more when the page is pinch-zoomed
+      const scale = (window.visualViewport && window.visualViewport.scale) || 1;
+      return TAP_SLOP_PX * Math.max(1, scale);
+    }
+
+    function activatePendingTap(pending) {
+      if (!pending || !inBounds(pending.r, pending.c)) return;
+      if (chordArmed && state.opened[pending.r][pending.c]) {
+        chordArmed = false;
+        chordAt(pending.r, pending.c);
+      } else {
+        onCellActivate(pending.r, pending.c);
+      }
+      markClickSuppressed();
+    }
+
+    function onPointerMove(e) {
+      if (!tap || e.pointerId !== tap.pointerId) return;
+      const slop = tapSlopPx();
+      const dx = e.clientX - tap.x;
+      const dy = e.clientY - tap.y;
+      if (dx * dx + dy * dy > slop * slop) clearTap();
+    }
+
+    function onPointerUp(e) {
+      if (!tap || e.pointerId !== tap.pointerId) return;
+      const pending = tap;
+      clearTap();
+      const slop = tapSlopPx();
+      const dx = e.clientX - pending.x;
+      const dy = e.clientY - pending.y;
+      if (dx * dx + dy * dy > slop * slop) return;
+      // Do not re-hit-test e.target — under zoom it often points at the wrong cell/none
+      activatePendingTap(pending);
+    }
+
+    function onPointerCancel(e) {
+      if (tap && e.pointerId === tap.pointerId) clearTap();
     }
 
     table.addEventListener("pointerdown", (e) => {
@@ -873,36 +986,22 @@
         x: e.clientX,
         y: e.clientY,
       };
-    });
-
-    table.addEventListener("pointermove", (e) => {
-      if (!tap || e.pointerId !== tap.pointerId) return;
-      const dx = e.clientX - tap.x;
-      const dy = e.clientY - tap.y;
-      if (dx * dx + dy * dy > TAP_SLOP_PX * TAP_SLOP_PX) clearTap();
-    });
-
-    table.addEventListener("pointerup", (e) => {
-      if (!tap || e.pointerId !== tap.pointerId) return;
-      const pending = tap;
-      clearTap();
-      const dx = e.clientX - pending.x;
-      const dy = e.clientY - pending.y;
-      if (dx * dx + dy * dy > TAP_SLOP_PX * TAP_SLOP_PX) return;
-      const hit = cellFromEvent(e);
-      if (!hit || hit.r !== pending.r || hit.c !== pending.c) return;
-      if (chordArmed && state.opened[hit.r][hit.c]) {
-        chordArmed = false;
-        chordAt(hit.r, hit.c);
-      } else {
-        onCellActivate(hit.r, hit.c);
+      // Keep receiving moves/ups even if the finger leaves the td under zoom/pan
+      if (table.setPointerCapture) {
+        try {
+          table.setPointerCapture(e.pointerId);
+        } catch (_) {}
       }
-      markClickSuppressed();
     });
 
-    table.addEventListener("pointercancel", (e) => {
-      if (tap && e.pointerId === tap.pointerId) clearTap();
-    });
+    // Listen on table + document: zoomed hit-testing / lost capture can deliver
+    // pointerup outside the board (e.g. over the sticky mode bar).
+    table.addEventListener("pointermove", onPointerMove);
+    table.addEventListener("pointerup", onPointerUp);
+    table.addEventListener("pointercancel", onPointerCancel);
+    document.addEventListener("pointermove", onPointerMove);
+    document.addEventListener("pointerup", onPointerUp);
+    document.addEventListener("pointercancel", onPointerCancel);
 
     table.addEventListener("click", (e) => {
       // Ignore ghost click after pointer-tap or contextmenu flag
@@ -997,6 +1096,7 @@
   });
 
   bindBoardEvents();
+  bindModeToolbarPin();
   renderBestList();
 
   // Test hooks
@@ -1022,6 +1122,8 @@
     setMode,
     showGame,
     showHome,
+    pinModeToolbar,
+    unpinModeToolbar,
     /** Force a deterministic board for tests: mines at given [r,c] list; then open nothing. */
     seedBoard(mineList, openFirst) {
       resetGame();

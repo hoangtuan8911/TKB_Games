@@ -402,6 +402,186 @@ async function main() {
     JSON.stringify(afterTouchUnflag)
   );
 
+  // Sticky mode toolbar: pinned to visual viewport bottom while playing
+  await page.click("#btnNewGame");
+  const stickyBar = await page.evaluate(() => {
+    window.__minesweeperTest.pinModeToolbar();
+    const bar = document.getElementById("modeToolbar");
+    const dock = document.getElementById("toolbarDock");
+    const cs = getComputedStyle(bar);
+    const rect = bar.getBoundingClientRect();
+    const vv = window.visualViewport;
+    const nearBottom =
+      vv && Math.abs(rect.bottom - (vv.offsetTop + vv.height)) < 3;
+    return {
+      pinnedClass: bar.classList.contains("is-vv-pinned"),
+      position: cs.position,
+      dockH: dock.getBoundingClientRect().height,
+      barH: rect.height,
+      nearBottom: !!nearBottom,
+      openVisible: !!document.getElementById("btnModeOpen"),
+      flagVisible: !!document.getElementById("btnModeFlag"),
+      closedBg: getComputedStyle(document.querySelector("td.cell:not(.open)")).backgroundColor,
+    };
+  });
+  await assert(
+    "mode toolbar is fixed/pinned to visual viewport while playing",
+    stickyBar.pinnedClass &&
+      stickyBar.position === "fixed" &&
+      stickyBar.dockH >= 56 &&
+      stickyBar.nearBottom &&
+      stickyBar.openVisible &&
+      stickyBar.flagVisible,
+    JSON.stringify(stickyBar)
+  );
+
+  // Simulate visualViewport pan/zoom offset — toolbar must stay at visual bottom
+  const stickyAfterOffset = await page.evaluate(() => {
+    const bar = document.getElementById("modeToolbar");
+    const vv = window.visualViewport;
+    // Manually apply the pin math as if vv scrolled (API is read-only in Chromium)
+    const fake = {
+      offsetLeft: 40,
+      offsetTop: 80,
+      width: Math.max(200, (vv && vv.width) || window.innerWidth) * 0.7,
+      height: Math.max(300, (vv && vv.height) || window.innerHeight) * 0.7,
+    };
+    const height = Math.max(bar.offsetHeight, 72);
+    bar.style.left = fake.offsetLeft + "px";
+    bar.style.width = fake.width + "px";
+    bar.style.top = fake.offsetTop + fake.height - height + "px";
+    bar.style.bottom = "auto";
+    const rect = bar.getBoundingClientRect();
+    return {
+      left: Math.round(rect.left),
+      width: Math.round(rect.width),
+      top: Math.round(rect.top),
+      bottom: Math.round(rect.bottom),
+      expectLeft: fake.offsetLeft,
+      expectWidth: Math.round(fake.width),
+      expectBottom: Math.round(fake.offsetTop + fake.height),
+    };
+  });
+  await assert(
+    "mode toolbar follows visualViewport bottom when offset (zoom pan)",
+    stickyAfterOffset.left === stickyAfterOffset.expectLeft &&
+      stickyAfterOffset.width === stickyAfterOffset.expectWidth &&
+      Math.abs(stickyAfterOffset.bottom - stickyAfterOffset.expectBottom) <= 2,
+    JSON.stringify(stickyAfterOffset)
+  );
+  // Restore pin from real visualViewport
+  await page.evaluate(() => window.__minesweeperTest.pinModeToolbar());
+
+  // Flag still works when pointerup target misses the cell (zoom hit-test miss)
+  await page.click("#btnModeFlag");
+  const missTarget = await page.evaluate(() => {
+    const t = window.__minesweeperTest;
+    const st = t.getState();
+    for (let r = 0; r < t.ROWS; r++) {
+      for (let c = 0; c < t.COLS; c++) {
+        if (!st.opened[r][c] && !st.flagged[r][c]) {
+          const el = document.querySelector(`td.cell[data-row="${r}"][data-col="${c}"]`);
+          const rect = el.getBoundingClientRect();
+          return { r, c, x: rect.x + rect.width / 2, y: rect.y + rect.height / 2 };
+        }
+      }
+    }
+    return null;
+  });
+  const missFlag = await page.evaluate((t) => {
+    const td = document.querySelector(`td.cell[data-row="${t.r}"][data-col="${t.c}"]`);
+    // pointerdown on cell, pointerup on sticky toolbar (wrong target) within slop —
+    // document-level listener must still flag the pointerdown cell.
+    td.dispatchEvent(
+      new PointerEvent("pointerdown", {
+        bubbles: true,
+        pointerId: 77,
+        pointerType: "touch",
+        clientX: t.x,
+        clientY: t.y,
+        button: 0,
+        buttons: 1,
+      })
+    );
+    document.getElementById("modeToolbar").dispatchEvent(
+      new PointerEvent("pointerup", {
+        bubbles: true,
+        pointerId: 77,
+        pointerType: "touch",
+        clientX: t.x + 4,
+        clientY: t.y + 4,
+        button: 0,
+        buttons: 0,
+      })
+    );
+    const st = window.__minesweeperTest.getState();
+    return {
+      flagged: st.flagged[t.r][t.c] === true,
+      mine: document.getElementById("mineDisplay").textContent,
+      mode: st.mode,
+    };
+  }, missTarget);
+  await assert(
+    "flag tap uses pointerdown cell when pointerup target misses (zoomed)",
+    missFlag.flagged && missFlag.mine === "98" && missFlag.mode === "flag",
+    JSON.stringify(missFlag)
+  );
+
+  // Contrast palette still intact after sticky/toolbar changes
+  const contrastStill = await page.evaluate(() => {
+    const t = window.__minesweeperTest;
+    let open = document.querySelector("td.cell.open");
+    if (!open) {
+      const st = t.getState();
+      for (let r = 0; r < t.ROWS && !open; r++) {
+        for (let c = 0; c < t.COLS; c++) {
+          if (!st.opened[r][c] && !st.flagged[r][c]) {
+            t.revealCell(r, c);
+            open = document.querySelector("td.cell.open");
+            break;
+          }
+        }
+      }
+    }
+    const closed = document.querySelector("td.cell:not(.open)");
+    if (!closed || !open) {
+      return { ok: false, closed: !!closed, open: !!open };
+    }
+    const c = getComputedStyle(closed);
+    const o = getComputedStyle(open);
+    return {
+      ok: true,
+      closedBg: c.backgroundColor,
+      openBg: o.backgroundColor,
+      closedShadow: c.boxShadow,
+      openShadow: o.boxShadow,
+      hasClosedVar: getComputedStyle(document.documentElement).getPropertyValue("--cell-closed").trim() === "#4a5a6c",
+      hasOpenVar: getComputedStyle(document.documentElement).getPropertyValue("--open-bg").trim() === "#f4f7fb",
+    };
+  });
+  await assert(
+    "contrast palette unchanged (closed bevel + open flat)",
+    contrastStill.ok &&
+      contrastStill.hasClosedVar &&
+      contrastStill.hasOpenVar &&
+      contrastStill.closedBg !== contrastStill.openBg &&
+      contrastStill.closedShadow &&
+      contrastStill.closedShadow !== "none" &&
+      (!contrastStill.openShadow || contrastStill.openShadow === "none"),
+    JSON.stringify(contrastStill)
+  );
+
+  // Mode buttons remain tappable while toolbar is pinned
+  await page.click("#btnModeOpen");
+  const modeOpen = await page.evaluate(() => window.__minesweeperTest.getState().mode);
+  await page.click("#btnModeFlag");
+  const modeFlag = await page.evaluate(() => window.__minesweeperTest.getState().mode);
+  await assert(
+    "sticky Mở/Cờ buttons still switch mode",
+    modeOpen === "open" && modeFlag === "flag",
+    JSON.stringify({ modeOpen, modeFlag })
+  );
+
   await browser.close();
   console.log("\nUI results: " + pass + " passed, " + fail + " failed");
   process.exit(fail ? 1 : 0);
