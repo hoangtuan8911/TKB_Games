@@ -115,6 +115,17 @@ async function goHome(page) {
   await page.waitForTimeout(50);
 }
 
+async function clearSudokuStorage(page) {
+  await page.evaluate(() => {
+    const keys = [];
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (k && k.indexOf("sudoku_") === 0) keys.push(k);
+    }
+    keys.forEach((k) => localStorage.removeItem(k));
+  });
+}
+
 // F16: trang chủ -> màn chọn mức độ.
 async function goToSelectScreen(page) {
   const screen = await visibleScreen(page);
@@ -302,6 +313,8 @@ async function main() {
   });
 
   await goHome(page);
+  await clearSudokuStorage(page);
+  await goHome(page); // reload sau khi xoá prefs để offset mặc định 0
 
   // ---- F16: trang chủ hiện danh sách game (hiện tại chỉ Sudoku); click vào -> màn chọn mức ----
   let screen = await visibleScreen(page);
@@ -377,6 +390,22 @@ async function main() {
     (offsetAfterMinus || "").trim() === "-3" && minusDisabled === true,
     `offset="${offsetAfterMinus}" minusDisabled=${minusDisabled}`
   );
+
+  // Persist: reload trang → medium vẫn -3 (không reset về 0).
+  const storedBeforeReload = await page.evaluate(() => localStorage.getItem("sudoku_clue_offsets_v1"));
+  await goHome(page);
+  await page.click("#gameCardSudoku");
+  await page.waitForTimeout(50);
+  const offsetAfterReload = await page.textContent('.diff-offset-value[data-diff="medium"]');
+  const storedAfterReload = await page.evaluate(() => localStorage.getItem("sudoku_clue_offsets_v1"));
+  await assert(
+    "Clue offset: persist localStorage — reload vẫn giữ medium=-3",
+    (offsetAfterReload || "").trim() === "-3" &&
+      !!storedBeforeReload &&
+      storedAfterReload === storedBeforeReload,
+    `offset="${offsetAfterReload}" before=${storedBeforeReload} after=${storedAfterReload}`
+  );
+
   // Đưa medium về +1 (base 36 → 38 clue) rồi vào ván: -3 → +1 = 4 bước.
   for (let i = 0; i < 4; i++) await page.click('.diff-offset-plus[data-diff="medium"]');
   offsetAfterPlus = await page.textContent('.diff-offset-value[data-diff="medium"]');

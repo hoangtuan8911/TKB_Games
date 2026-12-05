@@ -978,7 +978,42 @@ if (typeof document !== "undefined") {
     const OFFSET_MAX = 3;
     const CLUE_ABS_MIN = 17; // ngưỡng Sudoku nghiệm duy nhất thực tế
     const CLUE_ABS_MAX = 50;
+    const OFFSET_PREFS_KEY = "sudoku_clue_offsets_v1";
     const clueOffsets = { medium: 0, hard: 0, expert: 0 };
+
+    function loadClueOffsets() {
+      try {
+        const raw = localStorage.getItem(OFFSET_PREFS_KEY);
+        if (!raw) return;
+        const data = JSON.parse(raw);
+        if (!data || typeof data !== "object") return;
+        Object.keys(DIFFICULTIES).forEach((key) => {
+          const n = Number(data[key]);
+          if (Number.isFinite(n)) {
+            clueOffsets[key] = Math.max(-OFFSET_MAX, Math.min(OFFSET_MAX, Math.round(n)));
+          }
+        });
+      } catch (e) {
+        // Bỏ qua — giữ mặc định 0.
+      }
+    }
+
+    function saveClueOffsets() {
+      try {
+        localStorage.setItem(
+          OFFSET_PREFS_KEY,
+          JSON.stringify({
+            medium: clueOffsets.medium || 0,
+            hard: clueOffsets.hard || 0,
+            expert: clueOffsets.expert || 0,
+          })
+        );
+      } catch (e) {
+        // Bỏ qua.
+      }
+    }
+
+    loadClueOffsets(); // khôi phục offset đã chọn theo từng cấp (không reset về 0)
 
     // F18: tiền tố key lưu ván chơi dở theo từng mức độ.
     const SAVE_KEY_PREFIX = "sudoku_save_v1_";
@@ -1191,6 +1226,7 @@ if (typeof document !== "undefined") {
       if (!DIFFICULTIES[diffKey]) return;
       const next = Math.max(-OFFSET_MAX, Math.min(OFFSET_MAX, (clueOffsets[diffKey] || 0) + delta));
       clueOffsets[diffKey] = next;
+      saveClueOffsets();
       renderClueOffsetUI();
     }
 
