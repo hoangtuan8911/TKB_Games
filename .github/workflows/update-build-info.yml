@@ -2,7 +2,7 @@ name: Update build-info line
 
 # Giữ dòng "Cập nhật lần cuối" + meta/query cache-bust khớp commit mới nhất.
 # Chạy sau mỗi push main: ghi SHA + ngày vào:
-#   - #buildInfo trên hub + sudoku/nonogram/minesweeper
+#   - #buildInfo trên hub + sudoku/nonogram/minesweeper/crossword
 #   - meta[name=tkb-build], cache-bust.js?v=, hub/game links ?v=
 #   - build-info.json (cache-bust.js fetch kèm ?_=Date.now())
 # App vẫn mở được bằng file:// (fetch fail → bỏ qua).
@@ -48,6 +48,7 @@ jobs:
           stamp_html sudoku/index.html
           stamp_html nonogram/index.html
           stamp_html minesweeper/index.html
+          stamp_html crossword/index.html
 
           # JSON mà cache-bust.js fetch (cache-bust bằng ?_=Date.now() phía client)
           printf '{\n  "sha": "%s",\n  "builtAt": "%s"\n}\n' "$SHORT_SHA" "$BUILD_DATE" > build-info.json
@@ -56,7 +57,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          FILES=(index.html sudoku/index.html nonogram/index.html minesweeper/index.html build-info.json)
+          FILES=(index.html sudoku/index.html nonogram/index.html minesweeper/index.html crossword/index.html build-info.json)
           if ! git diff --quiet -- "${FILES[@]}" 2>/dev/null; then
             git add "${FILES[@]}"
             git commit -m "chore: update build-info line [skip ci]"

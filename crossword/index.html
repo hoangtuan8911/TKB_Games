@@ -1,0 +1,894 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!-- GitHub Pages: HTTP cache-control max-age=600 cố định. Meta + cache-bust.js
+     (fetch build-info.json?_=now → ?v=SHA) giúp bookmark nhận HTML mới sớm hơn. -->
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
+<meta name="tkb-build" content="866bcdb">
+<meta name="tkb-root" content="../">
+<title>Ô chữ luyện não</title>
+<script src="../cache-bust.js?v=866bcdb"></script>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%23312e81'/%3E%3Ctext x='32' y='40' text-anchor='middle' font-size='28' fill='%23f8fafc' font-family='sans-serif' font-weight='700'%3E%C3%94%3C/text%3E%3C/svg%3E">
+<style>
+  :root {
+    --bg1: #1e1b4b;
+    --bg2: #312e81;
+    --panel: #241f55;
+    --cell: #3b3478;
+    --cell-border: rgba(255,255,255,0.55);
+    --key-cell: #db2777;
+    --key-cell-hi: #f472b6;
+    --text: #f8fafc;
+    --muted: rgba(248,250,252,0.72);
+    --ok: #16a34a;
+    --bad: #dc2626;
+    --accent: #6366f1;
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; }
+  body {
+    min-height: 100%;
+    font-family: "Segoe UI", "Helvetica Neue", Helvetica, Arial, sans-serif;
+    background: linear-gradient(155deg, var(--bg1) 0%, var(--bg2) 55%, #4c1d95 100%);
+    color: var(--text);
+  }
+  body.game-lock { overflow: hidden; }
+  .hidden { display: none !important; }
+
+  .screen-static {
+    min-height: 100vh; min-height: 100dvh;
+    display: flex; justify-content: center;
+    padding: 28px 16px 40px;
+  }
+  .screen-inner { width: 100%; max-width: 480px; }
+  .brand-row {
+    display: flex; align-items: center; gap: 10px; margin-bottom: 6px;
+  }
+  .brand-logo {
+    width: 40px; height: 40px; border-radius: 10px; flex: 0 0 auto;
+    background: linear-gradient(145deg, #1d4ed8, #0ea5e9);
+    display: inline-flex; align-items: center; justify-content: center;
+    color: #fff; font-weight: 900; font-size: 0.72rem; letter-spacing: -0.02em;
+    box-shadow: 0 2px 0 rgba(15, 23, 42, 0.25);
+  }
+  .brand-name { font-size: 0.78rem; font-weight: 700; color: #c7d2fe; opacity: 0.9; }
+  .screen-inner h1 { font-size: 1.35rem; margin: 4px 0; }
+  .screen-sub { opacity: 0.78; font-size: 0.88rem; margin: 0 0 16px; }
+  .link-back {
+    background: none; border: none; color: #c7d2fe; font-size: 0.85rem;
+    cursor: pointer; padding: 0 0 16px; text-align: left; display: block; text-decoration: none;
+  }
+  .btn {
+    border: none; border-radius: 12px; padding: 10px 14px; font-weight: 700;
+    cursor: pointer; color: #fff; background: #64748b;
+    box-shadow: 0 2px 0 rgba(15, 23, 42, 0.22);
+  }
+  .btn-primary { background: var(--accent); }
+  .btn-success { background: var(--ok); }
+  .btn-danger { background: var(--bad); }
+  .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+  .start-card {
+    background: rgba(255,255,255,0.08);
+    border: 2px solid rgba(255,255,255,0.12);
+    border-radius: 14px;
+    padding: 16px;
+    margin-bottom: 14px;
+  }
+  .start-card p { margin: 0 0 10px; font-size: 0.92rem; color: var(--muted); }
+  .start-card strong { color: #fff; }
+  .progress-note {
+    margin: 12px 0 0; font-size: 0.85rem; color: #a5b4fc;
+  }
+
+  .app {
+    height: 100vh; height: 100dvh; max-width: 960px; margin: 0 auto;
+    display: flex; flex-direction: column; overflow: hidden;
+  }
+  .topbar {
+    flex: 0 0 auto;
+    padding: 6px 10px 4px;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .topbar .btn-icon {
+    width: 36px; height: 36px; padding: 0; border-radius: 10px;
+    background: rgba(255,255,255,0.14); color: #fff; font-size: 1rem;
+    display: inline-flex; align-items: center; justify-content: center;
+  }
+  .topbar-meta { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+  .diff-label { font-size: 0.78rem; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .stats-row {
+    display: flex; gap: 14px; font-size: 0.92rem; font-weight: 800; letter-spacing: 0.02em;
+  }
+  .stats-row span { font-variant-numeric: tabular-nums; }
+  .message {
+    flex: 0 0 auto; min-height: 1.05em; padding: 0 12px 4px;
+    font-size: 0.78rem; color: #fde68a; text-align: center;
+  }
+
+  .board-wrap {
+    flex: 1 1 auto; min-height: 0;
+    display: flex; align-items: flex-start; justify-content: center;
+    padding: 4px 8px 16px;
+    overflow: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+  .board-frame {
+    background: rgba(15, 23, 42, 0.28);
+    border-radius: 14px;
+    padding: 12px 10px 14px;
+    box-shadow: 0 8px 28px rgba(15, 23, 42, 0.28);
+    width: max-content; max-width: 100%;
+  }
+  .cw-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-width: min-content;
+  }
+  .cw-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    cursor: pointer;
+    border-radius: 10px;
+    padding: 2px 2px;
+    transition: background 0.12s ease;
+  }
+  .cw-row:hover { background: rgba(255,255,255,0.06); }
+  .cw-row.selected { background: rgba(99,102,241,0.28); }
+  .cw-row.locked { cursor: default; }
+  .cw-row.locked:hover { background: transparent; }
+  .cw-num {
+    width: 1.5rem; flex: 0 0 auto;
+    font-size: 0.85rem; font-weight: 800;
+    text-align: center; text-decoration: underline;
+    color: #e2e8f0;
+  }
+  .cw-cells {
+    display: flex;
+    gap: 3px;
+    flex: 0 0 auto;
+  }
+  .cw-cell {
+    width: 28px; height: 28px;
+    border: 1.5px solid var(--cell-border);
+    border-radius: 4px;
+    background: var(--cell);
+    color: #fff;
+    font-weight: 800;
+    font-size: 0.85rem;
+    display: inline-flex; align-items: center; justify-content: center;
+    text-transform: uppercase;
+    user-select: none;
+  }
+  .cw-cell.key {
+    background: linear-gradient(160deg, var(--key-cell-hi), var(--key-cell));
+    border-color: #fda4af;
+    box-shadow: 0 0 0 1px rgba(251, 113, 133, 0.35);
+  }
+  .cw-cell.filled { color: #fff; }
+  .cw-status {
+    width: 1.6rem; flex: 0 0 auto;
+    display: inline-flex; align-items: center; justify-content: center;
+    font-size: 1rem; font-weight: 900;
+  }
+  .cw-status.ok { color: #4ade80; }
+  .cw-status.bad { color: #f87171; }
+
+  .prompt-overlay, .win-overlay {
+    position: fixed; inset: 0; z-index: 40;
+    background: rgba(15, 23, 42, 0.62);
+    display: flex; align-items: center; justify-content: center;
+    padding: 16px;
+  }
+  .win-card {
+    width: min(420px, 100%);
+    background: #1e1b4b;
+    border: 1px solid rgba(255,255,255,0.14);
+    border-radius: 16px;
+    padding: 18px 16px;
+    color: #fff;
+    box-shadow: 0 16px 40px rgba(0,0,0,0.35);
+  }
+  .win-card h2 { margin: 0 0 10px; font-size: 1.15rem; }
+  .win-card p { margin: 0 0 10px; font-size: 0.92rem; color: var(--muted); }
+  .win-card .btn { width: 100%; margin-top: 8px; }
+  .help-body { font-size: 0.88rem; color: var(--muted); max-height: 50vh; overflow: auto; }
+  .help-body ul { padding-left: 1.15rem; margin: 8px 0; }
+  .help-body li { margin: 0.35rem 0; }
+
+  .answer-label { display: block; font-size: 0.8rem; color: #c7d2fe; margin: 8px 0 6px; }
+  .answer-input {
+    width: 100%;
+    border: 2px solid rgba(255,255,255,0.18);
+    border-radius: 10px;
+    background: rgba(15,23,42,0.45);
+    color: #fff;
+    font-size: 1.05rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    padding: 10px 12px;
+    text-transform: uppercase;
+  }
+  .answer-input:focus { outline: none; border-color: #a5b4fc; }
+  .answer-feedback {
+    min-height: 1.2em; margin: 8px 0 0;
+    font-size: 0.85rem; font-weight: 700;
+  }
+  .answer-feedback.ok { color: #4ade80; }
+  .answer-feedback.bad { color: #f87171; }
+  .q-text { font-size: 0.98rem; color: #fff; line-height: 1.4; margin: 0; }
+
+  .source-card {
+    width: min(720px, 100%); max-height: 85vh; text-align: left;
+    display: flex; flex-direction: column;
+  }
+  .source-card pre {
+    flex: 1 1 auto; min-height: 0; overflow: auto;
+    background: #0f172a; color: #e2e8f0;
+    border-radius: 10px; padding: 10px;
+    font-size: 0.68rem; line-height: 1.35;
+    white-space: pre-wrap; word-break: break-word;
+  }
+  .build-info {
+    margin-top: 22px;
+    font-size: 0.6rem;
+    color: rgba(255,255,255,0.3);
+    user-select: none;
+  }
+
+  @media (min-width: 480px) {
+    .cw-cell { width: 32px; height: 32px; font-size: 0.95rem; }
+  }
+</style>
+</head>
+<body>
+  <div id="homeScreen" class="screen-static">
+    <div class="screen-inner">
+      <a class="link-back" href="../?v=866bcdb">⬅ Trang chủ TKB Games</a>
+      <div class="brand-row">
+        <div class="brand-logo" title="TaKebong" aria-hidden="true">TK</div>
+        <div>
+          <div class="brand-name">TaKebong</div>
+          <h1 style="margin:0;">🔤 Ô chữ luyện não</h1>
+        </div>
+      </div>
+      <p class="screen-sub">Keyword dọc · chọn hàng trả lời · đúng điền &amp; khóa · sai khóa luôn. Offline.</p>
+      <div class="start-card">
+        <p><strong id="puzzleTitle">Luyện trí não</strong></p>
+        <p id="puzzleBlurb">8 hàng ngang · keyword dọc 8 chữ. Không gợi ý sẵn trong ô.</p>
+        <button id="btnStart" class="btn btn-primary" type="button" style="width:100%;">▶ Chơi</button>
+        <button id="btnContinue" class="btn btn-success hidden" type="button" style="width:100%;margin-top:8px;">▶ Tiếp tục ván dở</button>
+        <p id="progressNote" class="progress-note hidden"></p>
+      </div>
+      <button id="btnHelpHome" class="btn" type="button" style="width:100%;background:#1e3a5f;">📖 Hướng dẫn</button>
+      <div id="buildInfo" class="build-info" aria-hidden="true">Cập nhật lần cuối: 05-Dec-2026; 17:32:56 · 866bcdb</div>
+    </div>
+  </div>
+
+  <div id="app" class="app hidden">
+    <div class="topbar">
+      <button id="btnBackHome" class="btn btn-icon" type="button" aria-label="Về trang Ô chữ">⬅</button>
+      <div class="topbar-meta">
+        <div class="diff-label" id="diffLabel">Ô chữ · Luyện trí não</div>
+        <div class="stats-row">
+          <span>⏱ <span id="timerDisplay">00:00</span></span>
+          <span>✓ <span id="solvedDisplay">0</span>/<span id="totalDisplay">8</span></span>
+        </div>
+      </div>
+      <button id="btnNewGame" class="btn btn-icon" type="button" aria-label="Chơi lại">🔁</button>
+      <button id="btnHelpGame" class="btn btn-icon" type="button" aria-label="Hướng dẫn">📖</button>
+    </div>
+    <div class="message" id="message">Chọn một hàng để xem câu hỏi</div>
+    <div class="board-wrap" id="boardWrap">
+      <div class="board-frame" id="boardFrame">
+        <div class="cw-grid" id="cwGrid" aria-label="Lưới ô chữ keyword"></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="answerOverlay" class="prompt-overlay hidden">
+    <div class="win-card">
+      <h2 id="answerTitle">Câu 1</h2>
+      <p class="q-text" id="answerQuestion"></p>
+      <label class="answer-label" for="answerInput">Nhập đáp án (không dấu cách cũng được)</label>
+      <input id="answerInput" class="answer-input" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false">
+      <p id="answerFeedback" class="answer-feedback"></p>
+      <button id="btnSubmitAnswer" class="btn btn-primary" type="button">Kiểm tra</button>
+      <button id="btnCloseAnswer" class="btn" type="button">Đóng</button>
+    </div>
+  </div>
+
+  <div id="endOverlay" class="win-overlay hidden">
+    <div class="win-card">
+      <h2 id="endTitle">🎉 Hoàn thành!</h2>
+      <p id="endDetail">Bạn đã mở keyword dọc.</p>
+      <p>Thời gian: <strong id="endTime">00:00</strong></p>
+      <button id="btnViewAgain" class="btn btn-primary" type="button">👁 Xem lại</button>
+      <button id="btnPlayAgain" class="btn" type="button">Chơi lại</button>
+      <button id="btnBackFromEnd" class="btn" type="button">Về trang Ô chữ</button>
+    </div>
+  </div>
+
+  <div id="helpOverlay" class="prompt-overlay hidden">
+    <div class="win-card">
+      <h2>Hướng dẫn Ô chữ</h2>
+      <div class="help-body">
+        <p>Ô chữ kiểu <strong>keyword dọc</strong>: mỗi hàng ngang là một đáp án; một cột tô hồng xếp thành từ khóa dọc.</p>
+        <ul>
+          <li><strong>Chọn hàng</strong> (số hoặc ô) → hiện câu hỏi → nhập đáp án.</li>
+          <li><strong>Đúng</strong>: điền chữ vào hàng và <strong>khóa</strong> (✓ xanh). Không sửa lại.</li>
+          <li><strong>Sai</strong>: hàng bị <strong>khóa</strong> (✕ đỏ), <strong>không nhập lại</strong>. Không lộ đáp án.</li>
+          <li>Không có chữ gợi ý sẵn trong ô trống.</li>
+          <li>Tiến độ lưu trên máy (<code>localStorage</code>). Thắng khi mọi hàng đúng → keyword dọc hiện đủ.</li>
+          <li><strong>Xem lại</strong>: đóng popup kết thúc, giữ lưới cuối; chơi lại bằng 🔁.</li>
+          <li><strong>Ctrl+Alt+T</strong>: xem mã nguồn trong popup.</li>
+        </ul>
+      </div>
+      <button id="btnCloseHelp" class="btn btn-primary" type="button">Đóng</button>
+    </div>
+  </div>
+
+  <div id="sourceOverlay" class="prompt-overlay hidden">
+    <div class="win-card source-card">
+      <h2>Mã nguồn Ô chữ</h2>
+      <pre id="sourceView"></pre>
+      <button id="btnCloseSource" class="btn btn-primary" type="button">Đóng</button>
+    </div>
+  </div>
+
+<script>
+(function () {
+  /** Một bộ mẫu — chủ đề tự do: Luyện trí não. Keyword dọc: LUYỆNNÃO (8). */
+  const PUZZLE = {
+    id: "luyen-nao-v1",
+    title: "Luyện trí não",
+    blurb: "8 hàng ngang · keyword dọc «LUYỆNNÃO». Không gợi ý sẵn trong ô.",
+    keyword: "LUYỆNNÃO",
+    rows: [
+      {
+        answer: "LOGIC",
+        keyIndex: 0,
+        clue: "Phương pháp suy nghĩ có hệ thống, dựa trên lý lẽ (5 chữ cái Latin)."
+      },
+      {
+        answer: "TRÍTUỆ",
+        keyIndex: 4,
+        clue: "Khả năng hiểu biết và suy nghĩ của con người (2 tiếng, viết liền không dấu cách)."
+      },
+      {
+        answer: "HUYHIỆU",
+        keyIndex: 2,
+        clue: "Biểu tượng nhỏ thường đeo trên ngực áo."
+      },
+      {
+        answer: "HIỆNTẠI",
+        keyIndex: 2,
+        clue: "Thời điểm đang diễn ra ngay bây giờ."
+      },
+      {
+        answer: "NÃOBỘ",
+        keyIndex: 0,
+        clue: "Cơ quan trung ương điều khiển hoạt động thần kinh."
+      },
+      {
+        answer: "NGUYÊNLÝ",
+        keyIndex: 0,
+        clue: "Quy tắc cơ bản chi phối một hệ thống."
+      },
+      {
+        answer: "NHÃNQUAN",
+        keyIndex: 2,
+        clue: "Cách nhìn nhận, quan điểm của một người."
+      },
+      {
+        answer: "TOÁNHỌC",
+        keyIndex: 1,
+        clue: "Môn học nghiên cứu số lượng, cấu trúc và hình dạng."
+      }
+    ]
+  };
+
+  const SAVE_KEY = "crossword_save_v1_" + PUZZLE.id;
+  const ROW_COUNT = PUZZLE.rows.length;
+
+  const state = {
+    phase: "ready", // ready | playing | won | ended
+    selected: -1,
+    statuses: [], // "open" | "correct" | "wrong"
+    timerStartMs: null,
+    timerIntervalId: null,
+    elapsedSec: 0,
+    answering: false
+  };
+
+  function lettersOf(answer) {
+    return normalizeAnswer(answer).split("");
+  }
+
+  function normalizeAnswer(raw) {
+    return String(raw || "")
+      .normalize("NFC")
+      .toLocaleUpperCase("vi")
+      .replace(/[\s.\-_/]/g, "");
+  }
+
+  function formatTime(sec) {
+    const s = Math.max(0, Math.floor(sec || 0));
+    const m = Math.floor(s / 60);
+    const r = s % 60;
+    return String(m).padStart(2, "0") + ":" + String(r).padStart(2, "0");
+  }
+
+  function maxLeftPad() {
+    let m = 0;
+    PUZZLE.rows.forEach((row) => {
+      if (row.keyIndex > m) m = row.keyIndex;
+    });
+    return m;
+  }
+
+  function validatePuzzle(puzzle) {
+    const kw = lettersOf(puzzle.keyword);
+    if (kw.length < 7 || kw.length > 10) {
+      return "Keyword phải 7–10 chữ, nhận được " + kw.length;
+    }
+    if (puzzle.rows.length !== kw.length) {
+      return "Số hàng phải bằng độ dài keyword";
+    }
+    for (let i = 0; i < puzzle.rows.length; i++) {
+      const row = puzzle.rows[i];
+      const letters = lettersOf(row.answer);
+      if (row.keyIndex < 0 || row.keyIndex >= letters.length) {
+        return "Hàng " + (i + 1) + ": keyIndex ngoài phạm vi";
+      }
+      if (letters[row.keyIndex] !== kw[i]) {
+        return (
+          "Hàng " +
+          (i + 1) +
+          ": chữ khóa '" +
+          letters[row.keyIndex] +
+          "' ≠ '" +
+          kw[i] +
+          "'"
+        );
+      }
+    }
+    return null;
+  }
+
+  function countCorrect() {
+    return state.statuses.filter((s) => s === "correct").length;
+  }
+
+  function countLocked() {
+    return state.statuses.filter((s) => s === "correct" || s === "wrong").length;
+  }
+
+  function allLocked() {
+    return countLocked() === ROW_COUNT;
+  }
+
+  function stopTimer() {
+    if (state.timerIntervalId) {
+      clearInterval(state.timerIntervalId);
+      state.timerIntervalId = null;
+    }
+  }
+
+  function tickTimer() {
+    if (state.phase !== "playing" || state.timerStartMs == null) return;
+    state.elapsedSec = Math.floor((Date.now() - state.timerStartMs) / 1000);
+    document.getElementById("timerDisplay").textContent = formatTime(state.elapsedSec);
+  }
+
+  function startTimerIfNeeded() {
+    if (state.phase !== "playing") return;
+    if (state.timerStartMs != null) return;
+    state.timerStartMs = Date.now() - state.elapsedSec * 1000;
+    stopTimer();
+    state.timerIntervalId = setInterval(tickTimer, 250);
+    tickTimer();
+  }
+
+  function setMessage(text) {
+    document.getElementById("message").textContent = text || "";
+  }
+
+  function updateStats() {
+    document.getElementById("solvedDisplay").textContent = String(countCorrect());
+    document.getElementById("totalDisplay").textContent = String(ROW_COUNT);
+    document.getElementById("timerDisplay").textContent = formatTime(state.elapsedSec);
+  }
+
+  function loadSave() {
+    try {
+      const raw = localStorage.getItem(SAVE_KEY);
+      if (!raw) return null;
+      const data = JSON.parse(raw);
+      if (!data || data.puzzleId !== PUZZLE.id) return null;
+      if (!Array.isArray(data.statuses) || data.statuses.length !== ROW_COUNT) return null;
+      return data;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function saveProgress() {
+    if (state.phase === "ready") return;
+    try {
+      localStorage.setItem(
+        SAVE_KEY,
+        JSON.stringify({
+          puzzleId: PUZZLE.id,
+          statuses: state.statuses.slice(),
+          elapsedSec: state.elapsedSec,
+          phase: state.phase,
+          savedAt: new Date().toISOString()
+        })
+      );
+    } catch (e) {
+      /* ignore quota */
+    }
+  }
+
+  function clearSave() {
+    try {
+      localStorage.removeItem(SAVE_KEY);
+    } catch (e) {}
+  }
+
+  function refreshHomeProgress() {
+    const data = loadSave();
+    const note = document.getElementById("progressNote");
+    const btnContinue = document.getElementById("btnContinue");
+    if (!data || data.phase === "won" || data.phase === "ended") {
+      note.classList.add("hidden");
+      btnContinue.classList.add("hidden");
+      return;
+    }
+    const ok = (data.statuses || []).filter((s) => s === "correct").length;
+    const locked = (data.statuses || []).filter((s) => s === "correct" || s === "wrong").length;
+    note.textContent =
+      "Ván dở: " + ok + "/" + ROW_COUNT + " đúng · " + locked + " hàng đã khóa · " + formatTime(data.elapsedSec || 0);
+    note.classList.remove("hidden");
+    btnContinue.classList.remove("hidden");
+  }
+
+  function renderBoard() {
+    const grid = document.getElementById("cwGrid");
+    const pad = maxLeftPad();
+    let html = "";
+    for (let i = 0; i < ROW_COUNT; i++) {
+      const row = PUZZLE.rows[i];
+      const letters = lettersOf(row.answer);
+      const status = state.statuses[i];
+      const leftPad = pad - row.keyIndex;
+      const classes = ["cw-row"];
+      if (i === state.selected) classes.push("selected");
+      if (status !== "open") classes.push("locked");
+
+      let statusIcon = "";
+      let statusClass = "cw-status";
+      if (status === "correct") {
+        statusIcon = "✓";
+        statusClass += " ok";
+      } else if (status === "wrong") {
+        statusIcon = "✕";
+        statusClass += " bad";
+      }
+
+      html +=
+        '<div class="' +
+        classes.join(" ") +
+        '" data-row="' +
+        i +
+        '" role="button" tabindex="0" aria-label="Hàng ' +
+        (i + 1) +
+        '">';
+      html += '<span class="cw-num">' + (i + 1) + "</span>";
+      html += '<div class="cw-cells" style="margin-left:' + leftPad * 31 + 'px">';
+      for (let c = 0; c < letters.length; c++) {
+        const isKey = c === row.keyIndex;
+        const show = status === "correct" ? letters[c] : "";
+        html +=
+          '<span class="cw-cell' +
+          (isKey ? " key" : "") +
+          (show ? " filled" : "") +
+          '">' +
+          show +
+          "</span>";
+      }
+      html += "</div>";
+      html += '<span class="' + statusClass + '">' + statusIcon + "</span>";
+      html += "</div>";
+    }
+    grid.innerHTML = html;
+    updateStats();
+  }
+
+  function resetState(fromSave) {
+    stopTimer();
+    if (fromSave) {
+      state.statuses = fromSave.statuses.map((s) =>
+        s === "correct" || s === "wrong" ? s : "open"
+      );
+      state.elapsedSec = Math.max(0, Number(fromSave.elapsedSec) || 0);
+      state.phase =
+        fromSave.phase === "won" || fromSave.phase === "ended"
+          ? fromSave.phase
+          : "playing";
+    } else {
+      state.statuses = Array.from({ length: ROW_COUNT }, () => "open");
+      state.elapsedSec = 0;
+      state.phase = "playing";
+    }
+    state.selected = -1;
+    state.timerStartMs = null;
+    state.answering = false;
+    if (state.phase === "playing" && !allLocked()) {
+      startTimerIfNeeded();
+    }
+    setMessage(
+      state.phase === "won"
+        ? "Đã thắng — nhấn 🔁 để chơi ván mới"
+        : state.phase === "ended"
+          ? "Đã khóa hết hàng — nhấn 🔁 để chơi lại"
+          : "Chọn một hàng để xem câu hỏi"
+    );
+    renderBoard();
+  }
+
+  function showHome() {
+    stopTimer();
+    document.getElementById("app").classList.add("hidden");
+    document.getElementById("homeScreen").classList.remove("hidden");
+    document.getElementById("endOverlay").classList.add("hidden");
+    document.getElementById("answerOverlay").classList.add("hidden");
+    document.body.classList.remove("game-lock");
+    refreshHomeProgress();
+  }
+
+  function showGame(continueSave) {
+    document.getElementById("homeScreen").classList.add("hidden");
+    document.getElementById("app").classList.remove("hidden");
+    document.getElementById("endOverlay").classList.add("hidden");
+    document.body.classList.add("game-lock");
+    if (continueSave) resetState(loadSave());
+    else {
+      clearSave();
+      resetState(null);
+      saveProgress();
+    }
+  }
+
+  function openAnswer(rowIndex) {
+    if (state.phase !== "playing") return;
+    if (rowIndex < 0 || rowIndex >= ROW_COUNT) return;
+    if (state.statuses[rowIndex] !== "open") {
+      setMessage(
+        state.statuses[rowIndex] === "correct"
+          ? "Hàng " + (rowIndex + 1) + " đã đúng và bị khóa"
+          : "Hàng " + (rowIndex + 1) + " đã sai và không nhập lại được"
+      );
+      return;
+    }
+    state.selected = rowIndex;
+    state.answering = true;
+    renderBoard();
+    document.getElementById("answerTitle").textContent = "Câu " + (rowIndex + 1);
+    document.getElementById("answerQuestion").textContent = PUZZLE.rows[rowIndex].clue;
+    document.getElementById("answerFeedback").textContent = "";
+    document.getElementById("answerFeedback").className = "answer-feedback";
+    const input = document.getElementById("answerInput");
+    input.value = "";
+    input.disabled = false;
+    document.getElementById("btnSubmitAnswer").disabled = false;
+    document.getElementById("answerOverlay").classList.remove("hidden");
+    setTimeout(() => input.focus(), 30);
+  }
+
+  function closeAnswer() {
+    document.getElementById("answerOverlay").classList.add("hidden");
+    state.answering = false;
+  }
+
+  function submitAnswer() {
+    if (!state.answering || state.phase !== "playing") return;
+    const i = state.selected;
+    if (i < 0 || state.statuses[i] !== "open") return;
+    const input = document.getElementById("answerInput");
+    const guess = normalizeAnswer(input.value);
+    const expected = normalizeAnswer(PUZZLE.rows[i].answer);
+    const feedback = document.getElementById("answerFeedback");
+    if (!guess) {
+      feedback.textContent = "Hãy nhập đáp án.";
+      feedback.className = "answer-feedback bad";
+      return;
+    }
+    input.disabled = true;
+    document.getElementById("btnSubmitAnswer").disabled = true;
+    if (guess === expected) {
+      state.statuses[i] = "correct";
+      feedback.textContent = "Đúng! Hàng đã khóa.";
+      feedback.className = "answer-feedback ok";
+      setMessage("Hàng " + (i + 1) + " đúng ✓");
+    } else {
+      state.statuses[i] = "wrong";
+      feedback.textContent = "Sai — hàng bị khóa, không nhập lại.";
+      feedback.className = "answer-feedback bad";
+      setMessage("Hàng " + (i + 1) + " sai ✕ — không nhập lại");
+    }
+    saveProgress();
+    renderBoard();
+    setTimeout(() => {
+      closeAnswer();
+      maybeFinish();
+    }, 650);
+  }
+
+  function maybeFinish() {
+    if (!allLocked() || state.phase !== "playing") return;
+    stopTimer();
+    tickTimer();
+    const ok = countCorrect();
+    if (ok === ROW_COUNT) {
+      state.phase = "won";
+      document.getElementById("endTitle").textContent = "🎉 Hoàn thành!";
+      document.getElementById("endDetail").textContent =
+        "Bạn đã mở keyword dọc «" + PUZZLE.keyword + "».";
+    } else {
+      state.phase = "ended";
+      document.getElementById("endTitle").textContent = "Kết thúc";
+      document.getElementById("endDetail").textContent =
+        "Đúng " + ok + "/" + ROW_COUNT + " hàng. Keyword chưa mở đủ — không nhập lại hàng sai.";
+    }
+    document.getElementById("endTime").textContent = formatTime(state.elapsedSec);
+    document.getElementById("endOverlay").classList.remove("hidden");
+    saveProgress();
+  }
+
+  function openHelp() {
+    document.getElementById("helpOverlay").classList.remove("hidden");
+  }
+  function closeHelp() {
+    document.getElementById("helpOverlay").classList.add("hidden");
+  }
+  function openSource() {
+    const pre = document.getElementById("sourceView");
+    if (!pre.dataset.loaded) {
+      pre.textContent = document.documentElement.outerHTML;
+      pre.dataset.loaded = "1";
+    }
+    document.getElementById("sourceOverlay").classList.remove("hidden");
+  }
+  function closeSource() {
+    document.getElementById("sourceOverlay").classList.add("hidden");
+  }
+
+  function bindGrid() {
+    const grid = document.getElementById("cwGrid");
+    grid.addEventListener("click", (e) => {
+      const rowEl = e.target.closest(".cw-row");
+      if (!rowEl) return;
+      openAnswer(Number(rowEl.dataset.row));
+    });
+    grid.addEventListener("keydown", (e) => {
+      if (e.key !== "Enter" && e.key !== " ") return;
+      const rowEl = e.target.closest(".cw-row");
+      if (!rowEl) return;
+      e.preventDefault();
+      openAnswer(Number(rowEl.dataset.row));
+    });
+  }
+
+  // Home copy
+  document.getElementById("puzzleTitle").textContent = PUZZLE.title;
+  document.getElementById("puzzleBlurb").textContent = PUZZLE.blurb;
+  document.getElementById("diffLabel").textContent = "Ô chữ · " + PUZZLE.title;
+
+  const puzzleError = validatePuzzle(PUZZLE);
+  if (puzzleError) {
+    console.error("Puzzle invalid:", puzzleError);
+    setMessage("Lỗi bộ đề: " + puzzleError);
+  }
+
+  document.getElementById("btnStart").addEventListener("click", () => showGame(false));
+  document.getElementById("btnContinue").addEventListener("click", () => showGame(true));
+  document.getElementById("btnBackHome").addEventListener("click", () => {
+    saveProgress();
+    showHome();
+  });
+  document.getElementById("btnNewGame").addEventListener("click", () => {
+    clearSave();
+    resetState(null);
+    saveProgress();
+  });
+  document.getElementById("btnViewAgain").addEventListener("click", () => {
+    document.getElementById("endOverlay").classList.add("hidden");
+    setMessage(
+      state.phase === "won"
+        ? "Đang xem lại — nhấn 🔁 để chơi ván mới"
+        : "Đang xem lại kết quả — nhấn 🔁 để chơi ván mới"
+    );
+  });
+  document.getElementById("btnPlayAgain").addEventListener("click", () => {
+    document.getElementById("endOverlay").classList.add("hidden");
+    clearSave();
+    resetState(null);
+    saveProgress();
+  });
+  document.getElementById("btnBackFromEnd").addEventListener("click", showHome);
+  document.getElementById("btnHelpHome").addEventListener("click", openHelp);
+  document.getElementById("btnHelpGame").addEventListener("click", openHelp);
+  document.getElementById("btnCloseHelp").addEventListener("click", closeHelp);
+  document.getElementById("btnCloseSource").addEventListener("click", closeSource);
+  document.getElementById("btnCloseAnswer").addEventListener("click", closeAnswer);
+  document.getElementById("btnSubmitAnswer").addEventListener("click", submitAnswer);
+  document.getElementById("answerInput").addEventListener("keydown", (e) => {
+    if (e.key === "Enter") {
+      e.preventDefault();
+      submitAnswer();
+    }
+  });
+
+  document.addEventListener("keydown", (e) => {
+    if (e.ctrlKey && e.altKey && (e.key === "t" || e.key === "T")) {
+      e.preventDefault();
+      if (document.getElementById("sourceOverlay").classList.contains("hidden")) openSource();
+      else closeSource();
+    }
+  });
+
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) {
+      if (state.phase === "playing" && state.timerStartMs != null) {
+        state.elapsedSec = Math.floor((Date.now() - state.timerStartMs) / 1000);
+        stopTimer();
+        saveProgress();
+      }
+    } else if (state.phase === "playing" && state.timerStartMs != null) {
+      state.timerStartMs = Date.now() - state.elapsedSec * 1000;
+      stopTimer();
+      state.timerIntervalId = setInterval(tickTimer, 250);
+      tickTimer();
+    }
+  });
+
+  bindGrid();
+  refreshHomeProgress();
+
+  window.__crosswordTest = {
+    PUZZLE,
+    SAVE_KEY,
+    ROW_COUNT,
+    getState: () => state,
+    normalizeAnswer,
+    lettersOf,
+    validatePuzzle,
+    maxLeftPad,
+    countCorrect,
+    countLocked,
+    allLocked,
+    formatTime,
+    loadSave,
+    saveProgress,
+    clearSave,
+    resetState,
+    showGame,
+    showHome,
+    openAnswer,
+    closeAnswer,
+    submitAnswer,
+    maybeFinish,
+    renderBoard
+  };
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,13 @@
+{
+  "name": "crossword-tests",
+  "private": true,
+  "version": "1.0.0",
+  "scripts": {
+    "test:logic": "node test-logic.js",
+    "test:ui": "node test-ui.spec.js",
+    "test": "npm run test:logic && npm run test:ui"
+  },
+  "devDependencies": {
+    "playwright": "^1.48.0"
+  }
+}
