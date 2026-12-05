@@ -40,6 +40,25 @@ async function main() {
   );
   await assert("loads on difficulty select screen", selectVisible);
 
+  const diffKeys = await page.evaluate(() =>
+    Array.from(document.querySelectorAll(".diff-pick-btn")).map((b) => b.dataset.diff)
+  );
+  await assert(
+    "only two difficulties: easy + hard (no medium/5×5/10×10)",
+    diffKeys.length === 2 && diffKeys.includes("easy") && diffKeys.includes("hard") && !diffKeys.includes("medium"),
+    `keys=${JSON.stringify(diffKeys)}`
+  );
+
+  const labels = await page.evaluate(() => ({
+    easy: document.querySelector('.diff-pick-btn[data-diff="easy"]').textContent.replace(/\s+/g, " ").trim(),
+    hard: document.querySelector('.diff-pick-btn[data-diff="hard"]').textContent.replace(/\s+/g, " ").trim(),
+  }));
+  await assert(
+    "UI labels show 15×15 and 20×20",
+    /15\s*[×x]\s*15/i.test(labels.easy) && /20\s*[×x]\s*20/i.test(labels.hard),
+    JSON.stringify(labels)
+  );
+
   await page.click("#btnHelpSelect");
   const helpOpen = await page.evaluate(
     () => !document.getElementById("helpOverlay").classList.contains("hidden")
@@ -49,17 +68,17 @@ async function main() {
 
   const colors = await page.evaluate(() => {
     const read = (d) => getComputedStyle(document.querySelector(`.diff-pick-btn[data-diff="${d}"]`)).borderTopColor;
-    return { easy: read("easy"), medium: read("medium"), hard: read("hard") };
+    return { easy: read("easy"), hard: read("hard") };
   });
   await assert(
     "difficulty buttons have distinct colors",
-    colors.easy !== colors.medium && colors.medium !== colors.hard,
+    colors.easy !== colors.hard,
     JSON.stringify(colors)
   );
 
   await startFresh(page, "easy");
   let cellCount = await page.evaluate(() => document.querySelectorAll("td.cell").length);
-  await assert("easy starts 5×5 game", cellCount === 25, `cells=${cellCount}`);
+  await assert("easy starts 15×15 game", cellCount === 225, `cells=${cellCount}`);
   await assert("timer starts at 00:00", (await page.textContent("#timerDisplay")) === "00:00");
 
   await page.click("td.cell[data-row='0'][data-col='0']");
@@ -84,16 +103,10 @@ async function main() {
   });
   await assert("erase mode clears cell", erased);
 
-  // Medium / hard sizes
-  await page.click("#btnBackToSelect");
-  await startFresh(page, "medium");
-  cellCount = await page.evaluate(() => document.querySelectorAll("td.cell").length);
-  await assert("medium starts 10×10", cellCount === 100, `cells=${cellCount}`);
-
   await page.click("#btnBackToSelect");
   await startFresh(page, "hard");
   cellCount = await page.evaluate(() => document.querySelectorAll("td.cell").length);
-  await assert("hard starts 15×15", cellCount === 225, `cells=${cellCount}`);
+  await assert("hard starts 20×20", cellCount === 400, `cells=${cellCount}`);
 
   // Win path on easy
   await page.click("#btnBackToSelect");
@@ -111,26 +124,42 @@ async function main() {
   );
   await assert("back from win returns to select screen", backSelect);
 
-  // Save / resume: paint one cell, leave, continue
-  await startFresh(page, "medium");
+  // Save / resume on hard (20×20) with v2 key
+  await startFresh(page, "hard");
   await page.click("#btnModePaint");
-  await page.click("td.cell[data-row='1'][data-col='1']");
+  await page.click("td.cell[data-row='2'][data-col='2']");
   await page.waitForTimeout(50);
+  const saveKey = await page.evaluate(() => {
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (k && k.indexOf("nonogram_save_") === 0) return k;
+    }
+    return null;
+  });
+  await assert(
+    "save uses v2 key prefix (nonogram_save_v2_)",
+    !!saveKey && saveKey.indexOf("nonogram_save_v2_") === 0,
+    `key=${saveKey}`
+  );
   await page.click("#btnBackToSelect");
   const badgeVisible = await page.evaluate(
-    () => !document.querySelector('.diff-pick-btn[data-diff="medium"] .diff-pick-badge').classList.contains("hidden")
+    () => !document.querySelector('.diff-pick-btn[data-diff="hard"] .diff-pick-badge').classList.contains("hidden")
   );
-  await assert("in-progress badge shows after leaving a started game", badgeVisible);
-  await page.click('.diff-pick-btn[data-diff="medium"]');
+  await assert("in-progress badge shows after leaving a started hard game", badgeVisible);
+  await page.click('.diff-pick-btn[data-diff="hard"]');
   await page.waitForTimeout(40);
   await page.click("#btnContinueSaved");
   await page.waitForTimeout(40);
   const resumedFilled = await page.evaluate(() =>
-    document.querySelector("td.cell[data-row='1'][data-col='1']").classList.contains("filled")
+    document.querySelector("td.cell[data-row='2'][data-col='2']").classList.contains("filled")
   );
-  await assert("continue resumes painted cell", resumedFilled);
+  const resumedCount = await page.evaluate(() => document.querySelectorAll("td.cell").length);
+  await assert(
+    "continue resumes painted cell on 20×20",
+    resumedFilled && resumedCount === 400,
+    `filled=${resumedFilled} cells=${resumedCount}`
+  );
 
-  // Hub link exists on select
   const hubHref = await page.getAttribute("a.link-back", "href");
   await assert("select screen links back to hub ../", hubHref === "../", `href=${hubHref}`);
 
