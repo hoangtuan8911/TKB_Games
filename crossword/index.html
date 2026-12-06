@@ -571,12 +571,41 @@
       .trim();
   }
 
+  /**
+   * Reject intra-word spaces relative to expected token structure.
+   * OK: compact, or spaces only on expected word/tiếng boundaries.
+   * Wrong-letter guesses with normal word spaces are allowed through
+   * (answer equality reports "Sai") so e.g. «HÀNH QUÂN» vs «HẢI QUÂN»
+   * is not mislabeled as invalid whitespace.
+   */
   function hasValidSpacing(raw, expected) {
-    const guessSpaced = spacedNormalized(raw);
+    const guessSpaced = spacedNormalized(String(raw || "").trim());
     const expectedSpaced = spacedNormalized(expected);
     if (!guessSpaced) return false;
-    if (!guessSpaced.includes(" ")) return true;
-    return guessSpaced === expectedSpaced;
+    if (!guessSpaced.includes(" ")) return true; // compact always OK
+
+    const guessCompact = guessSpaced.replace(/ /g, "");
+    const expectedCompact = expectedSpaced.replace(/ /g, "");
+    // Different letters → do not police spacing; let equality fail as "Sai".
+    if (guessCompact !== expectedCompact) return true;
+
+    // Same letters: every space must land on an expected token boundary.
+    const tokens = expectedSpaced.split(" ").filter(Boolean);
+    const boundaries = new Set();
+    let offset = 0;
+    for (let t = 0; t < tokens.length - 1; t++) {
+      offset += tokens[t].length;
+      boundaries.add(offset);
+    }
+    let pos = 0;
+    for (let i = 0; i < guessSpaced.length; i++) {
+      if (guessSpaced[i] === " ") {
+        if (!boundaries.has(pos)) return false;
+      } else {
+        pos++;
+      }
+    }
+    return true;
   }
 
   function computeScore(statuses) {
@@ -1110,7 +1139,7 @@
     const i = state.selected;
     if (i < 0 || state.statuses[i] !== "open") return;
     const input = document.getElementById("answerInput");
-    const raw = input.value;
+    const raw = String(input.value || "").trim();
     const expected = PUZZLE.rows[i].answer;
     const feedback = document.getElementById("answerFeedback");
     if (!normalizeAnswer(raw)) {
@@ -1150,7 +1179,7 @@
   function submitKeywordGuess() {
     if (!state.guessingKeyword || state.phase !== "playing") return;
     const input = document.getElementById("keywordInput");
-    const raw = input.value;
+    const raw = String(input.value || "").trim();
     const expected = PUZZLE.keyword;
     const feedback = document.getElementById("keywordFeedback");
     if (!normalizeAnswer(raw)) {

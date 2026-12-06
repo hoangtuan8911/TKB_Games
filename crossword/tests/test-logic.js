@@ -38,12 +38,33 @@ function spacedNormalized(raw) {
     .trim();
 }
 
+/** Mirror index.html: token-boundary spacing; wrong letters skip spacing police. */
 function hasValidSpacing(raw, expected) {
-  const guessSpaced = spacedNormalized(raw);
+  const guessSpaced = spacedNormalized(String(raw || "").trim());
   const expectedSpaced = spacedNormalized(expected);
   if (!guessSpaced) return false;
   if (!guessSpaced.includes(" ")) return true;
-  return guessSpaced === expectedSpaced;
+
+  const guessCompact = guessSpaced.replace(/ /g, "");
+  const expectedCompact = expectedSpaced.replace(/ /g, "");
+  if (guessCompact !== expectedCompact) return true;
+
+  const tokens = expectedSpaced.split(" ").filter(Boolean);
+  const boundaries = new Set();
+  let offset = 0;
+  for (let t = 0; t < tokens.length - 1; t++) {
+    offset += tokens[t].length;
+    boundaries.add(offset);
+  }
+  let pos = 0;
+  for (let i = 0; i < guessSpaced.length; i++) {
+    if (guessSpaced[i] === " ") {
+      if (!boundaries.has(pos)) return false;
+    } else {
+      pos++;
+    }
+  }
+  return true;
 }
 
 function validatePuzzle(puzzle) {
@@ -228,6 +249,29 @@ assert("T O QUOC rejected", !hasValidSpacing("T O QUOC", "TỔ QUỐC"));
 assert(
   "space inside single-word expected rejected",
   !hasValidSpacing("LO GIC", "LOGIC")
+);
+
+// Bug: normal word spaces must not be labeled «Khoảng trắng không hợp lệ»
+// when letter content differs (e.g. «HÀNH QUÂN» vs «HẢI QUÂN»).
+assert(
+  "HÀNH QUÂN spacing OK vs HẢI QUÂN (wrong letters → spacing pass)",
+  hasValidSpacing("HÀNH QUÂN", "HẢI QUÂN")
+);
+assert(
+  "HÀNH QUÂN still wrong vs HẢI QUÂN after normalize",
+  normalizeAnswer("HÀNH QUÂN") !== normalizeAnswer("HẢI QUÂN")
+);
+assert(
+  "HÀNH QUÂN exact match spacing OK",
+  hasValidSpacing("HÀNH QUÂN", "HÀNH QUÂN")
+);
+assert(
+  " trim + multi-space HÀNH QUÂN OK",
+  hasValidSpacing("  HÀNH   QUÂN  ", "HÀNH QUÂN")
+);
+assert(
+  "partial token spaces OK (HO CHIMINH)",
+  hasValidSpacing("HO CHIMINH", "HỒ CHÍ MINH")
 );
 
 const VARIANT_CASES = [
