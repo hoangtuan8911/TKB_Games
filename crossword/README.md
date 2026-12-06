@@ -10,9 +10,9 @@ GitHub Pages: `…/TKB_Games/crossword/`
 - **~200 bộ đề** offline, **nhiều chủ đề**; mỗi ván **random**, tránh **20 id gần nhất** (`localStorage` key `crossword_recent_v3`)
 - Mỗi bộ **8–10 hàng** ngang + keyword dọc
 - **Ẩn chữ keyword trên lưới** lúc chơi; **gợi ý keyword** (câu hỏi + ô trống) **phía trên** bảng
-- Chọn hàng → câu hỏi → nhập đáp án · **10 điểm / hàng đúng**
-- **Đoán keyword** (kể cả khi 0 hàng đúng): đúng → thắng ngay, điểm = `10×(đúng + chưa mở)`; sai → thua + lộ đáp án
-- Chuẩn hóa: bỏ dấu; cách giữa tiếng OK; tách giữa chữ cái → từ chối
+- Chọn hàng → câu hỏi → nhập **từng ô chữ** (N = độ dài đáp án bỏ khoảng trắng); gõ sang ô tiếp, Backspace về ô trước · **10 điểm / hàng đúng**
+- **Đoán keyword** (cùng UI ô chữ): đúng → thắng ngay, điểm = `10×(đúng + chưa mở)`; sai → thua + lộ đáp án
+- Chuẩn hóa khi kiểm tra: bỏ dấu (Telex/có dấu OK); không cần gõ khoảng trắng
 - **Thắng** cũng lộ hàng sai + chưa điền; **Xem lại**: bấm hàng → câu hỏi + đáp án xanh
 - Tiến độ: `crossword_save_v3_*`
 

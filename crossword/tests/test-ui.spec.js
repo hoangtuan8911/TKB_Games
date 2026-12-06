@@ -21,6 +21,17 @@ async function assert(name, cond, detail) {
   }
 }
 
+/** Fill per-letter cells (spaces ignored); matches displayLetters length. */
+async function fillCells(page, hostSelector, text) {
+  await page.evaluate(
+    ({ sel, t }) => {
+      const host = document.querySelector(sel);
+      window.__crosswordTest.fillLetterCells(host, t);
+    },
+    { sel: hostSelector, t: text }
+  );
+}
+
 (async () => {
   console.log("Crossword UI tests (v3 + 200 packs)");
   if (!fs.existsSync(htmlPath)) {
@@ -143,17 +154,49 @@ async function assert(name, cond, detail) {
   await page.click("#btnCloseKeyword");
 
   await page.locator('.cw-row[data-row="0"]').click();
-  await page.fill("#answerInput", "T O QUOC");
-  await page.click("#btnSubmitAnswer");
-  await page.waitForTimeout(200);
-  const statusAfterBadSpace = await page.evaluate(() => window.__crosswordTest.getState().statuses[0]);
-  await assert("intra-word space does not lock row", statusAfterBadSpace === "open", statusAfterBadSpace);
-  const fbSpace = await page.locator("#answerFeedback").textContent();
-  await assert("intra-word space shows reject message", /khoảng trắng/i.test(fbSpace || ""), fbSpace);
+  const answerCellCount = await page.locator("#answerCells .letter-cell").count();
+  await assert("row 0 answer has 6 letter cells", answerCellCount === 6, String(answerCellCount));
+  await page.locator("#answerCells .letter-cell").nth(0).click();
+  await page.keyboard.type("ab");
+  const afterType = await page.evaluate(() => {
+    const cells = Array.from(document.querySelectorAll("#answerCells .letter-cell"));
+    return {
+      vals: cells.map((el) => el.value),
+      focus: document.activeElement && document.activeElement.dataset.index
+    };
+  });
+  await assert("typing fills cell 0 then 1", afterType.vals[0] === "A" && afterType.vals[1] === "B", JSON.stringify(afterType));
+  await assert("typing advances focus to cell 2", afterType.focus === "2", afterType.focus);
+  await page.keyboard.press("Backspace");
+  const afterBs = await page.evaluate(() => {
+    const cells = Array.from(document.querySelectorAll("#answerCells .letter-cell"));
+    return {
+      vals: cells.map((el) => el.value),
+      focus: document.activeElement && document.activeElement.dataset.index
+    };
+  });
+  await assert("backspace clears previous cell", afterBs.vals[0] === "A" && afterBs.vals[1] === "", JSON.stringify(afterBs));
+  await assert("backspace moves focus to previous", afterBs.focus === "1", afterBs.focus);
+  // Accented letter still accepted on check path (normalize)
+  await fillCells(page, "#answerCells", "TỔQUỐC");
+  const accentRaw = await page.evaluate(() =>
+    window.__crosswordTest.readLetterCells(document.getElementById("answerCells"))
+  );
+  await assert("accented fill keeps letters for check", /TỔQUỐC/i.test(accentRaw.replace(/\s/g, "")), accentRaw);
   await page.click("#btnCloseAnswer");
 
   await page.locator('.cw-row[data-row="0"]').click();
-  await page.fill("#answerInput", "SAI");
+  await fillCells(page, "#answerCells", "TO");
+  await page.click("#btnSubmitAnswer");
+  await page.waitForTimeout(200);
+  const statusAfterPartial = await page.evaluate(() => window.__crosswordTest.getState().statuses[0]);
+  await assert("partial cells do not lock row", statusAfterPartial === "open", statusAfterPartial);
+  const fbPartial = await page.locator("#answerFeedback").textContent();
+  await assert("partial shows fill-all message", /điền đủ/i.test(fbPartial || ""), fbPartial);
+  await page.click("#btnCloseAnswer");
+
+  await page.locator('.cw-row[data-row="0"]').click();
+  await fillCells(page, "#answerCells", "SAIROX");
   await page.click("#btnSubmitAnswer");
   await page.waitForTimeout(750);
   const status0 = await page.evaluate(() => window.__crosswordTest.getState().statuses[0]);
@@ -166,7 +209,9 @@ async function assert(name, cond, detail) {
   await assert("locked wrong row cannot re-open answer", answerStillHidden);
 
   await page.locator('.cw-row[data-row="3"]').click();
-  await page.fill("#answerInput", "mien nam");
+  const row3Cells = await page.locator("#answerCells .letter-cell").count();
+  await assert("row 3 answer has 7 letter cells", row3Cells === 7, String(row3Cells));
+  await fillCells(page, "#answerCells", "mien nam");
   await page.click("#btnSubmitAnswer");
   await page.waitForTimeout(750);
   const status3 = await page.evaluate(() => window.__crosswordTest.getState().statuses[3]);
@@ -205,7 +250,9 @@ async function assert(name, cond, detail) {
   await assert("wrong row not revealed during play", revealedWhilePlaying === 0, String(revealedWhilePlaying));
 
   await page.click("#btnGuessKeyword");
-  await page.fill("#keywordInput", "SAIROI");
+  const kwCellCount = await page.locator("#keywordCells .letter-cell").count();
+  await assert("keyword guess has 9 letter cells", kwCellCount === 9, String(kwCellCount));
+  await fillCells(page, "#keywordCells", "SAIROIXYZ");
   await page.click("#btnSubmitKeyword");
   await page.waitForTimeout(900);
   const afterBadKw = await page.evaluate(() => {
@@ -232,7 +279,7 @@ async function assert(name, cond, detail) {
   });
 
   await page.click("#btnGuessKeyword");
-  await page.fill("#keywordInput", "thong nhat");
+  await fillCells(page, "#keywordCells", "thong nhat");
   await page.click("#btnSubmitKeyword");
   await page.waitForTimeout(900);
   const afterGoodKw = await page.evaluate(() => {
@@ -270,7 +317,7 @@ async function assert(name, cond, detail) {
   const reviewColor = await page.locator("#reviewAnswer").evaluate((el) => getComputedStyle(el).color);
   await assert("review answer is green-ish", /74,\s*222,\s*128|4ade80/i.test(reviewColor) || reviewColor.includes("128"), reviewColor);
   const qText = await page.locator("#answerQuestion").textContent();
-  await assert("review shows question", /kinh đô/i.test(qText || ""), qText);
+  await assert("review shows question", /kinh thành|kinh đô/i.test(qText || ""), qText);
   await page.click("#btnCloseAnswer");
 
   await page.click("#btnNewGame");
@@ -301,7 +348,7 @@ async function assert(name, cond, detail) {
   await assert("cancel keeps playing", stillPlaying === "playing", stillPlaying);
 
   await page.locator('.cw-row[data-row="8"]').click();
-  await page.fill("#answerInput", "TU DO");
+  await fillCells(page, "#answerCells", "TU DO");
   await page.click("#btnSubmitAnswer");
   await page.waitForTimeout(750);
 

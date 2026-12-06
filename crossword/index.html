@@ -305,19 +305,35 @@
   .help-body li { margin: 0.35rem 0; }
 
   .answer-label { display: block; font-size: 0.8rem; color: #c7d2fe; margin: 8px 0 6px; }
-  .answer-input {
-    width: 100%;
-    border: 2px solid rgba(255,255,255,0.18);
-    border-radius: 10px;
-    background: rgba(15,23,42,0.45);
+  .letter-cells {
+    display: flex; flex-wrap: wrap; justify-content: center; gap: 5px;
+    margin: 2px 0 4px;
+  }
+  .letter-cell {
+    width: 2rem; height: 2.35rem;
+    border: 2px solid rgba(255,255,255,0.28);
+    border-radius: 8px;
+    background: rgba(15,23,42,0.5);
     color: #fff;
     font-size: 1.05rem;
-    font-weight: 700;
-    letter-spacing: 0.04em;
-    padding: 10px 12px;
+    font-weight: 800;
+    text-align: center;
     text-transform: uppercase;
+    padding: 0;
+    caret-color: #a5b4fc;
   }
-  .answer-input:focus { outline: none; border-color: #a5b4fc; }
+  .letter-cell:focus {
+    outline: none;
+    border-color: #a5b4fc;
+    box-shadow: 0 0 0 2px rgba(165,180,252,0.35);
+  }
+  .letter-cell:disabled {
+    opacity: 0.7;
+    cursor: not-allowed;
+  }
+  @media (max-width: 420px) {
+    .letter-cell { width: 1.75rem; height: 2.1rem; font-size: 0.95rem; }
+  }
   .answer-feedback {
     min-height: 1.2em; margin: 8px 0 0;
     font-size: 0.85rem; font-weight: 700;
@@ -417,8 +433,8 @@
       <h2 id="answerTitle">Câu 1</h2>
       <p class="q-text" id="answerQuestion"></p>
       <div id="answerPlayBlock">
-        <label class="answer-label" for="answerInput">Nhập đáp án (không dấu OK; cách giữa tiếng OK; không tách giữa chữ cái)</label>
-        <input id="answerInput" class="answer-input" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false">
+        <p class="answer-label" id="answerCellsLabel">Nhập từng chữ (không dấu OK; Telex/dấu OK khi kiểm tra)</p>
+        <div id="answerCells" class="letter-cells" role="group" aria-labelledby="answerCellsLabel"></div>
         <p id="answerFeedback" class="answer-feedback"></p>
         <button id="btnSubmitAnswer" class="btn btn-primary" type="button">Kiểm tra</button>
       </div>
@@ -434,8 +450,8 @@
     <div class="win-card">
       <h2>Đoán keyword dọc</h2>
       <p class="q-text">Đoán đúng → thắng ngay (không cần hết hàng). Sai → thua và lộ đáp án. Có thể đoán khi còn 0 hàng đúng.</p>
-      <label class="answer-label" for="keywordInput">Keyword (không dấu OK; cách giữa tiếng OK)</label>
-      <input id="keywordInput" class="answer-input" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false">
+      <p class="answer-label" id="keywordCellsLabel">Keyword — từng chữ (không dấu OK; Telex/dấu OK khi kiểm tra)</p>
+      <div id="keywordCells" class="letter-cells" role="group" aria-labelledby="keywordCellsLabel"></div>
       <p id="keywordFeedback" class="answer-feedback"></p>
       <button id="btnSubmitKeyword" class="btn btn-keyword" type="button">Đoán</button>
       <button id="btnCloseKeyword" class="btn" type="button">Đóng</button>
@@ -473,10 +489,10 @@
         <p>Ô chữ kiểu <strong>keyword dọc</strong>: mỗi hàng ngang là một đáp án; cột hồng tạo từ khóa dọc. <strong>Chữ keyword ẩn trên lưới</strong> — gợi ý keyword nằm <strong>phía trên</strong> bảng.</p>
         <ul>
           <li>Chọn <strong>chủ đề</strong> trên trang chủ (≥5 bộ, mỗi bộ 8–10 hàng).</li>
-          <li><strong>Chọn hàng</strong> → câu hỏi → nhập đáp án. Mỗi hàng đúng: <strong>10 điểm</strong>.</li>
+          <li><strong>Chọn hàng</strong> → câu hỏi → nhập <strong>từng ô chữ</strong> (N = độ dài đáp án bỏ khoảng trắng). Gõ sang ô tiếp; Backspace về ô trước. Mỗi hàng đúng: <strong>10 điểm</strong>.</li>
           <li><strong>Đúng</strong>: điền chữ + khóa (✓). <strong>Sai</strong>: khóa (✕), không nhập lại; lúc chơi chưa lộ đáp án hàng.</li>
-          <li><strong>Đoán keyword</strong> (kể cả khi 0 hàng đúng): đúng → thắng ngay, điểm = 10×(hàng đúng + hàng chưa mở). Sai → thua + lộ đáp án.</li>
-          <li>Chuẩn hóa: bỏ dấu; cách <em>giữa các tiếng</em> OK. Tách giữa chữ cái trong tiếng → từ chối.</li>
+          <li><strong>Đoán keyword</strong> (cùng kiểu ô chữ): đúng → thắng ngay, điểm = 10×(hàng đúng + hàng chưa mở). Sai → thua + lộ đáp án.</li>
+          <li>Chuẩn hóa khi kiểm tra: bỏ dấu (Telex/có dấu đều OK). Không cần gõ khoảng trắng giữa tiếng.</li>
           <li><strong>Thắng / thua / bỏ cuộc</strong>: lộ đáp án hàng sai và hàng chưa điền. Ô điểm kết thúc hiện rõ.</li>
           <li><strong>Xem lại</strong>: bấm hàng → xem câu hỏi + đáp án (màu xanh).</li>
           <li><strong>~200 bộ đề</strong> offline; mỗi ván <strong>random</strong>, tránh <strong>20 id gần nhất</strong> (localStorage).</li>
@@ -606,6 +622,200 @@
       }
     }
     return true;
+  }
+
+  function lastGrapheme(raw) {
+    const chars = Array.from(String(raw || "").normalize("NFC"));
+    return chars.length ? chars[chars.length - 1] : "";
+  }
+
+  function isLetterChar(ch) {
+    if (!ch) return false;
+    const compact = normalizeAnswer(ch);
+    return compact.length === 1;
+  }
+
+  function letterCellsOf(container) {
+    return Array.from((container || document).querySelectorAll(".letter-cell"));
+  }
+
+  function readLetterCells(container) {
+    return letterCellsOf(container)
+      .map((el) => {
+        const g = lastGrapheme(el.value);
+        return isLetterChar(g) ? g.toLocaleUpperCase("vi") : "";
+      })
+      .join("");
+  }
+
+  function letterCellsComplete(container) {
+    const cells = letterCellsOf(container);
+    if (!cells.length) return false;
+    return cells.every((el) => isLetterChar(lastGrapheme(el.value)));
+  }
+
+  function setLetterCellsDisabled(container, disabled) {
+    letterCellsOf(container).forEach((el) => {
+      el.disabled = !!disabled;
+    });
+  }
+
+  function focusLetterCell(container, index) {
+    const cells = letterCellsOf(container);
+    if (!cells.length) return;
+    const i = Math.max(0, Math.min(index, cells.length - 1));
+    cells[i].focus();
+    try {
+      const len = cells[i].value.length;
+      cells[i].setSelectionRange(len, len);
+    } catch (_) {}
+  }
+
+  function fillLetterCells(container, raw) {
+    const cells = letterCellsOf(container);
+    const letters = displayLetters(raw);
+    cells.forEach((el, i) => {
+      if (letters[i]) {
+        el.value = letters[i];
+        el.dataset.filled = "1";
+      } else {
+        el.value = "";
+        delete el.dataset.filled;
+      }
+    });
+  }
+
+  function buildLetterCells(container, count, onEnter) {
+    container.innerHTML = "";
+    const n = Math.max(0, count | 0);
+    for (let i = 0; i < n; i++) {
+      const inp = document.createElement("input");
+      inp.type = "text";
+      inp.className = "letter-cell";
+      inp.setAttribute("inputmode", "text");
+      inp.setAttribute("autocomplete", "off");
+      inp.setAttribute("autocapitalize", "characters");
+      inp.setAttribute("spellcheck", "false");
+      inp.setAttribute("aria-label", "Chữ " + (i + 1) + " / " + n);
+      inp.dataset.index = String(i);
+      inp.maxLength = 8; // room for Telex/IME composition before normalize to 1 grapheme
+      let composing = false;
+      let skipNextInputAdvance = false;
+
+      const setCellLetter = (ch, advance) => {
+        const g = lastGrapheme(ch);
+        if (!isLetterChar(g)) {
+          inp.value = "";
+          delete inp.dataset.filled;
+          return false;
+        }
+        inp.value = g.toLocaleUpperCase("vi");
+        inp.dataset.filled = "1";
+        if (advance) {
+          if (i < n - 1) focusLetterCell(container, i + 1);
+          else {
+            try {
+              inp.setSelectionRange(inp.value.length, inp.value.length);
+            } catch (_) {}
+          }
+        }
+        return true;
+      };
+
+      inp.addEventListener("compositionstart", () => {
+        composing = true;
+      });
+      inp.addEventListener("compositionend", () => {
+        composing = false;
+        skipNextInputAdvance = true;
+        setCellLetter(inp.value, true);
+        queueMicrotask(() => {
+          skipNextInputAdvance = false;
+        });
+      });
+      inp.addEventListener("input", () => {
+        if (composing) return;
+        const chars = Array.from(String(inp.value || "").normalize("NFC"));
+        if (!chars.length) {
+          inp.value = "";
+          delete inp.dataset.filled;
+          return;
+        }
+        const g = chars[chars.length - 1];
+        if (!isLetterChar(g)) {
+          inp.value = "";
+          delete inp.dataset.filled;
+          return;
+        }
+        if (skipNextInputAdvance) {
+          setCellLetter(g, false);
+          return;
+        }
+        setCellLetter(g, true);
+      });
+      inp.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") {
+          e.preventDefault();
+          if (typeof onEnter === "function") onEnter();
+          return;
+        }
+        if (e.key === "ArrowLeft") {
+          e.preventDefault();
+          if (i > 0) focusLetterCell(container, i - 1);
+          return;
+        }
+        if (e.key === "ArrowRight") {
+          e.preventDefault();
+          if (i < n - 1) focusLetterCell(container, i + 1);
+          return;
+        }
+        if (e.key === "Backspace") {
+          e.preventDefault();
+          if (inp.value || inp.dataset.filled) {
+            inp.value = "";
+            delete inp.dataset.filled;
+          } else if (i > 0) {
+            const prev = letterCellsOf(container)[i - 1];
+            prev.value = "";
+            delete prev.dataset.filled;
+            focusLetterCell(container, i - 1);
+          }
+          return;
+        }
+        if (e.key === " " || e.key === "Spacebar") {
+          e.preventDefault();
+          return;
+        }
+        if (composing) return;
+        if (e.key.length === 1 && !e.ctrlKey && !e.metaKey && !e.altKey) {
+          const stripped = stripAccents(e.key);
+          if (/^[a-zđ]$/i.test(stripped) || isLetterChar(e.key)) {
+            e.preventDefault();
+            skipNextInputAdvance = true;
+            setCellLetter(e.key, true);
+            queueMicrotask(() => {
+              skipNextInputAdvance = false;
+            });
+          } else {
+            e.preventDefault();
+          }
+        }
+      });
+      inp.addEventListener("paste", (e) => {
+        e.preventDefault();
+        const text = (e.clipboardData || window.clipboardData).getData("text") || "";
+        const letters = displayLetters(text);
+        if (!letters.length) return;
+        const cells = letterCellsOf(container);
+        let at = i;
+        for (let k = 0; k < letters.length && at < cells.length; k++, at++) {
+          cells[at].value = letters[k];
+          cells[at].dataset.filled = "1";
+        }
+        focusLetterCell(container, Math.min(at, cells.length - 1));
+      });
+      container.appendChild(inp);
+    }
   }
 
   function computeScore(statuses) {
@@ -1086,12 +1296,13 @@
     document.getElementById("answerReviewBlock").classList.add("hidden");
     document.getElementById("answerFeedback").textContent = "";
     document.getElementById("answerFeedback").className = "answer-feedback";
-    const input = document.getElementById("answerInput");
-    input.value = "";
-    input.disabled = false;
+    const cellsHost = document.getElementById("answerCells");
+    const n = displayLetters(PUZZLE.rows[rowIndex].answer).length;
+    buildLetterCells(cellsHost, n, submitAnswer);
+    setLetterCellsDisabled(cellsHost, false);
     document.getElementById("btnSubmitAnswer").disabled = false;
     document.getElementById("answerOverlay").classList.remove("hidden");
-    setTimeout(() => input.focus(), 30);
+    setTimeout(() => focusLetterCell(cellsHost, 0), 30);
   }
 
   function openReview(rowIndex) {
@@ -1121,12 +1332,13 @@
     state.guessingKeyword = true;
     document.getElementById("keywordFeedback").textContent = "";
     document.getElementById("keywordFeedback").className = "answer-feedback";
-    const input = document.getElementById("keywordInput");
-    input.value = "";
-    input.disabled = false;
+    const cellsHost = document.getElementById("keywordCells");
+    const n = displayLetters(PUZZLE.keyword).length;
+    buildLetterCells(cellsHost, n, submitKeywordGuess);
+    setLetterCellsDisabled(cellsHost, false);
     document.getElementById("btnSubmitKeyword").disabled = false;
     document.getElementById("keywordOverlay").classList.remove("hidden");
-    setTimeout(() => input.focus(), 30);
+    setTimeout(() => focusLetterCell(cellsHost, 0), 30);
   }
 
   function closeKeywordGuess() {
@@ -1138,24 +1350,21 @@
     if (!state.answering || state.phase !== "playing") return;
     const i = state.selected;
     if (i < 0 || state.statuses[i] !== "open") return;
-    const input = document.getElementById("answerInput");
-    const raw = String(input.value || "").trim();
+    const cellsHost = document.getElementById("answerCells");
     const expected = PUZZLE.rows[i].answer;
     const feedback = document.getElementById("answerFeedback");
-    if (!normalizeAnswer(raw)) {
-      feedback.textContent = "Hãy nhập đáp án.";
+    if (!letterCellsComplete(cellsHost)) {
+      feedback.textContent = "Hãy điền đủ " + displayLetters(expected).length + " chữ.";
       feedback.className = "answer-feedback bad";
+      const cells = letterCellsOf(cellsHost);
+      const firstEmpty = cells.findIndex((el) => !isLetterChar(lastGrapheme(el.value)));
+      focusLetterCell(cellsHost, firstEmpty >= 0 ? firstEmpty : 0);
       return;
     }
-    if (!hasValidSpacing(raw, expected)) {
-      feedback.textContent =
-        "Khoảng trắng không hợp lệ — được cách giữa tiếng, không tách giữa chữ cái.";
-      feedback.className = "answer-feedback bad";
-      return;
-    }
+    const raw = readLetterCells(cellsHost);
     const guess = normalizeAnswer(raw);
     const want = normalizeAnswer(expected);
-    input.disabled = true;
+    setLetterCellsDisabled(cellsHost, true);
     document.getElementById("btnSubmitAnswer").disabled = true;
     if (guess === want) {
       state.statuses[i] = "correct";
@@ -1178,22 +1387,19 @@
 
   function submitKeywordGuess() {
     if (!state.guessingKeyword || state.phase !== "playing") return;
-    const input = document.getElementById("keywordInput");
-    const raw = String(input.value || "").trim();
+    const cellsHost = document.getElementById("keywordCells");
     const expected = PUZZLE.keyword;
     const feedback = document.getElementById("keywordFeedback");
-    if (!normalizeAnswer(raw)) {
-      feedback.textContent = "Hãy nhập keyword.";
+    if (!letterCellsComplete(cellsHost)) {
+      feedback.textContent = "Hãy điền đủ " + displayLetters(expected).length + " chữ.";
       feedback.className = "answer-feedback bad";
+      const cells = letterCellsOf(cellsHost);
+      const firstEmpty = cells.findIndex((el) => !isLetterChar(lastGrapheme(el.value)));
+      focusLetterCell(cellsHost, firstEmpty >= 0 ? firstEmpty : 0);
       return;
     }
-    if (!hasValidSpacing(raw, expected)) {
-      feedback.textContent =
-        "Khoảng trắng không hợp lệ — được cách giữa tiếng, không tách giữa chữ cái.";
-      feedback.className = "answer-feedback bad";
-      return;
-    }
-    input.disabled = true;
+    const raw = readLetterCells(cellsHost);
+    setLetterCellsDisabled(cellsHost, true);
     document.getElementById("btnSubmitKeyword").disabled = true;
     const guess = normalizeAnswer(raw);
     const want = normalizeAnswer(expected);
@@ -1390,12 +1596,6 @@
   document.getElementById("btnGuessKeyword").addEventListener("click", openKeywordGuess);
   document.getElementById("btnSubmitKeyword").addEventListener("click", submitKeywordGuess);
   document.getElementById("btnCloseKeyword").addEventListener("click", closeKeywordGuess);
-  document.getElementById("keywordInput").addEventListener("keydown", (e) => {
-    if (e.key === "Enter") {
-      e.preventDefault();
-      submitKeywordGuess();
-    }
-  });
   document.getElementById("btnViewAgain").addEventListener("click", () => {
     document.getElementById("endOverlay").classList.add("hidden");
     setMessage(
@@ -1417,12 +1617,6 @@
   document.getElementById("btnCloseSource").addEventListener("click", closeSource);
   document.getElementById("btnCloseAnswer").addEventListener("click", closeAnswer);
   document.getElementById("btnSubmitAnswer").addEventListener("click", submitAnswer);
-  document.getElementById("answerInput").addEventListener("keydown", (e) => {
-    if (e.key === "Enter") {
-      e.preventDefault();
-      submitAnswer();
-    }
-  });
 
   document.addEventListener("keydown", (e) => {
     if (e.ctrlKey && e.altKey && (e.key === "t" || e.key === "T")) {
@@ -1498,6 +1692,14 @@
     closeKeywordGuess,
     submitAnswer,
     submitKeywordGuess,
+    buildLetterCells,
+    fillLetterCells,
+    readLetterCells,
+    letterCellsComplete,
+    focusLetterCell,
+    setLetterCellsDisabled,
+    lastGrapheme,
+    isLetterChar,
     finishGame,
     maybeFinish,
     openGiveUpConfirm,
