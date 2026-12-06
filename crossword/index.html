@@ -313,7 +313,7 @@
     <div class="win-card">
       <h2 id="answerTitle">Câu 1</h2>
       <p class="q-text" id="answerQuestion"></p>
-      <label class="answer-label" for="answerInput">Nhập đáp án (không dấu cách cũng được)</label>
+      <label class="answer-label" for="answerInput">Nhập đáp án (không dấu / không cách cũng được)</label>
       <input id="answerInput" class="answer-input" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false">
       <p id="answerFeedback" class="answer-feedback"></p>
       <button id="btnSubmitAnswer" class="btn btn-primary" type="button">Kiểm tra</button>
@@ -440,8 +440,11 @@
   }
 
   function normalizeAnswer(raw) {
+    // Accents optional, spaces optional, Telex/ASCII OK — compare base letters.
     return String(raw || "")
-      .normalize("NFC")
+      .replace(/đ/gi, "d")
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
       .toLocaleUpperCase("vi")
       .replace(/[\s.\-_/]/g, "");
   }

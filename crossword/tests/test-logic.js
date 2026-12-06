@@ -3,8 +3,11 @@
  */
 
 function normalizeAnswer(raw) {
+  // Accents optional, spaces optional, Telex/ASCII OK — compare base letters.
   return String(raw || "")
-    .normalize("NFC")
+    .replace(/đ/gi, "d")
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
     .toLocaleUpperCase("vi")
     .replace(/[\s.\-_/]/g, "");
 }
@@ -108,17 +111,59 @@ assert("row count matches keyword", PUZZLE.rows.length === lettersOf(PUZZLE.keyw
 assert("sample puzzle validates", validatePuzzle(PUZZLE) === null, validatePuzzle(PUZZLE));
 
 assert(
-  "normalize strips spaces & uppercases vi",
-  normalizeAnswer(" trí tuệ ") === "TRÍTUỆ",
+  "normalize strips accents, spaces & uppercases",
+  normalizeAnswer(" trí tuệ ") === "TRITUE",
   normalizeAnswer(" trí tuệ ")
 );
 assert(
-  "normalize accepts already compact",
-  normalizeAnswer("LUYỆNNÃO") === "LUYỆNNÃO"
+  "normalize accepts already compact accented",
+  normalizeAnswer("LUYỆNNÃO") === "LUYENNAO",
+  normalizeAnswer("LUYỆNNÃO")
 );
 assert(
   "wrong answer does not match",
   normalizeAnswer("sai") !== normalizeAnswer(PUZZLE.rows[0].answer)
+);
+
+// Rows 3/4/5/8: accent/space/Telex-style variants must match stored answers
+const VARIANT_CASES = [
+  {
+    row: 3,
+    expected: PUZZLE.rows[2].answer,
+    variants: ["HUY HIEU", "HUYHIEU", "huy hieu", "HUY HIỆU", "HuyHiệu"]
+  },
+  {
+    row: 4,
+    expected: PUZZLE.rows[3].answer,
+    variants: ["HIEN TAI", "HIENTAI", "hiện tại", "HIỆN TẠI", "HienTai"]
+  },
+  {
+    row: 5,
+    expected: PUZZLE.rows[4].answer,
+    variants: ["NAO BO", "NAOBO", "não bộ", "NÃO BỘ", "NaoBo"]
+  },
+  {
+    row: 8,
+    expected: PUZZLE.rows[7].answer,
+    variants: ["TOAN HOC", "TOANHOC", "toán học", "TOÁN HỌC", "ToanHoc"]
+  }
+];
+
+VARIANT_CASES.forEach(({ row, expected, variants }) => {
+  const want = normalizeAnswer(expected);
+  variants.forEach((v) => {
+    assert(
+      "row " + row + " variant «" + v + "» ≡ " + expected,
+      normalizeAnswer(v) === want,
+      normalizeAnswer(v) + " ≠ " + want
+    );
+  });
+});
+
+assert(
+  "đ normalizes to D",
+  normalizeAnswer("đậu") === "DAU",
+  normalizeAnswer("đậu")
 );
 
 const kw = lettersOf(PUZZLE.keyword);
