@@ -2,22 +2,49 @@
  * Pure logic checks for crossword keyword helpers (mirrors rules in index.html).
  */
 
-function normalizeAnswer(raw) {
-  // Accents optional, spaces optional, Telex/ASCII OK — compare base letters.
+function stripAccents(raw) {
   return String(raw || "")
     .replace(/đ/gi, "d")
     .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/[\u0300-\u036f]/g, "");
+}
+
+function displayLetters(answer) {
+  return String(answer || "")
+    .normalize("NFC")
+    .toLocaleUpperCase("vi")
+    .replace(/[\s.\-_/]/g, "")
+    .split("");
+}
+
+function lettersOf(answer) {
+  return displayLetters(answer);
+}
+
+function normalizeAnswer(raw) {
+  return stripAccents(raw)
     .toLocaleUpperCase("vi")
     .replace(/[\s.\-_/]/g, "");
 }
 
-function lettersOf(answer) {
-  return normalizeAnswer(answer).split("");
+function spacedNormalized(raw) {
+  return stripAccents(raw)
+    .toLocaleUpperCase("vi")
+    .replace(/[.\-_/]/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+function hasValidSpacing(raw, expected) {
+  const guessSpaced = spacedNormalized(raw);
+  const expectedSpaced = spacedNormalized(expected);
+  if (!guessSpaced) return false;
+  if (!guessSpaced.includes(" ")) return true;
+  return guessSpaced === expectedSpaced;
 }
 
 function validatePuzzle(puzzle) {
-  const kw = lettersOf(puzzle.keyword);
+  const kw = displayLetters(puzzle.keyword);
   if (kw.length < 7 || kw.length > 10) {
     return "Keyword phải 7–10 chữ, nhận được " + kw.length;
   }
@@ -26,7 +53,7 @@ function validatePuzzle(puzzle) {
   }
   for (let i = 0; i < puzzle.rows.length; i++) {
     const row = puzzle.rows[i];
-    const letters = lettersOf(row.answer);
+    const letters = displayLetters(row.answer);
     if (row.keyIndex < 0 || row.keyIndex >= letters.length) {
       return "Hàng " + (i + 1) + ": keyIndex ngoài phạm vi";
     }
@@ -61,6 +88,16 @@ function countCorrect(statuses) {
   return statuses.filter((s) => s === "correct").length;
 }
 
+function countOpen(statuses) {
+  return statuses.filter((s) => s === "open").length;
+}
+
+const POINTS_PER_ROW = 10;
+
+function computeScore(statuses) {
+  return POINTS_PER_ROW * (countCorrect(statuses) + countOpen(statuses));
+}
+
 /** Mirror: after end/win/surrender, wrong rows reveal answers. */
 function shouldRevealAnswers(phase) {
   return phase === "won" || phase === "ended";
@@ -70,24 +107,26 @@ function markOpenRowsWrong(statuses) {
   return statuses.map((s) => (s === "open" ? "wrong" : s));
 }
 
-function cellShowsLetter(status, phase) {
+function cellShowsLetter(status, phase, isKey) {
   if (status === "correct") return true;
   if (shouldRevealAnswers(phase) && status === "wrong") return true;
+  if (isKey) return true; // keyword hint always
   return false;
 }
 
 const PUZZLE = {
-  id: "luyen-nao-v1",
-  keyword: "LUYỆNNÃO",
+  id: "giai-phong-mien-nam-v2",
+  keyword: "THỐNG NHẤT",
   rows: [
-    { answer: "LOGIC", keyIndex: 0 },
-    { answer: "TRÍTUỆ", keyIndex: 4 },
-    { answer: "HUYHIỆU", keyIndex: 2 },
-    { answer: "HIỆNTẠI", keyIndex: 2 },
-    { answer: "NÃOBỘ", keyIndex: 0 },
-    { answer: "NGUYÊNLÝ", keyIndex: 0 },
-    { answer: "NHÃNQUAN", keyIndex: 2 },
-    { answer: "TOÁNHỌC", keyIndex: 1 }
+    { answer: "TỔ QUỐC", keyIndex: 0 },
+    { answer: "HỒ CHÍ MINH", keyIndex: 0 },
+    { answer: "CỐ ĐÔ", keyIndex: 1 },
+    { answer: "MIỀN NAM", keyIndex: 4 },
+    { answer: "GIẢI PHÓNG", keyIndex: 0 },
+    { answer: "CHIẾN DỊCH", keyIndex: 4 },
+    { answer: "HÒA BÌNH", keyIndex: 0 },
+    { answer: "ĐẤT NƯỚC", keyIndex: 1 },
+    { answer: "TỰ DO", keyIndex: 0 }
   ]
 };
 
@@ -104,48 +143,67 @@ function assert(name, cond, detail) {
   }
 }
 
-console.log("Crossword logic tests");
+console.log("Crossword logic tests (v2)");
 
-assert("keyword length 7–10", lettersOf(PUZZLE.keyword).length === 8);
-assert("row count matches keyword", PUZZLE.rows.length === lettersOf(PUZZLE.keyword).length);
+assert("keyword length 7–10", displayLetters(PUZZLE.keyword).length === 9);
+assert(
+  "row count matches keyword",
+  PUZZLE.rows.length === displayLetters(PUZZLE.keyword).length
+);
 assert("sample puzzle validates", validatePuzzle(PUZZLE) === null, validatePuzzle(PUZZLE));
 
 assert(
-  "normalize strips accents, spaces & uppercases",
-  normalizeAnswer(" trí tuệ ") === "TRITUE",
-  normalizeAnswer(" trí tuệ ")
+  "normalize strips accents & spaces",
+  normalizeAnswer(" thống nhất ") === "THONGNHAT",
+  normalizeAnswer(" thống nhất ")
 );
 assert(
-  "normalize accepts already compact accented",
-  normalizeAnswer("LUYỆNNÃO") === "LUYENNAO",
-  normalizeAnswer("LUYỆNNÃO")
+  "normalize compact accented keyword",
+  normalizeAnswer("THỐNGNHẤT") === "THONGNHAT",
+  normalizeAnswer("THỐNGNHẤT")
 );
 assert(
   "wrong answer does not match",
   normalizeAnswer("sai") !== normalizeAnswer(PUZZLE.rows[0].answer)
 );
 
-// Rows 3/4/5/8: accent/space/Telex-style variants must match stored answers
+// Spacing rules: between words OK; intra-word reject
+const HIEN_TAI = "HIỆN TẠI";
+assert("HIENTAI spacing OK", hasValidSpacing("HIENTAI", HIEN_TAI));
+assert("HIỆN TẠI spacing OK", hasValidSpacing("HIỆN TẠI", HIEN_TAI));
+assert("hien tai spacing OK", hasValidSpacing("hien tai", HIEN_TAI));
+assert("HIỆN T A I rejected", !hasValidSpacing("HIỆN T A I", HIEN_TAI));
+assert("HIE NTAI rejected", !hasValidSpacing("HIE NTAI", HIEN_TAI));
+assert(
+  "HIỆN T A I still normalizes to same compact",
+  normalizeAnswer("HIỆN T A I") === normalizeAnswer(HIEN_TAI)
+);
+
+assert("compact single token OK vs spaced answer", hasValidSpacing("TỔQUỐC", "TỔ QUỐC"));
+assert("TỔ QUỐC spaced OK", hasValidSpacing("TỔ QUỐC", "TỔ QUỐC"));
+assert("TO QUOC unaccented spaced OK", hasValidSpacing("TO QUOC", "TỔ QUỐC"));
+assert("T O QUOC rejected", !hasValidSpacing("T O QUOC", "TỔ QUỐC"));
+assert(
+  "space inside single-word expected rejected",
+  !hasValidSpacing("LO GIC", "LOGIC")
+);
+
+// Row variants still match after normalize
 const VARIANT_CASES = [
   {
-    row: 3,
-    expected: PUZZLE.rows[2].answer,
-    variants: ["HUY HIEU", "HUYHIEU", "huy hieu", "HUY HIỆU", "HuyHiệu"]
+    row: 1,
+    expected: PUZZLE.rows[0].answer,
+    variants: ["TO QUOC", "TOQUOC", "tổ quốc", "TỔ QUỐC"]
   },
   {
     row: 4,
     expected: PUZZLE.rows[3].answer,
-    variants: ["HIEN TAI", "HIENTAI", "hiện tại", "HIỆN TẠI", "HienTai"]
+    variants: ["MIEN NAM", "MIENNAM", "miền nam", "MIỀN NAM"]
   },
   {
-    row: 5,
-    expected: PUZZLE.rows[4].answer,
-    variants: ["NAO BO", "NAOBO", "não bộ", "NÃO BỘ", "NaoBo"]
-  },
-  {
-    row: 8,
-    expected: PUZZLE.rows[7].answer,
-    variants: ["TOAN HOC", "TOANHOC", "toán học", "TOÁN HỌC", "ToanHoc"]
+    row: 9,
+    expected: PUZZLE.rows[8].answer,
+    variants: ["TU DO", "TUDO", "tự do", "TỰ DO"]
   }
 ];
 
@@ -154,21 +212,17 @@ VARIANT_CASES.forEach(({ row, expected, variants }) => {
   variants.forEach((v) => {
     assert(
       "row " + row + " variant «" + v + "» ≡ " + expected,
-      normalizeAnswer(v) === want,
-      normalizeAnswer(v) + " ≠ " + want
+      normalizeAnswer(v) === want && hasValidSpacing(v, expected),
+      normalizeAnswer(v) + " / spacing=" + hasValidSpacing(v, expected)
     );
   });
 });
 
-assert(
-  "đ normalizes to D",
-  normalizeAnswer("đậu") === "DAU",
-  normalizeAnswer("đậu")
-);
+assert("đ normalizes to D", normalizeAnswer("đất nước") === "DATNUOC", normalizeAnswer("đất nước"));
 
-const kw = lettersOf(PUZZLE.keyword);
+const kw = displayLetters(PUZZLE.keyword);
 PUZZLE.rows.forEach((row, i) => {
-  const letters = lettersOf(row.answer);
+  const letters = displayLetters(row.answer);
   assert(
     "row " + (i + 1) + " key letter = " + kw[i],
     letters[row.keyIndex] === kw[i],
@@ -176,6 +230,7 @@ PUZZLE.rows.forEach((row, i) => {
   );
 });
 
+assert("display keeps accents", displayLetters("THỐNG NHẤT").join("") === "THỐNGNHẤT");
 assert("maxLeftPad >= 0", maxLeftPad(PUZZLE.rows) >= 0);
 assert(
   "maxLeftPad equals max keyIndex",
@@ -189,46 +244,93 @@ assert(
 assert(
   "reject mismatched key letter",
   validatePuzzle({
-    keyword: "LUYỆNNÃO",
+    keyword: "THỐNG NHẤT",
     rows: PUZZLE.rows.map((r, i) =>
       i === 0 ? { answer: "XXXXX", keyIndex: 0 } : r
     )
   }) !== null
 );
 
-const openAll = Array(8).fill("open");
+const openAll = Array(9).fill("open");
 assert("not allLocked when open", !allLocked(openAll));
-const mixed = ["correct", "wrong", "correct", "wrong", "correct", "wrong", "correct", "wrong"];
-assert("allLocked when every row locked", allLocked(mixed));
+const mixed = [
+  "correct",
+  "wrong",
+  "correct",
+  "wrong",
+  "correct",
+  "wrong",
+  "correct",
+  "wrong",
+  "open"
+];
+assert("not allLocked with one open", !allLocked(mixed));
 assert("countCorrect on mixed = 4", countCorrect(mixed) === 4);
+
+// Scoring: 10*(correct+unopened)
+assert("score at 0 open = 90", computeScore(openAll) === 90);
+assert(
+  "score 3 correct 1 wrong 5 open = 80",
+  computeScore([
+    "correct",
+    "correct",
+    "correct",
+    "wrong",
+    "open",
+    "open",
+    "open",
+    "open",
+    "open"
+  ]) === 80
+);
+assert(
+  "score all correct = 90",
+  computeScore(Array(9).fill("correct")) === 90
+);
+assert(
+  "score after wrong-keyword forfeit opens = 10*correct",
+  computeScore(markOpenRowsWrong(["correct", "open", "wrong", "open", "open", "open", "open", "open", "open"])) === 10
+);
 
 assert("no reveal while playing", !shouldRevealAnswers("playing"));
 assert("reveal when ended", shouldRevealAnswers("ended"));
 assert("reveal when won", shouldRevealAnswers("won"));
 assert(
-  "wrong cell hidden during play",
-  !cellShowsLetter("wrong", "playing")
+  "wrong cell hidden during play (non-key)",
+  !cellShowsLetter("wrong", "playing", false)
+);
+assert(
+  "key cell always shown as hint",
+  cellShowsLetter("open", "playing", true) && cellShowsLetter("wrong", "playing", true)
 );
 assert(
   "wrong cell shown after end",
-  cellShowsLetter("wrong", "ended")
+  cellShowsLetter("wrong", "ended", false)
 );
 assert(
   "correct cell always shown",
-  cellShowsLetter("correct", "playing") && cellShowsLetter("correct", "ended")
+  cellShowsLetter("correct", "playing", false) && cellShowsLetter("correct", "ended", false)
 );
 
-const mid = ["correct", "open", "wrong", "open", "open", "open", "open", "open"];
+const mid = ["correct", "open", "wrong", "open", "open", "open", "open", "open", "open"];
 const afterSurrender = markOpenRowsWrong(mid);
 assert(
   "surrender marks open as wrong",
-  afterSurrender.every((s, i) =>
-    mid[i] === "open" ? s === "wrong" : s === mid[i]
-  ),
+  afterSurrender.every((s, i) => (mid[i] === "open" ? s === "wrong" : s === mid[i])),
   JSON.stringify(afterSurrender)
 );
 assert("surrender locks all rows", allLocked(afterSurrender));
 assert("surrender keeps prior correct count", countCorrect(afterSurrender) === 1);
+
+assert(
+  "keyword guess match ignores accents/spaces",
+  normalizeAnswer("thong nhat") === normalizeAnswer(PUZZLE.keyword) &&
+    hasValidSpacing("thong nhat", PUZZLE.keyword)
+);
+assert(
+  "keyword intra-word space rejected",
+  !hasValidSpacing("THO NG NHAT", PUZZLE.keyword)
+);
 
 console.log("");
 console.log(passed + " passed, " + failed + " failed");

@@ -70,6 +70,7 @@
   .btn-primary { background: var(--accent); }
   .btn-success { background: var(--ok); }
   .btn-danger { background: var(--bad); }
+  .btn-keyword { background: #be185d; }
   .btn:disabled { opacity: 0.45; cursor: not-allowed; }
 
   .start-card {
@@ -102,13 +103,19 @@
   .topbar-meta { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
   .diff-label { font-size: 0.78rem; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .stats-row {
-    display: flex; gap: 14px; font-size: 0.92rem; font-weight: 800; letter-spacing: 0.02em;
+    display: flex; gap: 12px; font-size: 0.88rem; font-weight: 800; letter-spacing: 0.02em;
+    flex-wrap: wrap;
   }
   .stats-row span { font-variant-numeric: tabular-nums; }
   .message {
     flex: 0 0 auto; min-height: 1.05em; padding: 0 12px 4px;
     font-size: 0.78rem; color: #fde68a; text-align: center;
   }
+  .action-row {
+    flex: 0 0 auto;
+    display: flex; gap: 8px; padding: 0 10px 6px;
+  }
+  .action-row .btn { flex: 1; padding: 8px 10px; font-size: 0.85rem; }
 
   .board-wrap {
     flex: 1 1 auto; min-height: 0;
@@ -170,6 +177,9 @@
     background: linear-gradient(160deg, var(--key-cell-hi), var(--key-cell));
     border-color: #fda4af;
     box-shadow: 0 0 0 1px rgba(251, 113, 133, 0.35);
+  }
+  .cw-cell.hint {
+    opacity: 0.95;
   }
   .cw-cell.filled { color: #fff; }
   .cw-cell.revealed {
@@ -274,10 +284,10 @@
           <h1 style="margin:0;">🔤 Ô chữ luyện não</h1>
         </div>
       </div>
-      <p class="screen-sub">Keyword dọc · chọn hàng trả lời · đúng điền &amp; khóa · sai khóa luôn. Offline.</p>
+      <p class="screen-sub">Keyword dọc luôn gợi ý · đoán keyword để thắng sớm · 10 điểm/hàng. Offline.</p>
       <div class="start-card">
-        <p><strong id="puzzleTitle">Luyện trí não</strong></p>
-        <p id="puzzleBlurb">8 hàng ngang · keyword dọc 8 chữ. Không gợi ý sẵn trong ô.</p>
+        <p><strong id="puzzleTitle">Giải phóng miền Nam</strong></p>
+        <p id="puzzleBlurb">9 hàng ngang · keyword dọc cùng chủ đề (khó). Ô hồng luôn hiện chữ gợi ý.</p>
         <button id="btnStart" class="btn btn-primary" type="button" style="width:100%;">▶ Chơi</button>
         <button id="btnContinue" class="btn btn-success hidden" type="button" style="width:100%;margin-top:8px;">▶ Tiếp tục ván dở</button>
         <p id="progressNote" class="progress-note hidden"></p>
@@ -291,17 +301,21 @@
     <div class="topbar">
       <button id="btnBackHome" class="btn btn-icon" type="button" aria-label="Về trang Ô chữ">⬅</button>
       <div class="topbar-meta">
-        <div class="diff-label" id="diffLabel">Ô chữ · Luyện trí não</div>
+        <div class="diff-label" id="diffLabel">Ô chữ · Giải phóng miền Nam</div>
         <div class="stats-row">
           <span>⏱ <span id="timerDisplay">00:00</span></span>
-          <span>✓ <span id="solvedDisplay">0</span>/<span id="totalDisplay">8</span></span>
+          <span>✓ <span id="solvedDisplay">0</span>/<span id="totalDisplay">9</span></span>
+          <span>★ <span id="scoreDisplay">0</span></span>
         </div>
       </div>
       <button id="btnGiveUp" class="btn btn-danger btn-giveup" type="button">Bỏ cuộc</button>
       <button id="btnNewGame" class="btn btn-icon" type="button" aria-label="Chơi lại">🔁</button>
       <button id="btnHelpGame" class="btn btn-icon" type="button" aria-label="Hướng dẫn">📖</button>
     </div>
-    <div class="message" id="message">Chọn một hàng để xem câu hỏi</div>
+    <div class="message" id="message">Chọn hàng hoặc đoán keyword (cả khi 0 hàng)</div>
+    <div class="action-row">
+      <button id="btnGuessKeyword" class="btn btn-keyword" type="button">🔑 Đoán keyword</button>
+    </div>
     <div class="board-wrap" id="boardWrap">
       <div class="board-frame" id="boardFrame">
         <div class="cw-grid" id="cwGrid" aria-label="Lưới ô chữ keyword"></div>
@@ -313,7 +327,7 @@
     <div class="win-card">
       <h2 id="answerTitle">Câu 1</h2>
       <p class="q-text" id="answerQuestion"></p>
-      <label class="answer-label" for="answerInput">Nhập đáp án (không dấu / không cách cũng được)</label>
+      <label class="answer-label" for="answerInput">Nhập đáp án (không dấu OK; cách giữa tiếng OK; không tách giữa chữ cái)</label>
       <input id="answerInput" class="answer-input" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false">
       <p id="answerFeedback" class="answer-feedback"></p>
       <button id="btnSubmitAnswer" class="btn btn-primary" type="button">Kiểm tra</button>
@@ -321,11 +335,23 @@
     </div>
   </div>
 
+  <div id="keywordOverlay" class="prompt-overlay hidden">
+    <div class="win-card">
+      <h2>Đoán keyword dọc</h2>
+      <p class="q-text">Đoán đúng → thắng ngay (không cần hết hàng). Sai → thua và lộ đáp án. Có thể đoán khi còn 0 hàng đúng.</p>
+      <label class="answer-label" for="keywordInput">Keyword (không dấu OK; cách giữa tiếng OK)</label>
+      <input id="keywordInput" class="answer-input" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false">
+      <p id="keywordFeedback" class="answer-feedback"></p>
+      <button id="btnSubmitKeyword" class="btn btn-keyword" type="button">Đoán</button>
+      <button id="btnCloseKeyword" class="btn" type="button">Đóng</button>
+    </div>
+  </div>
+
   <div id="endOverlay" class="win-overlay hidden">
     <div class="win-card">
       <h2 id="endTitle">🎉 Hoàn thành!</h2>
       <p id="endDetail">Bạn đã mở keyword dọc.</p>
-      <p>Thời gian: <strong id="endTime">00:00</strong></p>
+      <p>Điểm: <strong id="endScore">0</strong> · Thời gian: <strong id="endTime">00:00</strong></p>
       <button id="btnViewAgain" class="btn btn-primary" type="button">👁 Xem lại</button>
       <button id="btnPlayAgain" class="btn" type="button">Chơi lại</button>
       <button id="btnBackFromEnd" class="btn" type="button">Về trang Ô chữ</button>
@@ -345,17 +371,14 @@
     <div class="win-card">
       <h2>Hướng dẫn Ô chữ</h2>
       <div class="help-body">
-        <p>Ô chữ kiểu <strong>keyword dọc</strong>: mỗi hàng ngang là một đáp án; một cột tô hồng xếp thành từ khóa dọc.</p>
+        <p>Ô chữ kiểu <strong>keyword dọc</strong>: mỗi hàng ngang là một đáp án; cột hồng là từ khóa dọc (luôn hiện chữ gợi ý).</p>
         <ul>
-          <li><strong>Chọn hàng</strong> (số hoặc ô) → hiện câu hỏi → nhập đáp án.</li>
-          <li><strong>Đúng</strong>: điền chữ vào hàng và <strong>khóa</strong> (✓ xanh). Không sửa lại.</li>
-          <li><strong>Sai</strong>: hàng bị <strong>khóa</strong> (✕ đỏ), <strong>không nhập lại</strong>. Trong lúc chơi chưa lộ đáp án.</li>
-          <li><strong>Kết thúc</strong> (thắng / thua / bỏ cuộc): hàng sai (và hàng chưa trả lời nếu bỏ cuộc) hiện đáp án đúng.</li>
-          <li><strong>Bỏ cuộc</strong>: xác nhận → kết thúc ván và lộ đáp án các hàng chưa đúng.</li>
-          <li>Không có chữ gợi ý sẵn trong ô trống.</li>
-          <li>Tiến độ lưu trên máy (<code>localStorage</code>). Thắng khi mọi hàng đúng → keyword dọc hiện đủ.</li>
-          <li><strong>Xem lại</strong>: đóng popup kết thúc, giữ lưới cuối (kể cả đáp án đã lộ); chơi lại bằng 🔁.</li>
-          <li><strong>Ctrl+Alt+T</strong>: xem mã nguồn trong popup.</li>
+          <li><strong>Chọn hàng</strong> → câu hỏi → nhập đáp án. Mỗi hàng đúng: <strong>10 điểm</strong>.</li>
+          <li><strong>Đúng</strong>: điền chữ + khóa (✓). <strong>Sai</strong>: khóa (✕), không nhập lại; lúc chơi chưa lộ đáp án hàng.</li>
+          <li><strong>Đoán keyword</strong> (kể cả khi 0 hàng đúng): đúng → thắng ngay, điểm = 10×(hàng đúng + hàng chưa mở). Sai → thua + lộ đáp án.</li>
+          <li>Chuẩn hóa đáp án: bỏ dấu; cách <em>giữa các tiếng</em> OK (VD <code>HIỆN TẠI</code> / <code>HIENTAI</code>). Tách giữa chữ cái trong tiếng → từ chối (VD <code>HIỆN T A I</code>, <code>HIE NTAI</code>).</li>
+          <li><strong>Bỏ cuộc</strong> / hết hàng: lộ đáp án hàng sai hoặc chưa trả lời.</li>
+          <li>Tiến độ lưu trên máy (<code>localStorage</code>). <strong>Xem lại</strong> giữ lưới cuối. <strong>Ctrl+Alt+T</strong>: xem mã nguồn.</li>
         </ul>
       </div>
       <button id="btnCloseHelp" class="btn btn-primary" type="button">Đóng</button>
@@ -372,57 +395,63 @@
 
 <script>
 (function () {
-  /** Một bộ mẫu — chủ đề tự do: Luyện trí não. Keyword dọc: LUYỆNNÃO (8). */
+  /** Bộ mẫu v2 — chủ đề Giải phóng miền Nam. Keyword dọc khó cùng chủ đề: THỐNGNHẤT (9). */
   const PUZZLE = {
-    id: "luyen-nao-v1",
-    title: "Luyện trí não",
-    blurb: "8 hàng ngang · keyword dọc «LUYỆNNÃO». Không gợi ý sẵn trong ô.",
-    keyword: "LUYỆNNÃO",
+    id: "giai-phong-mien-nam-v2",
+    title: "Giải phóng miền Nam",
+    blurb: "9 hàng ngang · keyword dọc cùng chủ đề (khó). Ô hồng luôn hiện chữ gợi ý · đoán keyword để thắng sớm.",
+    keyword: "THỐNG NHẤT",
     rows: [
       {
-        answer: "LOGIC",
+        answer: "TỔ QUỐC",
         keyIndex: 0,
-        clue: "Phương pháp suy nghĩ có hệ thống, dựa trên lý lẽ (5 chữ cái Latin)."
+        clue: "Đất nước thiêng liêng của mỗi người Việt (2 tiếng)."
       },
       {
-        answer: "TRÍTUỆ",
-        keyIndex: 4,
-        clue: "Khả năng hiểu biết và suy nghĩ của con người (2 tiếng, viết liền không dấu cách)."
-      },
-      {
-        answer: "HUYHIỆU",
-        keyIndex: 2,
-        clue: "Biểu tượng nhỏ thường đeo trên ngực áo."
-      },
-      {
-        answer: "HIỆNTẠI",
-        keyIndex: 2,
-        clue: "Thời điểm đang diễn ra ngay bây giờ."
-      },
-      {
-        answer: "NÃOBỘ",
+        answer: "HỒ CHÍ MINH",
         keyIndex: 0,
-        clue: "Cơ quan trung ương điều khiển hoạt động thần kinh."
+        clue: "Lãnh tụ cách mạng Việt Nam, tên gắn với chiến dịch mùa Xuân 1975 (3 tiếng)."
       },
       {
-        answer: "NGUYÊNLÝ",
-        keyIndex: 0,
-        clue: "Quy tắc cơ bản chi phối một hệ thống."
-      },
-      {
-        answer: "NHÃNQUAN",
-        keyIndex: 2,
-        clue: "Cách nhìn nhận, quan điểm của một người."
-      },
-      {
-        answer: "TOÁNHỌC",
+        answer: "CỐ ĐÔ",
         keyIndex: 1,
-        clue: "Môn học nghiên cứu số lượng, cấu trúc và hình dạng."
+        clue: "Kinh đô xưa của một quốc gia (2 tiếng; ví dụ Huế)."
+      },
+      {
+        answer: "MIỀN NAM",
+        keyIndex: 4,
+        clue: "Phần lãnh thổ phía Nam được giải phóng ngày 30/4/1975 (2 tiếng)."
+      },
+      {
+        answer: "GIẢI PHÓNG",
+        keyIndex: 0,
+        clue: "Hành động đưa một vùng đất thoát khỏi chiếm đóng (2 tiếng)."
+      },
+      {
+        answer: "CHIẾN DỊCH",
+        keyIndex: 4,
+        clue: "Cuộc hành quân lớn có mục tiêu chiến lược (2 tiếng; VD … Hồ Chí Minh)."
+      },
+      {
+        answer: "HÒA BÌNH",
+        keyIndex: 0,
+        clue: "Trạng thái không còn chiến tranh (2 tiếng)."
+      },
+      {
+        answer: "ĐẤT NƯỚC",
+        keyIndex: 1,
+        clue: "Quốc gia, non sông gấm vóc (2 tiếng)."
+      },
+      {
+        answer: "TỰ DO",
+        keyIndex: 0,
+        clue: "Quyền được sống và hành động không bị áp bức (2 tiếng)."
       }
     ]
   };
 
-  const SAVE_KEY = "crossword_save_v1_" + PUZZLE.id;
+  const POINTS_PER_ROW = 10;
+  const SAVE_KEY = "crossword_save_v2_" + PUZZLE.id;
   const ROW_COUNT = PUZZLE.rows.length;
 
   const state = {
@@ -432,21 +461,65 @@
     timerStartMs: null,
     timerIntervalId: null,
     elapsedSec: 0,
-    answering: false
+    answering: false,
+    guessingKeyword: false,
+    lastScore: 0
   };
 
-  function lettersOf(answer) {
-    return normalizeAnswer(answer).split("");
-  }
-
-  function normalizeAnswer(raw) {
-    // Accents optional, spaces optional, Telex/ASCII OK — compare base letters.
+  function stripAccents(raw) {
     return String(raw || "")
       .replace(/đ/gi, "d")
       .normalize("NFD")
-      .replace(/[\u0300-\u036f]/g, "")
+      .replace(/[\u0300-\u036f]/g, "");
+  }
+
+  /** Letters shown on the board (keep accents, drop spaces/punct). */
+  function displayLetters(answer) {
+    return String(answer || "")
+      .normalize("NFC")
+      .toLocaleUpperCase("vi")
+      .replace(/[\s.\-_/]/g, "")
+      .split("");
+  }
+
+  function lettersOf(answer) {
+    return displayLetters(answer);
+  }
+
+  /** Compact form for equality: strip accents + collapse all spaces/punct. */
+  function normalizeAnswer(raw) {
+    return stripAccents(raw)
       .toLocaleUpperCase("vi")
       .replace(/[\s.\-_/]/g, "");
+  }
+
+  /** Spaced form after accent-strip; multiple spaces collapsed. */
+  function spacedNormalized(raw) {
+    return stripAccents(raw)
+      .toLocaleUpperCase("vi")
+      .replace(/[.\-_/]/g, " ")
+      .replace(/\s+/g, " ")
+      .trim();
+  }
+
+  /**
+   * Reject intra-word spaces.
+   * OK: compact (HIENTAI) or exact word-boundary spaces (HIỆN TẠI → HIEN TAI).
+   * Reject: HIỆN T A I, HIE NTAI, spaces inside a single-word answer.
+   */
+  function hasValidSpacing(raw, expected) {
+    const guessSpaced = spacedNormalized(raw);
+    const expectedSpaced = spacedNormalized(expected);
+    if (!guessSpaced) return false;
+    if (!guessSpaced.includes(" ")) return true; // compact always OK
+    return guessSpaced === expectedSpaced;
+  }
+
+  function computeScore(statuses) {
+    const list = statuses || state.statuses;
+    const correct = list.filter((s) => s === "correct").length;
+    const unopened = list.filter((s) => s === "open").length;
+    return POINTS_PER_ROW * (correct + unopened);
   }
 
   function formatTime(sec) {
@@ -465,7 +538,7 @@
   }
 
   function validatePuzzle(puzzle) {
-    const kw = lettersOf(puzzle.keyword);
+    const kw = displayLetters(puzzle.keyword);
     if (kw.length < 7 || kw.length > 10) {
       return "Keyword phải 7–10 chữ, nhận được " + kw.length;
     }
@@ -474,7 +547,7 @@
     }
     for (let i = 0; i < puzzle.rows.length; i++) {
       const row = puzzle.rows[i];
-      const letters = lettersOf(row.answer);
+      const letters = displayLetters(row.answer);
       if (row.keyIndex < 0 || row.keyIndex >= letters.length) {
         return "Hàng " + (i + 1) + ": keyIndex ngoài phạm vi";
       }
@@ -495,6 +568,10 @@
 
   function countCorrect() {
     return state.statuses.filter((s) => s === "correct").length;
+  }
+
+  function countOpen() {
+    return state.statuses.filter((s) => s === "open").length;
   }
 
   function countLocked() {
@@ -545,11 +622,17 @@
     document.getElementById("solvedDisplay").textContent = String(countCorrect());
     document.getElementById("totalDisplay").textContent = String(ROW_COUNT);
     document.getElementById("timerDisplay").textContent = formatTime(state.elapsedSec);
-    const btnGiveUp = document.getElementById("btnGiveUp");
-    if (btnGiveUp) {
-      btnGiveUp.disabled = state.phase !== "playing";
-      btnGiveUp.classList.toggle("hidden", state.phase !== "playing");
-    }
+    const liveScore =
+      state.phase === "won" || state.phase === "ended"
+        ? state.lastScore
+        : computeScore();
+    document.getElementById("scoreDisplay").textContent = String(liveScore);
+    const giveUp = document.getElementById("btnGiveUp");
+    const guessBtn = document.getElementById("btnGuessKeyword");
+    const playing = state.phase === "playing";
+    giveUp.classList.toggle("hidden", !playing);
+    guessBtn.classList.toggle("hidden", !playing);
+    guessBtn.disabled = !playing;
   }
 
   function loadSave() {
@@ -575,6 +658,7 @@
           statuses: state.statuses.slice(),
           elapsedSec: state.elapsedSec,
           phase: state.phase,
+          lastScore: state.lastScore,
           savedAt: new Date().toISOString()
         })
       );
@@ -601,7 +685,16 @@
     const ok = (data.statuses || []).filter((s) => s === "correct").length;
     const locked = (data.statuses || []).filter((s) => s === "correct" || s === "wrong").length;
     note.textContent =
-      "Ván dở: " + ok + "/" + ROW_COUNT + " đúng · " + locked + " hàng đã khóa · " + formatTime(data.elapsedSec || 0);
+      "Ván dở: " +
+      ok +
+      "/" +
+      ROW_COUNT +
+      " đúng · " +
+      locked +
+      " hàng đã khóa · ★ " +
+      computeScore(data.statuses) +
+      " · " +
+      formatTime(data.elapsedSec || 0);
     note.classList.remove("hidden");
     btnContinue.classList.remove("hidden");
   }
@@ -609,10 +702,11 @@
   function renderBoard() {
     const grid = document.getElementById("cwGrid");
     const pad = maxLeftPad();
+    const kw = displayLetters(PUZZLE.keyword);
     let html = "";
     for (let i = 0; i < ROW_COUNT; i++) {
       const row = PUZZLE.rows[i];
-      const letters = lettersOf(row.answer);
+      const letters = displayLetters(row.answer);
       const status = state.statuses[i];
       const leftPad = pad - row.keyIndex;
       const classes = ["cw-row"];
@@ -642,12 +736,21 @@
       const revealWrong = shouldRevealAnswers() && status === "wrong";
       for (let c = 0; c < letters.length; c++) {
         const isKey = c === row.keyIndex;
-        const show = status === "correct" || revealWrong ? letters[c] : "";
+        let show = "";
+        let extra = "";
+        if (status === "correct" || revealWrong) {
+          show = letters[c];
+          if (revealWrong) extra += " revealed";
+          if (show) extra += " filled";
+        } else if (isKey) {
+          // Keyword hint always visible
+          show = kw[i];
+          extra += " hint filled";
+        }
         html +=
           '<span class="cw-cell' +
           (isKey ? " key" : "") +
-          (show ? " filled" : "") +
-          (revealWrong ? " revealed" : "") +
+          extra +
           '">' +
           show +
           "</span>";
@@ -671,14 +774,20 @@
         fromSave.phase === "won" || fromSave.phase === "ended"
           ? fromSave.phase
           : "playing";
+      state.lastScore =
+        fromSave.lastScore != null
+          ? Number(fromSave.lastScore) || 0
+          : computeScore(state.statuses);
     } else {
       state.statuses = Array.from({ length: ROW_COUNT }, () => "open");
       state.elapsedSec = 0;
       state.phase = "playing";
+      state.lastScore = 0;
     }
     state.selected = -1;
     state.timerStartMs = null;
     state.answering = false;
+    state.guessingKeyword = false;
     if (state.phase === "playing" && !allLocked()) {
       startTimerIfNeeded();
     }
@@ -687,7 +796,7 @@
         ? "Đã thắng — nhấn 🔁 để chơi ván mới"
         : state.phase === "ended"
           ? "Đã kết thúc — đáp án đúng hiện trên hàng sai · nhấn 🔁 để chơi lại"
-          : "Chọn một hàng để xem câu hỏi"
+          : "Chọn hàng hoặc đoán keyword (cả khi 0 hàng)"
     );
     renderBoard();
   }
@@ -698,6 +807,7 @@
     document.getElementById("homeScreen").classList.remove("hidden");
     document.getElementById("endOverlay").classList.add("hidden");
     document.getElementById("answerOverlay").classList.add("hidden");
+    document.getElementById("keywordOverlay").classList.add("hidden");
     document.getElementById("giveUpConfirmOverlay").classList.add("hidden");
     document.body.classList.remove("game-lock");
     refreshHomeProgress();
@@ -707,6 +817,7 @@
     document.getElementById("homeScreen").classList.add("hidden");
     document.getElementById("app").classList.remove("hidden");
     document.getElementById("endOverlay").classList.add("hidden");
+    document.getElementById("keywordOverlay").classList.add("hidden");
     document.getElementById("giveUpConfirmOverlay").classList.add("hidden");
     document.body.classList.add("game-lock");
     if (continueSave) resetState(loadSave());
@@ -748,26 +859,53 @@
     state.answering = false;
   }
 
+  function openKeywordGuess() {
+    if (state.phase !== "playing") return;
+    closeAnswer();
+    state.guessingKeyword = true;
+    document.getElementById("keywordFeedback").textContent = "";
+    document.getElementById("keywordFeedback").className = "answer-feedback";
+    const input = document.getElementById("keywordInput");
+    input.value = "";
+    input.disabled = false;
+    document.getElementById("btnSubmitKeyword").disabled = false;
+    document.getElementById("keywordOverlay").classList.remove("hidden");
+    setTimeout(() => input.focus(), 30);
+  }
+
+  function closeKeywordGuess() {
+    document.getElementById("keywordOverlay").classList.add("hidden");
+    state.guessingKeyword = false;
+  }
+
   function submitAnswer() {
     if (!state.answering || state.phase !== "playing") return;
     const i = state.selected;
     if (i < 0 || state.statuses[i] !== "open") return;
     const input = document.getElementById("answerInput");
-    const guess = normalizeAnswer(input.value);
-    const expected = normalizeAnswer(PUZZLE.rows[i].answer);
+    const raw = input.value;
+    const expected = PUZZLE.rows[i].answer;
     const feedback = document.getElementById("answerFeedback");
-    if (!guess) {
+    if (!normalizeAnswer(raw)) {
       feedback.textContent = "Hãy nhập đáp án.";
       feedback.className = "answer-feedback bad";
       return;
     }
+    if (!hasValidSpacing(raw, expected)) {
+      feedback.textContent =
+        "Khoảng trắng không hợp lệ — được cách giữa tiếng, không tách giữa chữ cái.";
+      feedback.className = "answer-feedback bad";
+      return;
+    }
+    const guess = normalizeAnswer(raw);
+    const want = normalizeAnswer(expected);
     input.disabled = true;
     document.getElementById("btnSubmitAnswer").disabled = true;
-    if (guess === expected) {
+    if (guess === want) {
       state.statuses[i] = "correct";
-      feedback.textContent = "Đúng! Hàng đã khóa.";
+      feedback.textContent = "Đúng! +10 · hàng đã khóa.";
       feedback.className = "answer-feedback ok";
-      setMessage("Hàng " + (i + 1) + " đúng ✓");
+      setMessage("Hàng " + (i + 1) + " đúng ✓ (+10)");
     } else {
       state.statuses[i] = "wrong";
       feedback.textContent = "Sai — hàng bị khóa, không nhập lại.";
@@ -782,35 +920,102 @@
     }, 650);
   }
 
+  function submitKeywordGuess() {
+    if (!state.guessingKeyword || state.phase !== "playing") return;
+    const input = document.getElementById("keywordInput");
+    const raw = input.value;
+    const expected = PUZZLE.keyword;
+    const feedback = document.getElementById("keywordFeedback");
+    if (!normalizeAnswer(raw)) {
+      feedback.textContent = "Hãy nhập keyword.";
+      feedback.className = "answer-feedback bad";
+      return;
+    }
+    if (!hasValidSpacing(raw, expected)) {
+      feedback.textContent =
+        "Khoảng trắng không hợp lệ — được cách giữa tiếng, không tách giữa chữ cái.";
+      feedback.className = "answer-feedback bad";
+      return;
+    }
+    input.disabled = true;
+    document.getElementById("btnSubmitKeyword").disabled = true;
+    const guess = normalizeAnswer(raw);
+    const want = normalizeAnswer(expected);
+    if (guess === want) {
+      // Win immediately — score counts correct + still-open rows
+      state.lastScore = computeScore();
+      feedback.textContent = "Đúng keyword! Thắng ngay.";
+      feedback.className = "answer-feedback ok";
+      setTimeout(() => {
+        closeKeywordGuess();
+        finishGame({ viaKeyword: true, won: true });
+      }, 500);
+    } else {
+      feedback.textContent = "Sai keyword — kết thúc và lộ đáp án.";
+      feedback.className = "answer-feedback bad";
+      setTimeout(() => {
+        closeKeywordGuess();
+        // Score before forfeiting opens
+        state.lastScore = POINTS_PER_ROW * countCorrect();
+        markOpenRowsWrong();
+        finishGame({ viaKeyword: true, won: false });
+      }, 650);
+    }
+  }
+
   function finishGame(opts) {
     const surrendered = !!(opts && opts.surrendered);
+    const viaKeyword = !!(opts && opts.viaKeyword);
+    const forcedWin = !!(opts && opts.won);
     if (state.phase !== "playing") return;
     stopTimer();
     tickTimer();
     const ok = countCorrect();
-    if (ok === ROW_COUNT) {
+
+    if (!viaKeyword && !surrendered) {
+      state.lastScore = computeScore();
+    } else if (surrendered) {
+      state.lastScore = POINTS_PER_ROW * ok;
+    }
+    // viaKeyword already set lastScore in submitKeywordGuess
+
+    if (forcedWin || ok === ROW_COUNT) {
       state.phase = "won";
       document.getElementById("endTitle").textContent = "🎉 Hoàn thành!";
-      document.getElementById("endDetail").textContent =
-        "Bạn đã mở keyword dọc «" + PUZZLE.keyword + "».";
+      document.getElementById("endDetail").textContent = viaKeyword
+        ? "Đoán đúng keyword «" +
+          displayLetters(PUZZLE.keyword).join("") +
+          "» — thắng sớm, không cần hết hàng."
+        : "Bạn đã mở keyword dọc «" +
+          displayLetters(PUZZLE.keyword).join("") +
+          "».";
     } else {
       state.phase = "ended";
       document.getElementById("endTitle").textContent = surrendered
         ? "Đã bỏ cuộc"
-        : "Kết thúc";
+        : viaKeyword
+          ? "Sai keyword"
+          : "Kết thúc";
       document.getElementById("endDetail").textContent = surrendered
         ? "Bạn đã bỏ cuộc. Đúng " +
           ok +
           "/" +
           ROW_COUNT +
           " hàng. Đáp án đúng đã hiện trên mọi hàng sai / chưa trả lời."
-        : "Đúng " +
-          ok +
-          "/" +
-          ROW_COUNT +
-          " hàng. Keyword chưa mở đủ — đáp án đúng đã hiện trên hàng sai.";
+        : viaKeyword
+          ? "Đoán sai keyword. Đúng " +
+            ok +
+            "/" +
+            ROW_COUNT +
+            " hàng. Đáp án đúng đã hiện."
+          : "Đúng " +
+            ok +
+            "/" +
+            ROW_COUNT +
+            " hàng. Keyword chưa mở đủ — đáp án đúng đã hiện trên hàng sai.";
     }
     document.getElementById("endTime").textContent = formatTime(state.elapsedSec);
+    document.getElementById("endScore").textContent = String(state.lastScore);
     renderBoard();
     document.getElementById("endOverlay").classList.remove("hidden");
     saveProgress();
@@ -837,6 +1042,8 @@
     }
     closeGiveUpConfirm();
     closeAnswer();
+    closeKeywordGuess();
+    state.lastScore = POINTS_PER_ROW * countCorrect();
     markOpenRowsWrong();
     finishGame({ surrendered: true });
   }
@@ -900,6 +1107,15 @@
   document.getElementById("btnGiveUp").addEventListener("click", openGiveUpConfirm);
   document.getElementById("btnGiveUpConfirm").addEventListener("click", confirmGiveUp);
   document.getElementById("btnGiveUpCancel").addEventListener("click", closeGiveUpConfirm);
+  document.getElementById("btnGuessKeyword").addEventListener("click", openKeywordGuess);
+  document.getElementById("btnSubmitKeyword").addEventListener("click", submitKeywordGuess);
+  document.getElementById("btnCloseKeyword").addEventListener("click", closeKeywordGuess);
+  document.getElementById("keywordInput").addEventListener("keydown", (e) => {
+    if (e.key === "Enter") {
+      e.preventDefault();
+      submitKeywordGuess();
+    }
+  });
   document.getElementById("btnViewAgain").addEventListener("click", () => {
     document.getElementById("endOverlay").classList.add("hidden");
     setMessage(
@@ -959,12 +1175,19 @@
     PUZZLE,
     SAVE_KEY,
     ROW_COUNT,
+    POINTS_PER_ROW,
     getState: () => state,
+    stripAccents,
+    displayLetters,
     normalizeAnswer,
+    spacedNormalized,
+    hasValidSpacing,
+    computeScore,
     lettersOf,
     validatePuzzle,
     maxLeftPad,
     countCorrect,
+    countOpen,
     countLocked,
     allLocked,
     shouldRevealAnswers,
@@ -978,7 +1201,10 @@
     showHome,
     openAnswer,
     closeAnswer,
+    openKeywordGuess,
+    closeKeywordGuess,
     submitAnswer,
+    submitKeywordGuess,
     finishGame,
     maybeFinish,
     openGiveUpConfirm,
