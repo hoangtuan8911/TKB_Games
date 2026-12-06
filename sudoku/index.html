@@ -662,7 +662,7 @@
     <div class="screen-inner">
       <button class="link-back" id="btnSelectBackHome" type="button">⬅ Trang chủ</button>
       <h1>Sudoku luyện trí não</h1>
-      <p class="screen-sub">Chọn mức độ để bắt đầu (dùng −/+ để chỉnh số ô gợi ý trong cấp):</p>
+      <p class="screen-sub">Chọn mức độ để bắt đầu (−/+ chỉnh độ khó phụ trong cấp; sau khi chơi mốc được giữ, nút về 0):</p>
       <div class="diff-pick-list" id="diffPickList">
         <div class="diff-pick-row" data-diff="medium">
           <button class="diff-pick-btn" data-diff="medium" type="button">
@@ -722,6 +722,16 @@
       <button id="btnContinueSaved" class="btn btn-primary" type="button">Tiếp tục ván cũ</button>
       <button id="btnStartFreshDiscard" class="btn" style="background:var(--secondary);" type="button">Chơi ván mới (xoá ván cũ)</button>
       <button id="btnCancelPrompt" class="btn" style="background:transparent;color:#94a3b8;" type="button">Huỷ</button>
+    </div>
+  </div>
+
+  <!-- Độ khó phụ: vượt khoảng clue của cấp kế → hỏi chuyển cấp (không sửa base cấp hiện tại). -->
+  <div id="diffSwitchPrompt" class="win-overlay hidden">
+    <div class="win-card prompt-card">
+      <h2>Chuyển mức độ?</h2>
+      <p id="diffSwitchPromptText">Số ô gợi ý này thuộc mức khác.</p>
+      <button id="btnDiffSwitchOk" class="btn btn-primary" type="button">Chuyển mức</button>
+      <button id="btnDiffSwitchCancel" class="btn" style="background:transparent;color:#94a3b8;" type="button">Huỷ</button>
     </div>
   </div>
 
@@ -1565,16 +1575,20 @@ if (typeof document !== "undefined") {
       expert: { label: "Siêu khó", clues: 22, coef: 2, minRank: 5, maxRank: 6 },
     };
 
-    // Độ khó phụ trong cùng cấp: mỗi bước ± OFFSET_STEP_CLUES ô gợi ý,
-    // giới hạn ± OFFSET_MAX (không tạo cấp mới). + = dễ hơn (nhiều clue).
+    // Độ khó phụ trong cùng cấp: mỗi bước ± OFFSET_STEP_CLUES ô gợi ý.
+    // + = dễ hơn (nhiều clue); − = khó hơn (ít clue).
+    // clueBases: mốc bền theo cấp (persist). sessionOffsets: chỉnh tạm trên UI
+    // (luôn 0 khi mở lại). Sau khi vào chơi, session được cộng vào base rồi về 0.
     const OFFSET_STEP_CLUES = 2;
-    const OFFSET_MAX = 3;
     const CLUE_ABS_MIN = 17; // ngưỡng Sudoku nghiệm duy nhất thực tế
     const CLUE_ABS_MAX = 50;
-    const OFFSET_PREFS_KEY = "sudoku_clue_offsets_v1";
-    const clueOffsets = { medium: 0, hard: 0, expert: 0 };
+    const OFFSET_PREFS_KEY = "sudoku_clue_offsets_v1"; // giữ key cũ: giá trị = base theo cấp
+    const DIFF_ORDER = ["expert", "hard", "medium"]; // ít clue → nhiều clue
+    const clueBases = { medium: 0, hard: 0, expert: 0 };
+    const sessionOffsets = { medium: 0, hard: 0, expert: 0 };
+    let pendingDiffSwitch = null; // { fromKey, toKey, wouldBeClues }
 
-    function loadClueOffsets() {
+    function loadClueBases() {
       try {
         const raw = localStorage.getItem(OFFSET_PREFS_KEY);
         if (!raw) return;
@@ -1582,8 +1596,11 @@ if (typeof document !== "undefined") {
         if (!data || typeof data !== "object") return;
         Object.keys(DIFFICULTIES).forEach((key) => {
           const n = Number(data[key]);
+          // Migrate: bản cũ lưu offset hiển thị (±3); nay coi là base bền.
+          // Không còn clamp ±3 — Siêu khó có thể khó mãi, Trung bình có thể dễ mãi
+          // (vẫn bị CLUE_ABS_MIN/MAX khi sinh đề).
           if (Number.isFinite(n)) {
-            clueOffsets[key] = Math.max(-OFFSET_MAX, Math.min(OFFSET_MAX, Math.round(n)));
+            clueBases[key] = Math.round(n);
           }
         });
       } catch (e) {
@@ -1591,14 +1608,14 @@ if (typeof document !== "undefined") {
       }
     }
 
-    function saveClueOffsets() {
+    function saveClueBases() {
       try {
         localStorage.setItem(
           OFFSET_PREFS_KEY,
           JSON.stringify({
-            medium: clueOffsets.medium || 0,
-            hard: clueOffsets.hard || 0,
-            expert: clueOffsets.expert || 0,
+            medium: clueBases.medium || 0,
+            hard: clueBases.hard || 0,
+            expert: clueBases.expert || 0,
           })
         );
       } catch (e) {
@@ -1606,7 +1623,7 @@ if (typeof document !== "undefined") {
       }
     }
 
-    loadClueOffsets(); // khôi phục offset đã chọn theo từng cấp (không reset về 0)
+    loadClueBases(); // khôi phục mốc base theo cấp; session UI luôn bắt đầu ở 0
 
     // F18: tiền tố key lưu ván chơi dở theo từng mức độ.
     const SAVE_KEY_PREFIX = "sudoku_save_v1_";
@@ -1782,11 +1799,18 @@ if (typeof document !== "undefined") {
       }
     }
 
-    function effectiveCluesFor(diffKey) {
-      const base = DIFFICULTIES[diffKey].clues;
-      const offset = clueOffsets[diffKey] || 0;
-      const raw = base + offset * OFFSET_STEP_CLUES;
+    function totalOffsetFor(diffKey) {
+      return (clueBases[diffKey] || 0) + (sessionOffsets[diffKey] || 0);
+    }
+
+    function cluesFromTotalOffset(diffKey, totalOffset) {
+      const nominal = DIFFICULTIES[diffKey].clues;
+      const raw = nominal + totalOffset * OFFSET_STEP_CLUES;
       return Math.max(CLUE_ABS_MIN, Math.min(CLUE_ABS_MAX, raw));
+    }
+
+    function effectiveCluesFor(diffKey) {
+      return cluesFromTotalOffset(diffKey, totalOffsetFor(diffKey));
     }
 
     function formatOffsetDisplay(offset) {
@@ -1801,29 +1825,122 @@ if (typeof document !== "undefined") {
       return info.label + " (" + formatOffsetDisplay(off) + ")";
     }
 
+    function adjacentDiff(diffKey, delta) {
+      const idx = DIFF_ORDER.indexOf(diffKey);
+      if (idx < 0) return null;
+      // delta < 0 (khó hơn / ít clue) → cấp trước trong DIFF_ORDER
+      // delta > 0 (dễ hơn / nhiều clue) → cấp sau
+      const nextIdx = delta < 0 ? idx - 1 : idx + 1;
+      if (nextIdx < 0 || nextIdx >= DIFF_ORDER.length) return null;
+      return DIFF_ORDER[nextIdx];
+    }
+
+    // Bước ± sẽ vượt vào khoảng clue danh nghĩa của cấp kế?
+    // Siêu khó − và Trung bình + không có cấp kế → không bao giờ "cross".
+    function wouldCrossAdjacentRange(diffKey, delta) {
+      const neighbor = adjacentDiff(diffKey, delta);
+      if (!neighbor) return null;
+      const nextClues = cluesFromTotalOffset(diffKey, totalOffsetFor(diffKey) + delta);
+      const neighborNominal = DIFFICULTIES[neighbor].clues;
+      if (delta < 0 && nextClues <= neighborNominal) {
+        return { neighbor: neighbor, wouldBeClues: nextClues };
+      }
+      if (delta > 0 && nextClues >= neighborNominal) {
+        return { neighbor: neighbor, wouldBeClues: nextClues };
+      }
+      return null;
+    }
+
+    function canApplySessionDelta(diffKey, delta) {
+      const cur = effectiveCluesFor(diffKey);
+      const next = cluesFromTotalOffset(diffKey, totalOffsetFor(diffKey) + delta);
+      return next !== cur; // chạm CLUE_ABS_MIN/MAX thì không đổi thêm
+    }
+
+    function sessionOffsetForTargetClues(diffKey, clues) {
+      const nominal = DIFFICULTIES[diffKey].clues;
+      const base = clueBases[diffKey] || 0;
+      return Math.round((clues - nominal) / OFFSET_STEP_CLUES) - base;
+    }
+
+    function mergeSessionIntoBase(diffKey) {
+      const session = sessionOffsets[diffKey] || 0;
+      if (!session) return;
+      clueBases[diffKey] = (clueBases[diffKey] || 0) + session;
+      sessionOffsets[diffKey] = 0;
+      saveClueBases();
+    }
+
     function renderClueOffsetUI() {
       Object.keys(DIFFICULTIES).forEach((diffKey) => {
-        const offset = clueOffsets[diffKey] || 0;
+        const session = sessionOffsets[diffKey] || 0;
         const valueEl = document.querySelector('.diff-offset-value[data-diff="' + diffKey + '"]');
         const minusBtn = document.querySelector('.diff-offset-minus[data-diff="' + diffKey + '"]');
         const plusBtn = document.querySelector('.diff-offset-plus[data-diff="' + diffKey + '"]');
         const clueLabel = document.querySelector('.diff-pick-btn[data-diff="' + diffKey + '"] .diff-clue-label');
-        if (valueEl) valueEl.textContent = formatOffsetDisplay(offset);
-        if (minusBtn) minusBtn.disabled = offset <= -OFFSET_MAX;
-        if (plusBtn) plusBtn.disabled = offset >= OFFSET_MAX;
+        if (valueEl) valueEl.textContent = formatOffsetDisplay(session);
+        // Disable chỉ khi chạm trần/sàn tuyệt đối (không còn thay đổi clue).
+        // Vượt cấp kế: vẫn cho bấm → hiện confirm, không disable.
+        if (minusBtn) minusBtn.disabled = !canApplySessionDelta(diffKey, -1);
+        if (plusBtn) plusBtn.disabled = !canApplySessionDelta(diffKey, 1);
         if (clueLabel) {
           const clues = effectiveCluesFor(diffKey);
           clueLabel.textContent =
-            clues + " ô gợi ý" + (offset ? " (" + formatOffsetDisplay(offset) + ")" : "");
+            clues + " ô gợi ý" + (session ? " (" + formatOffsetDisplay(session) + ")" : "");
         }
       });
     }
 
+    function showDiffSwitchPrompt(fromKey, toKey, wouldBeClues) {
+      pendingDiffSwitch = { fromKey: fromKey, toKey: toKey, wouldBeClues: wouldBeClues };
+      const fromLabel = DIFFICULTIES[fromKey].label;
+      const toLabel = DIFFICULTIES[toKey].label;
+      document.getElementById("diffSwitchPromptText").textContent =
+        "Chỉnh từ mức " +
+        fromLabel +
+        " sẽ còn khoảng " +
+        wouldBeClues +
+        " ô gợi ý — thuộc mức " +
+        toLabel +
+        ". Chuyển sang " +
+        toLabel +
+        "? (Không đổi mốc độ khó của " +
+        fromLabel +
+        ".)";
+      document.getElementById("diffSwitchPrompt").classList.remove("hidden");
+    }
+
+    function hideDiffSwitchPrompt() {
+      document.getElementById("diffSwitchPrompt").classList.add("hidden");
+      pendingDiffSwitch = null;
+    }
+
+    function confirmDiffSwitch() {
+      const pending = pendingDiffSwitch;
+      hideDiffSwitchPrompt();
+      if (!pending || !DIFFICULTIES[pending.toKey]) return;
+      // Không đụng base/session của cấp hiện tại — chỉ đặt session cấp đích
+      // sao cho số clue khớp bước vừa định tới.
+      sessionOffsets[pending.toKey] = sessionOffsetForTargetClues(
+        pending.toKey,
+        pending.wouldBeClues
+      );
+      renderClueOffsetUI();
+    }
+
     function adjustClueOffset(diffKey, delta) {
-      if (!DIFFICULTIES[diffKey]) return;
-      const next = Math.max(-OFFSET_MAX, Math.min(OFFSET_MAX, (clueOffsets[diffKey] || 0) + delta));
-      clueOffsets[diffKey] = next;
-      saveClueOffsets();
+      if (!DIFFICULTIES[diffKey] || !delta) return;
+      if (!canApplySessionDelta(diffKey, delta)) {
+        renderClueOffsetUI();
+        return;
+      }
+      const cross = wouldCrossAdjacentRange(diffKey, delta);
+      if (cross) {
+        showDiffSwitchPrompt(diffKey, cross.neighbor, cross.wouldBeClues);
+        return;
+      }
+      sessionOffsets[diffKey] = (sessionOffsets[diffKey] || 0) + delta;
+      // Session chưa chơi thì chưa ghi base — chỉ persist sau khi merge lúc vào ván.
       renderClueOffsetUI();
     }
 
@@ -2237,9 +2354,11 @@ if (typeof document !== "undefined") {
       clearMessage();
 
       const diffInfo = DIFFICULTIES[diffKey];
-      const offset = clueOffsets[diffKey] || 0;
+      // Session ± lần này → ghi lịch sử; sau đó merge vào base rồi UI về 0.
+      const session = sessionOffsets[diffKey] || 0;
       const targetClues = effectiveCluesFor(diffKey);
-      state.clueOffset = offset;
+      state.clueOffset = session;
+      mergeSessionIntoBase(diffKey);
       let gen;
       try {
         // A+B: sinh theo số clue + grade kỹ thuật (minRank/maxRank của mức).
@@ -2281,7 +2400,7 @@ if (typeof document !== "undefined") {
       updateDigitFirstButtonUI();
       updateCheckButtonUI();
 
-      const offsetNote = offset ? " · phụ " + formatOffsetDisplay(offset) : "";
+      const offsetNote = session ? " · phụ " + formatOffsetDisplay(session) : "";
       const gradeNote =
         gen.grade && gen.grade.maxRank
           ? " · kỹ thuật ≤ rank " + gen.grade.maxRank
@@ -2946,6 +3065,8 @@ if (typeof document !== "undefined") {
         }
       });
       document.getElementById("btnCancelPrompt").addEventListener("click", hideContinuePrompt);
+      document.getElementById("btnDiffSwitchOk").addEventListener("click", confirmDiffSwitch);
+      document.getElementById("btnDiffSwitchCancel").addEventListener("click", hideDiffSwitchPrompt);
 
       // F20: back về màn chọn mức + "Chơi lại" (ván mới, giữ nguyên mức độ).
       document.getElementById("btnBackToSelect").addEventListener("click", backToSelectScreen);
