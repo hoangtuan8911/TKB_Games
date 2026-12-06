@@ -1,5 +1,5 @@
 /**
- * Pure logic checks for crossword keyword helpers (mirrors rules in index.html).
+ * Pure logic checks for crossword keyword helpers (mirrors rules in index.html) — v3.
  */
 
 function stripAccents(raw) {
@@ -45,8 +45,8 @@ function hasValidSpacing(raw, expected) {
 
 function validatePuzzle(puzzle) {
   const kw = displayLetters(puzzle.keyword);
-  if (kw.length < 7 || kw.length > 10) {
-    return "Keyword phải 7–10 chữ, nhận được " + kw.length;
+  if (kw.length < 8 || kw.length > 10) {
+    return "Keyword phải 8–10 chữ, nhận được " + kw.length;
   }
   if (puzzle.rows.length !== kw.length) {
     return "Số hàng phải bằng độ dài keyword";
@@ -98,7 +98,6 @@ function computeScore(statuses) {
   return POINTS_PER_ROW * (countCorrect(statuses) + countOpen(statuses));
 }
 
-/** Mirror: after end/win/surrender, wrong rows reveal answers. */
 function shouldRevealAnswers(phase) {
   return phase === "won" || phase === "ended";
 }
@@ -107,28 +106,112 @@ function markOpenRowsWrong(statuses) {
   return statuses.map((s) => (s === "open" ? "wrong" : s));
 }
 
+/** v3: hide keyword on grid until row answer is shown. */
 function cellShowsLetter(status, phase, isKey) {
   if (status === "correct") return true;
   if (shouldRevealAnswers(phase) && status === "wrong") return true;
-  if (isKey) return true; // keyword hint always
+  if (phase === "won" && status === "open") return true; // win reveals unfilled
+  if (isKey) return false; // keyword hidden on grid during play
   return false;
 }
 
-const PUZZLE = {
-  id: "giai-phong-mien-nam-v2",
-  keyword: "THỐNG NHẤT",
-  rows: [
-    { answer: "TỔ QUỐC", keyIndex: 0 },
-    { answer: "HỒ CHÍ MINH", keyIndex: 0 },
-    { answer: "CỐ ĐÔ", keyIndex: 1 },
-    { answer: "MIỀN NAM", keyIndex: 4 },
-    { answer: "GIẢI PHÓNG", keyIndex: 0 },
-    { answer: "CHIẾN DỊCH", keyIndex: 4 },
-    { answer: "HÒA BÌNH", keyIndex: 0 },
-    { answer: "ĐẤT NƯỚC", keyIndex: 1 },
-    { answer: "TỰ DO", keyIndex: 0 }
-  ]
-};
+function shouldShowRowLetters(status, phase) {
+  if (status === "correct") return true;
+  if (!shouldRevealAnswers(phase)) return false;
+  if (status === "wrong") return true;
+  if (phase === "won" && status === "open") return true;
+  return false;
+}
+
+const PUZZLES = [
+  {
+    id: "giai-phong-mien-nam-v3",
+    keyword: "THỐNG NHẤT",
+    rows: [
+      { answer: "TỔ QUỐC", keyIndex: 0 },
+      { answer: "HỒ CHÍ MINH", keyIndex: 0 },
+      { answer: "CỐ ĐÔ", keyIndex: 1 },
+      { answer: "MIỀN NAM", keyIndex: 4 },
+      { answer: "GIẢI PHÓNG", keyIndex: 0 },
+      { answer: "CHIẾN DỊCH", keyIndex: 4 },
+      { answer: "HÒA BÌNH", keyIndex: 0 },
+      { answer: "ĐẤT NƯỚC", keyIndex: 1 },
+      { answer: "TỰ DO", keyIndex: 0 }
+    ]
+  },
+  {
+    id: "que-huong-v3",
+    keyword: "QUÊ HƯƠNG",
+    rows: [
+      { answer: "QUÊ", keyIndex: 0 },
+      { answer: "DU LỊCH", keyIndex: 1 },
+      { answer: "Ê ĐÊ", keyIndex: 0 },
+      { answer: "HÀ NỘI", keyIndex: 0 },
+      { answer: "NƯỚC", keyIndex: 1 },
+      { answer: "CƠM", keyIndex: 1 },
+      { answer: "NÚI RỪNG", keyIndex: 0 },
+      { answer: "GẠO", keyIndex: 0 }
+    ]
+  },
+  {
+    id: "moi-truong-v3",
+    keyword: "XANH SẠCH",
+    rows: [
+      { answer: "XĂNG", keyIndex: 0 },
+      { answer: "BAO BÌ", keyIndex: 1 },
+      { answer: "NĂNG LƯỢNG", keyIndex: 0 },
+      { answer: "HẠN HÁN", keyIndex: 0 },
+      { answer: "SẠCH SẼ", keyIndex: 0 },
+      { answer: "RẠN SAN HÔ", keyIndex: 1 },
+      { answer: "CÂY XANH", keyIndex: 0 },
+      { answer: "HỆ SINH THÁI", keyIndex: 0 }
+    ]
+  },
+  {
+    id: "the-thao-v3",
+    keyword: "SEA GAMES",
+    rows: [
+      { answer: "SÂN CỎ", keyIndex: 0 },
+      { answer: "TENNIS", keyIndex: 1 },
+      { answer: "KARATE", keyIndex: 1 },
+      { answer: "GHI BÀN", keyIndex: 0 },
+      { answer: "MARATHON", keyIndex: 1 },
+      { answer: "MÔN", keyIndex: 0 },
+      { answer: "PENALTY", keyIndex: 1 },
+      { answer: "SÚT", keyIndex: 0 }
+    ]
+  },
+  {
+    id: "thien-van-v3",
+    keyword: "THIÊN VĂN",
+    rows: [
+      { answer: "TINH VÂN", keyIndex: 0 },
+      { answer: "HÀNH TINH", keyIndex: 0 },
+      { answer: "TRÁI ĐẤT", keyIndex: 3 },
+      { answer: "HÊLI", keyIndex: 1 },
+      { answer: "NGÂN HÀ", keyIndex: 0 },
+      { answer: "VŨ TRỤ", keyIndex: 0 },
+      { answer: "MẶT TRĂNG", keyIndex: 5 },
+      { answer: "NAM CỰC", keyIndex: 0 }
+    ]
+  },
+  {
+    id: "am-thuc-viet-v3",
+    keyword: "PHỞ HÀ NỘI",
+    rows: [
+      { answer: "PHỞ", keyIndex: 0 },
+      { answer: "HỦ TIẾU", keyIndex: 0 },
+      { answer: "PHỞ GÀ", keyIndex: 2 },
+      { answer: "HÀ NỘI", keyIndex: 0 },
+      { answer: "CÀ PHÊ", keyIndex: 1 },
+      { answer: "NƯỚC MẮM", keyIndex: 0 },
+      { answer: "NỘM", keyIndex: 1 },
+      { answer: "BIA HƠI", keyIndex: 1 }
+    ]
+  }
+];
+
+const PUZZLE = PUZZLES[0];
 
 let passed = 0;
 let failed = 0;
@@ -143,14 +226,25 @@ function assert(name, cond, detail) {
   }
 }
 
-console.log("Crossword logic tests (v2)");
+console.log("Crossword logic tests (v3)");
 
-assert("keyword length 7–10", displayLetters(PUZZLE.keyword).length === 9);
+assert("bank has ≥5 packs", PUZZLES.length >= 5, String(PUZZLES.length));
+
+PUZZLES.forEach((p) => {
+  const n = displayLetters(p.keyword).length;
+  assert(
+    p.id + " rows 8–10",
+    n >= 8 && n <= 10 && p.rows.length === n,
+    n + "/" + p.rows.length
+  );
+  assert(p.id + " validates", validatePuzzle(p) === null, validatePuzzle(p));
+});
+
+assert("keyword length sample 9", displayLetters(PUZZLE.keyword).length === 9);
 assert(
   "row count matches keyword",
   PUZZLE.rows.length === displayLetters(PUZZLE.keyword).length
 );
-assert("sample puzzle validates", validatePuzzle(PUZZLE) === null, validatePuzzle(PUZZLE));
 
 assert(
   "normalize strips accents & spaces",
@@ -167,7 +261,6 @@ assert(
   normalizeAnswer("sai") !== normalizeAnswer(PUZZLE.rows[0].answer)
 );
 
-// Spacing rules: between words OK; intra-word reject
 const HIEN_TAI = "HIỆN TẠI";
 assert("HIENTAI spacing OK", hasValidSpacing("HIENTAI", HIEN_TAI));
 assert("HIỆN TẠI spacing OK", hasValidSpacing("HIỆN TẠI", HIEN_TAI));
@@ -188,7 +281,6 @@ assert(
   !hasValidSpacing("LO GIC", "LOGIC")
 );
 
-// Row variants still match after normalize
 const VARIANT_CASES = [
   {
     row: 1,
@@ -239,7 +331,7 @@ assert(
 
 assert(
   "reject keyword too short",
-  validatePuzzle({ keyword: "ABC", rows: [{ answer: "A", keyIndex: 0 }] }) !== null
+  validatePuzzle({ keyword: "ABCDEFG", rows: Array(7).fill({ answer: "A", keyIndex: 0 }) }) !== null
 );
 assert(
   "reject mismatched key letter",
@@ -267,7 +359,6 @@ const mixed = [
 assert("not allLocked with one open", !allLocked(mixed));
 assert("countCorrect on mixed = 4", countCorrect(mixed) === 4);
 
-// Scoring: 10*(correct+unopened)
 assert("score at 0 open = 90", computeScore(openAll) === 90);
 assert(
   "score 3 correct 1 wrong 5 open = 80",
@@ -283,13 +374,22 @@ assert(
     "open"
   ]) === 80
 );
-assert(
-  "score all correct = 90",
-  computeScore(Array(9).fill("correct")) === 90
-);
+assert("score all correct = 90", computeScore(Array(9).fill("correct")) === 90);
 assert(
   "score after wrong-keyword forfeit opens = 10*correct",
-  computeScore(markOpenRowsWrong(["correct", "open", "wrong", "open", "open", "open", "open", "open", "open"])) === 10
+  computeScore(
+    markOpenRowsWrong([
+      "correct",
+      "open",
+      "wrong",
+      "open",
+      "open",
+      "open",
+      "open",
+      "open",
+      "open"
+    ])
+  ) === 10
 );
 
 assert("no reveal while playing", !shouldRevealAnswers("playing"));
@@ -300,12 +400,20 @@ assert(
   !cellShowsLetter("wrong", "playing", false)
 );
 assert(
-  "key cell always shown as hint",
-  cellShowsLetter("open", "playing", true) && cellShowsLetter("wrong", "playing", true)
+  "key cell hidden during play (v3)",
+  !cellShowsLetter("open", "playing", true) && !cellShowsLetter("wrong", "playing", true)
 );
 assert(
   "wrong cell shown after end",
   cellShowsLetter("wrong", "ended", false)
+);
+assert(
+  "open cell shown after win (v3)",
+  cellShowsLetter("open", "won", false) && shouldShowRowLetters("open", "won")
+);
+assert(
+  "open cell hidden after lose until marked wrong",
+  !shouldShowRowLetters("open", "ended")
 );
 assert(
   "correct cell always shown",

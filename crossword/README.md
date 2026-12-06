@@ -6,16 +6,28 @@ Game ô chữ kiểu **keyword dọc**, 1 file HTML (`index.html`). Offline.
 Mở `index.html`, hoặc từ hub root `/` bấm card Ô chữ.
 GitHub Pages: `…/TKB_Games/crossword/`
 
-## Chức năng (v2)
-- 7–10 hàng ngang + keyword dọc (bộ mẫu: **9** hàng, keyword **THỐNGNHẤT**, chủ đề Giải phóng miền Nam)
-- **Ô hồng luôn hiện chữ gợi ý** keyword (không chờ trả lời hàng)
+## Chức năng (v3)
+- **≥5 chủ đề** (ngân hàng lớn), mỗi bộ **8–10 hàng** ngang + keyword dọc
+- **Ẩn chữ keyword trên lưới** lúc chơi; **gợi ý keyword** (câu hỏi + ô trống) **phía trên** bảng — ô gợi ý chỉ điền khi hàng tương ứng đúng / khi lộ đáp án
 - Chọn hàng → câu hỏi → nhập đáp án · **10 điểm / hàng đúng**
 - **Đoán keyword** (kể cả khi 0 hàng đúng): đúng → thắng ngay, điểm = `10×(đúng + chưa mở)`; sai → thua + lộ đáp án
 - Chuẩn hóa: bỏ dấu; cách giữa tiếng OK (`HIỆN TẠI` / `HIENTAI`); tách giữa chữ cái → từ chối (`HIỆN T A I`, `HIE NTAI`)
 - Đúng hàng: điền + khóa (✓). Sai hàng: khóa, không nhập lại (✕); lúc chơi chưa lộ đáp án hàng
-- Kết thúc / bỏ cuộc: lộ đáp án hàng sai hoặc chưa trả lời
-- Tiến độ / ván dở: `localStorage` (`crossword_save_v2_*`)
-- Hub link · Hướng dẫn · logo TaKebong · Ctrl+Alt+T xem code · Xem lại giữ board cuối
+- **Thắng** cũng lộ hàng sai + chưa điền; thua / bỏ cuộc lộ như cũ
+- Kết thúc: **ô điểm lớn** rõ ràng
+- **Xem lại**: bấm hàng → câu hỏi + đáp án màu xanh
+- Tiến độ / ván dở: `localStorage` (`crossword_save_v3_*`)
+- Hub link · Hướng dẫn · logo TaKebong · Ctrl+Alt+T xem code
+
+## Chủ đề mẫu
+| Chủ đề | Keyword | Hàng |
+|---|---|---|
+| Giải phóng miền Nam | THỐNG NHẤT | 9 |
+| Quê hương | QUÊ HƯƠNG | 8 |
+| Môi trường | XANH SẠCH | 8 |
+| Thể thao | SEA GAMES | 8 |
+| Thiên văn | THIÊN VĂN | 8 |
+| Ẩm thực Việt | PHỞ HÀ NỘI | 8 |
 
 ## Test
 ```bash

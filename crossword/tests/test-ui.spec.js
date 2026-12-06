@@ -1,5 +1,5 @@
 /**
- * Playwright UI smoke for Ô chữ (crossword keyword) v2.
+ * Playwright UI smoke for Ô chữ (crossword keyword) v3.
  */
 const { chromium } = require("playwright");
 const path = require("path");
@@ -22,7 +22,7 @@ async function assert(name, cond, detail) {
 }
 
 (async () => {
-  console.log("Crossword UI tests (v2)");
+  console.log("Crossword UI tests (v3)");
   if (!fs.existsSync(htmlPath)) {
     console.error("Missing " + htmlPath);
     process.exit(1);
@@ -41,11 +41,14 @@ async function assert(name, cond, detail) {
   const title = await page.title();
   await assert("page title mentions Ô chữ", /ô chữ/i.test(title), title);
 
-  const homeTitle = await page.locator("#puzzleTitle").textContent();
+  const packCount = await page.locator(".pack-card").count();
+  await assert("home lists ≥5 packs", packCount >= 5, String(packCount));
+
+  const homeTitles = await page.locator(".pack-title").allTextContents();
   await assert(
-    "home shows Giải phóng miền Nam pack",
-    /giải phóng miền nam/i.test(homeTitle || ""),
-    homeTitle
+    "home includes Giải phóng miền Nam",
+    homeTitles.some((t) => /giải phóng miền nam/i.test(t || "")),
+    homeTitles.join(" | ")
   );
 
   await page.click("#btnHelpHome");
@@ -65,7 +68,7 @@ async function assert(name, cond, detail) {
   const hubHref = await page.locator("a.link-back").getAttribute("href");
   await assert("hub link present", !!hubHref && hubHref.includes(".."), hubHref);
 
-  await page.click("#btnStart");
+  await page.click('[data-start="giai-phong-mien-nam-v3"]');
   const appVisible = !(await page.locator("#app").evaluate((el) => el.classList.contains("hidden")));
   await assert("start shows game screen", appVisible);
 
@@ -75,15 +78,30 @@ async function assert(name, cond, detail) {
   const keyCells = await page.locator(".cw-cell.key").count();
   await assert("9 keyword cells", keyCells === 9, String(keyCells));
 
-  const keyHints = await page.locator(".cw-cell.key.hint").count();
-  await assert("keyword hints always visible at start", keyHints === 9, String(keyHints));
+  const keyHintsOnGrid = await page.locator(".cw-cell.key.hint").count();
+  await assert("no keyword hint class on grid (v3)", keyHintsOnGrid === 0, String(keyHintsOnGrid));
+
+  const keyFilledAtStart = await page.evaluate(() => {
+    return Array.from(document.querySelectorAll(".cw-cell.key")).filter((el) => (el.textContent || "").trim()).length;
+  });
+  await assert("keyword letters hidden on grid at start", keyFilledAtStart === 0, String(keyFilledAtStart));
+
+  const kwHintVisible = await page.locator("#kwHint").isVisible();
+  await assert("keyword hint block above grid", kwHintVisible);
+  const kwClue = await page.locator("#kwHintClue").textContent();
+  await assert("keyword clue text present", !!(kwClue && kwClue.trim()), kwClue);
+  const kwHintCells = await page.locator(".kw-hint-cell").count();
+  await assert("keyword hint has 9 empty slots", kwHintCells === 9, String(kwHintCells));
+  const kwHintFilled = await page.evaluate(() => {
+    return Array.from(document.querySelectorAll(".kw-hint-cell")).filter((el) => (el.textContent || "").trim()).length;
+  });
+  await assert("keyword hint slots empty at start", kwHintFilled === 0, String(kwHintFilled));
 
   const nonKeyFilled = await page.evaluate(() => {
     return Array.from(document.querySelectorAll(".cw-cell.filled:not(.key)")).length;
   });
   await assert("no non-key pre-filled letters", nonKeyFilled === 0, String(nonKeyFilled));
 
-  // Guess keyword at 0 correct is allowed
   const guessVisible = await page.locator("#btnGuessKeyword").isVisible();
   await assert("Đoán keyword visible at start", guessVisible);
   await page.click("#btnGuessKeyword");
@@ -91,7 +109,6 @@ async function assert(name, cond, detail) {
   await assert("keyword overlay opens at 0 solved", kwOpen);
   await page.click("#btnCloseKeyword");
 
-  // Intra-word space rejected (no lock)
   await page.locator('.cw-row[data-row="0"]').click();
   await page.fill("#answerInput", "T O QUOC");
   await page.click("#btnSubmitAnswer");
@@ -102,7 +119,6 @@ async function assert(name, cond, detail) {
   await assert("intra-word space shows reject message", /khoảng trắng/i.test(fbSpace || ""), fbSpace);
   await page.click("#btnCloseAnswer");
 
-  // Wrong answer → lock, no re-entry
   await page.locator('.cw-row[data-row="0"]').click();
   await page.fill("#answerInput", "SAI");
   await page.click("#btnSubmitAnswer");
@@ -116,7 +132,6 @@ async function assert(name, cond, detail) {
   );
   await assert("locked wrong row cannot re-open answer", answerStillHidden);
 
-  // Correct answer with accents/spaces → fill + lock
   await page.locator('.cw-row[data-row="3"]').click();
   await page.fill("#answerInput", "mien nam");
   await page.click("#btnSubmitAnswer");
@@ -124,35 +139,38 @@ async function assert(name, cond, detail) {
   const status3 = await page.evaluate(() => window.__crosswordTest.getState().statuses[3]);
   await assert("correct answer locks as correct", status3 === "correct", status3);
   const row3Filled = await page.locator('.cw-row[data-row="3"] .cw-cell.filled').count();
-  await assert("correct fills letters", row3Filled === 7, String(row3Filled)); // MIỀNNAM = 7
+  await assert("correct fills letters", row3Filled === 7, String(row3Filled));
 
-  // Score live = 10*(1 correct + 7 open) = 80 (1 wrong doesn't count)
+  const hintFilledAfterCorrect = await page.evaluate(() => {
+    const cells = Array.from(document.querySelectorAll(".kw-hint-cell"));
+    return (cells[3].textContent || "").trim();
+  });
+  await assert("keyword hint fills letter for correct row", hintFilledAfterCorrect.length === 1, hintFilledAfterCorrect);
+
   const liveScore = await page.evaluate(() => window.__crosswordTest.computeScore());
   await assert("live score 10*(correct+open)", liveScore === 80, String(liveScore));
 
-  // localStorage persistence
   const saved = await page.evaluate(() => {
     const key = window.__crosswordTest.SAVE_KEY;
     return localStorage.getItem(key);
   });
   await assert(
-    "localStorage saves v2 progress",
-    !!saved && saved.includes("wrong") && saved.includes("giai-phong-mien-nam-v2"),
-    saved && saved.slice(0, 100)
+    "localStorage saves v3 progress",
+    !!saved && saved.includes("wrong") && saved.includes("giai-phong-mien-nam-v3"),
+    saved && saved.slice(0, 120)
   );
 
   await page.click("#btnBackHome");
-  const continueVisible = !(await page.locator("#btnContinue").evaluate((el) => el.classList.contains("hidden")));
-  await assert("home shows continue for in-progress save", continueVisible);
+  const continueVisible = await page.locator('[data-continue="giai-phong-mien-nam-v3"]').count();
+  await assert("home shows continue for in-progress save", continueVisible === 1, String(continueVisible));
 
-  await page.click("#btnContinue");
+  await page.click('[data-continue="giai-phong-mien-nam-v3"]');
   const status0After = await page.evaluate(() => window.__crosswordTest.getState().statuses[0]);
   await assert("continue restores wrong lock", status0After === "wrong", status0After);
 
   const revealedWhilePlaying = await page.locator('.cw-row[data-row="0"] .cw-cell.revealed').count();
   await assert("wrong row not revealed during play", revealedWhilePlaying === 0, String(revealedWhilePlaying));
 
-  // Wrong keyword → lose + reveal
   await page.click("#btnGuessKeyword");
   await page.fill("#keywordInput", "SAIROI");
   await page.click("#btnSubmitKeyword");
@@ -168,10 +186,12 @@ async function assert(name, cond, detail) {
   await assert("wrong keyword title", /sai keyword/i.test(endTitleBad || ""), endTitleBad);
   const revealedAfterBadKw = await page.locator(".cw-cell.revealed").count();
   await assert("wrong keyword reveals unanswered", revealedAfterBadKw > 0, String(revealedAfterBadKw));
+  const endScoreBlock = await page.locator(".end-score-block").isVisible();
+  await assert("end score block visible", endScoreBlock);
 
   await page.click("#btnPlayAgain");
 
-  // Correct keyword at 0 → win, score 90
+  // Correct keyword at 0 → win, score 90; win reveals open rows
   await page.click("#btnGuessKeyword");
   await page.fill("#keywordInput", "thong nhat");
   await page.click("#btnSubmitKeyword");
@@ -183,13 +203,38 @@ async function assert(name, cond, detail) {
   await assert("right keyword wins", afterGoodKw.phase === "won", afterGoodKw.phase);
   await assert("right keyword at 0 scores 90", afterGoodKw.score === 90, String(afterGoodKw.score));
   const endScoreText = await page.locator("#endScore").textContent();
-  await assert("end overlay shows score", endScoreText === "90", endScoreText);
+  await assert("end overlay shows score clearly", endScoreText === "90", endScoreText);
+
+  const openRevealedOnWin = await page.evaluate(() => {
+    const t = window.__crosswordTest;
+    const st = t.getState();
+    // At win-from-0, all rows still open — shouldShowRowLetters(open, won) true
+    return st.statuses.filter((s) => s === "open").every((s) => t.shouldShowRowLetters(s));
+  });
+  await assert("win reveals unfilled rows", openRevealedOnWin);
+  const revealedOnWin = await page.locator(".cw-cell.revealed").count();
+  await assert("win paints revealed cells for unfilled", revealedOnWin > 0, String(revealedOnWin));
 
   await page.click("#btnViewAgain");
   const endClosed = await page.locator("#endOverlay").evaluate((el) => el.classList.contains("hidden"));
   await assert("Xem lại closes overlay", endClosed);
   const phase = await page.evaluate(() => window.__crosswordTest.getState().phase);
   await assert("Xem lại keeps won phase", phase === "won", phase);
+
+  // Review: click row → question + green answer
+  await page.locator('.cw-row[data-row="2"]').click();
+  const reviewOpen = !(await page.locator("#answerOverlay").evaluate((el) => el.classList.contains("hidden")));
+  await assert("review opens on row click", reviewOpen);
+  const playHidden = await page.locator("#answerPlayBlock").evaluate((el) => el.classList.contains("hidden"));
+  const reviewVisible = !(await page.locator("#answerReviewBlock").evaluate((el) => el.classList.contains("hidden")));
+  await assert("review hides input, shows answer block", playHidden && reviewVisible);
+  const reviewAns = await page.locator("#reviewAnswer").textContent();
+  await assert("review answer is CỐ ĐÔ", /cố\s*đô/i.test(reviewAns || ""), reviewAns);
+  const reviewColor = await page.locator("#reviewAnswer").evaluate((el) => getComputedStyle(el).color);
+  await assert("review answer is green-ish", /74,\s*222,\s*128|4ade80/i.test(reviewColor) || reviewColor.includes("128"), reviewColor);
+  const qText = await page.locator("#answerQuestion").textContent();
+  await assert("review shows question", /kinh đô/i.test(qText || ""), qText);
+  await page.click("#btnCloseAnswer");
 
   // Give up flow
   await page.click("#btnNewGame");
@@ -246,6 +291,14 @@ async function assert(name, cond, detail) {
   await assert("full correct score 90", fullScore === 90, String(fullScore));
   const giveUpHiddenOnWin = await page.locator("#btnGiveUp").evaluate((el) => el.classList.contains("hidden"));
   await assert("Bỏ cuộc hidden after win", giveUpHiddenOnWin);
+
+  // Switch pack from home
+  await page.click("#btnBackFromEnd");
+  await page.click('[data-start="que-huong-v3"]');
+  const rowsQue = await page.locator(".cw-row").count();
+  await assert("Quê hương pack has 8 rows", rowsQue === 8, String(rowsQue));
+  const titleQue = await page.locator("#diffLabel").textContent();
+  await assert("diff label shows Quê hương", /quê hương/i.test(titleQue || ""), titleQue);
 
   await browser.close();
   console.log("");
