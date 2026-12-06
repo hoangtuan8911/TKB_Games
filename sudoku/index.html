@@ -8,15 +8,15 @@
      thường) -- yêu cầu trình duyệt không dùng bản lưu cũ của CHÍNH trang
      này cho lần mở sau. GitHub Pages không cho tuỳ biến HTTP header thật
      (cache-control: max-age=600 cố định từ hạ tầng, không sửa được), nên
-     meta + cache-bust.js (build-info.json?_=now → ?v=df32eb7) là lớp phòng vệ
+     meta + cache-bust.js (build-info.json?_=now → ?v=ddc8e3b) là lớp phòng vệ
      trong HTML. Không có Service Worker (không PWA/offline). -->
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<meta name="tkb-build" content="df32eb7">
+<meta name="tkb-build" content="ddc8e3b">
 <meta name="tkb-root" content="../">
 <title>Sudoku luyện trí não</title>
-<script src="../cache-bust.js?v=df32eb7"></script>
+<script src="../cache-bust.js?v=ddc8e3b"></script>
 <style>
   :root {
     --bg1: #1e1b4b;
@@ -635,15 +635,15 @@
           <span class="game-card-icon">🔢</span>
           <span>Sudoku luyện trí não</span>
         </button>
-        <a class="game-card" id="gameCardNonogram" href="../nonogram/?v=df32eb7">
+        <a class="game-card" id="gameCardNonogram" href="../nonogram/?v=ddc8e3b">
           <span class="game-card-icon">▦</span>
           <span>Nonogram luyện trí não</span>
         </a>
-        <a class="game-card" id="gameCardMinesweeper" href="../minesweeper/?v=df32eb7">
+        <a class="game-card" id="gameCardMinesweeper" href="../minesweeper/?v=ddc8e3b">
           <span class="game-card-icon">💣</span>
           <span>Minesweeper</span>
         </a>
-        <a class="game-card" id="gameCardCrossword" href="../crossword/?v=df32eb7">
+        <a class="game-card" id="gameCardCrossword" href="../crossword/?v=ddc8e3b">
           <span class="game-card-icon">🔤</span>
           <span>Ô chữ luyện não</span>
         </a>
@@ -653,7 +653,7 @@
            sau mỗi lần push main (.github/workflows/update-build-info.yml) --
            giá trị dưới đây chỉ là placeholder, sẽ bị CI ghi đè ngay sau khi
            commit này lên main. -->
-      <div id="buildInfo" class="build-info" aria-hidden="true" style="margin-top:22px;">Cập nhật lần cuối: 06-Dec-2026; 08:43:00 · df32eb7</div>
+      <div id="buildInfo" class="build-info" aria-hidden="true" style="margin-top:22px;">Cập nhật lần cuối: 06-Dec-2026; 09:02:46 · ddc8e3b</div>
     </div>
   </div>
 
