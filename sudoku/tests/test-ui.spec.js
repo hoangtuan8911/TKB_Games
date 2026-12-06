@@ -366,20 +366,21 @@ async function main() {
     `colors=${JSON.stringify(diffColors)}`
   );
 
-  // ---- Độ khó phụ (−/+): session UI mặc định 0; Trung bình + không clamp ±3 ----
+  // ---- Độ khó phụ (−/+): + = khó hơn, − = dễ hơn; session UI mặc định 0 ----
   const offsetDefault = await page.textContent('.diff-offset-value[data-diff="medium"]');
   await assert("Clue offset: mặc định hiển thị 0", (offsetDefault || "").trim() === "0");
 
-  for (let i = 0; i < 4; i++) await page.click('.diff-offset-plus[data-diff="medium"]');
-  let offsetAfterPlus = await page.textContent('.diff-offset-value[data-diff="medium"]');
-  const plusDisabledAt4 = await page.evaluate(
-    () => document.querySelector('.diff-offset-plus[data-diff="medium"]').disabled
+  // Trung bình − (dễ hơn) không clamp ±3 — có thể dễ mãi tới abs max clues.
+  for (let i = 0; i < 4; i++) await page.click('.diff-offset-minus[data-diff="medium"]');
+  let offsetAfterMinus = await page.textContent('.diff-offset-value[data-diff="medium"]');
+  const minusDisabledAt4 = await page.evaluate(
+    () => document.querySelector('.diff-offset-minus[data-diff="medium"]').disabled
   );
   const stillSelect = await visibleScreen(page);
   await assert(
-    "Clue offset: Trung bình + vượt ±3 cũ (easiest keep decreasing) — UI +4, nút + vẫn bấm được",
-    (offsetAfterPlus || "").trim() === "+4" && plusDisabledAt4 === false && stillSelect === "select",
-    `offset="${offsetAfterPlus}" plusDisabled=${plusDisabledAt4} screen=${stillSelect}`
+    "Clue offset: Trung bình − vượt ±3 cũ (easiest keep easing) — UI -4, nút − vẫn bấm được",
+    (offsetAfterMinus || "").trim() === "-4" && minusDisabledAt4 === false && stillSelect === "select",
+    `offset="${offsetAfterMinus}" minusDisabled=${minusDisabledAt4} screen=${stillSelect}`
   );
 
   // Session chưa chơi: reload → UI về 0, chưa ghi base.
@@ -388,7 +389,7 @@ async function main() {
   await page.waitForTimeout(50);
   const offsetAfterReloadNoPlay = await page.textContent('.diff-offset-value[data-diff="medium"]');
   const storedAfterReloadNoPlay = await page.evaluate(() =>
-    localStorage.getItem("sudoku_clue_offsets_v1")
+    localStorage.getItem("sudoku_clue_offsets_v2")
   );
   await assert(
     "Clue offset: session chưa chơi — reload UI về 0, chưa persist base",
@@ -397,9 +398,9 @@ async function main() {
     `offset="${offsetAfterReloadNoPlay}" stored=${storedAfterReloadNoPlay}`
   );
 
-  // +1 rồi vào ván → merge base; về select UI = 0; reload vẫn base +1 (34 clue).
+  // +1 (khó hơn) rồi vào ván → merge base; về select UI = 0; reload vẫn base +1 (30 clue, ≥rank 2).
   await page.click('.diff-offset-plus[data-diff="medium"]');
-  offsetAfterPlus = await page.textContent('.diff-offset-value[data-diff="medium"]');
+  let offsetAfterPlus = await page.textContent('.diff-offset-value[data-diff="medium"]');
   await assert("Clue offset setup: medium session +1 trước khi vào ván", (offsetAfterPlus || "").trim() === "+1");
 
   await page.click('.diff-pick-btn[data-diff="medium"]');
@@ -417,14 +418,14 @@ async function main() {
 
   let clues = await countGivenClues(page);
   await assert(
-    "Clue offset + TC01: Trung bình session +1 sinh 34 ô gợi ý",
-    clues === 34,
+    "Clue offset + TC01: Trung bình session +1 sinh 30 ô gợi ý (khó hơn)",
+    clues === 30,
     `got ${clues}`
   );
   const diffLabelOffset = await page.textContent("#diffLabel");
   await assert(
-    "Clue offset: nhãn ván hiện phụ +1",
-    /phụ \+1/.test(diffLabelOffset || ""),
+    "Clue offset: nhãn ván hiện phụ +1 và min rank 2",
+    /phụ \+1/.test(diffLabelOffset || "") && /min 2/.test(diffLabelOffset || ""),
     `diffLabel="${diffLabelOffset}"`
   );
 
@@ -432,11 +433,11 @@ async function main() {
   await page.waitForTimeout(40);
   const offsetAfterPlay = await page.textContent('.diff-offset-value[data-diff="medium"]');
   const mediumClueLabel = await page.textContent('.diff-pick-btn[data-diff="medium"] .diff-clue-label');
-  const storedAfterPlay = await page.evaluate(() => localStorage.getItem("sudoku_clue_offsets_v1"));
+  const storedAfterPlay = await page.evaluate(() => localStorage.getItem("sudoku_clue_offsets_v2"));
   await assert(
-    "Clue offset: sau chơi — UI session về 0, base merge (+1), nhãn 34 ô",
+    "Clue offset: sau chơi — UI session về 0, base merge (+1), nhãn 30 ô · ≥rank 2",
     (offsetAfterPlay || "").trim() === "0" &&
-      /34 ô gợi ý/.test(mediumClueLabel || "") &&
+      /30 ô · ≥rank 2/.test(mediumClueLabel || "") &&
       storedAfterPlay &&
       JSON.parse(storedAfterPlay).medium === 1,
     `offset="${offsetAfterPlay}" label="${mediumClueLabel}" stored=${storedAfterPlay}`
@@ -448,8 +449,8 @@ async function main() {
   const offsetNextOpen = await page.textContent('.diff-offset-value[data-diff="medium"]');
   const labelNextOpen = await page.textContent('.diff-pick-btn[data-diff="medium"] .diff-clue-label');
   await assert(
-    "Clue offset: mở lại — UI 0, base vẫn +1 (34 ô)",
-    (offsetNextOpen || "").trim() === "0" && /34 ô gợi ý/.test(labelNextOpen || ""),
+    "Clue offset: mở lại — UI 0, base vẫn +1 (30 ô · ≥rank 2)",
+    (offsetNextOpen || "").trim() === "0" && /30 ô · ≥rank 2/.test(labelNextOpen || ""),
     `offset="${offsetNextOpen}" label="${labelNextOpen}"`
   );
 
@@ -462,28 +463,28 @@ async function main() {
   clues = await countGivenClues(page);
   await assert("TC01: Trung bình shows 32 given clues (base 0, session 0)", clues === 32, `got ${clues}`);
 
-  // ---- Vượt khoảng cấp kế: medium − tới ≤26 → confirm chuyển Khó, không đụng base medium ----
+  // ---- Vượt khoảng cấp kế: medium + tới ≤26 → confirm chuyển Khó, không đụng base medium ----
   await page.click("#btnBackToSelect");
   await page.waitForTimeout(40);
   await clearSudokuStorage(page);
   await goHome(page);
   await page.click("#gameCardSudoku");
   await page.waitForTimeout(50);
-  // medium 32 → −2 = 28 (chưa cross); − lần 3 = 26 → confirm
-  await page.click('.diff-offset-minus[data-diff="medium"]');
-  await page.click('.diff-offset-minus[data-diff="medium"]');
+  // medium 32 → +2 = 28 (chưa cross); + lần 3 = 26 → confirm
+  await page.click('.diff-offset-plus[data-diff="medium"]');
+  await page.click('.diff-offset-plus[data-diff="medium"]');
   let switchVisible = await page.evaluate(
     () => !document.getElementById("diffSwitchPrompt").classList.contains("hidden")
   );
-  await assert("Diff switch: −2 lần chưa hiện confirm", switchVisible === false);
-  await page.click('.diff-offset-minus[data-diff="medium"]');
+  await assert("Diff switch: +2 lần chưa hiện confirm", switchVisible === false);
+  await page.click('.diff-offset-plus[data-diff="medium"]');
   switchVisible = await page.evaluate(
     () => !document.getElementById("diffSwitchPrompt").classList.contains("hidden")
   );
   const mediumSessionBeforeSwitch = await page.textContent('.diff-offset-value[data-diff="medium"]');
   await assert(
-    "Diff switch: bước − vào khoảng Khó (26) → hiện confirm; medium session vẫn -2",
-    switchVisible === true && (mediumSessionBeforeSwitch || "").trim() === "-2",
+    "Diff switch: bước + vào khoảng Khó (26) → hiện confirm; medium session vẫn +2",
+    switchVisible === true && (mediumSessionBeforeSwitch || "").trim() === "+2",
     `switchVisible=${switchVisible} mediumSession=${mediumSessionBeforeSwitch}`
   );
   await page.click("#btnDiffSwitchCancel");
@@ -493,45 +494,71 @@ async function main() {
   await assert(
     "Diff switch: Huỷ — đóng prompt, medium session không đổi",
     switchVisible === false &&
-      (await page.textContent('.diff-offset-value[data-diff="medium"]')).trim() === "-2"
+      (await page.textContent('.diff-offset-value[data-diff="medium"]')).trim() === "+2"
   );
 
-  await page.click('.diff-offset-minus[data-diff="medium"]');
+  await page.click('.diff-offset-plus[data-diff="medium"]');
   await page.click("#btnDiffSwitchOk");
   const mediumAfterSwitch = await page.textContent('.diff-offset-value[data-diff="medium"]');
   const hardAfterSwitch = await page.textContent('.diff-offset-value[data-diff="hard"]');
   const hardLabelAfterSwitch = await page.textContent(
     '.diff-pick-btn[data-diff="hard"] .diff-clue-label'
   );
-  const storedAfterSwitch = await page.evaluate(() => localStorage.getItem("sudoku_clue_offsets_v1"));
+  const storedAfterSwitch = await page.evaluate(() => localStorage.getItem("sudoku_clue_offsets_v2"));
   await assert(
     "Diff switch: Đồng ý — medium không đổi base/session; hard session khớp ~26 ô",
-    (mediumAfterSwitch || "").trim() === "-2" &&
+    (mediumAfterSwitch || "").trim() === "+2" &&
       (hardAfterSwitch || "").trim() === "0" &&
-      /26 ô gợi ý/.test(hardLabelAfterSwitch || "") &&
+      /26 ô · ≥rank 3/.test(hardLabelAfterSwitch || "") &&
       (storedAfterSwitch === null || JSON.parse(storedAfterSwitch).medium === 0),
     `medium=${mediumAfterSwitch} hard=${hardAfterSwitch} hardLabel=${hardLabelAfterSwitch} stored=${storedAfterSwitch}`
   );
 
-  // Siêu khó − có thể đi quá −3 cũ (tới gần CLUE_ABS_MIN), không bị clamp ±3.
+  // Siêu khó + có thể đi quá +3 cũ (tới gần CLUE_ABS_MIN), không bị clamp ±3.
   await clearSudokuStorage(page);
   await goHome(page);
   await page.click("#gameCardSudoku");
   await page.waitForTimeout(50);
   for (let i = 0; i < 5; i++) {
     const disabled = await page.evaluate(
-      () => document.querySelector('.diff-offset-minus[data-diff="expert"]').disabled
+      () => document.querySelector('.diff-offset-plus[data-diff="expert"]').disabled
     );
     if (disabled) break;
-    await page.click('.diff-offset-minus[data-diff="expert"]');
+    await page.click('.diff-offset-plus[data-diff="expert"]');
   }
   const expertSession = await page.textContent('.diff-offset-value[data-diff="expert"]');
   const expertLabel = await page.textContent('.diff-pick-btn[data-diff="expert"] .diff-clue-label');
   const expertSessionNum = parseInt(String(expertSession || "0").replace("+", ""), 10);
   await assert(
-    "Clue offset: Siêu khó − vượt ±3 cũ (keep increasing difficulty) tới abs min",
-    expertSessionNum <= -3 && /17 ô gợi ý/.test(expertLabel || ""),
+    "Clue offset: Siêu khó + vượt ±3 cũ (keep increasing difficulty) tới abs min",
+    expertSessionNum >= 3 && /17 ô · ≥rank 6/.test(expertLabel || ""),
     `session="${expertSession}" label="${expertLabel}"`
+  );
+
+  // Migrate v1 (+ = dễ) → v2 (+ = khó): đảo dấu base.
+  await clearSudokuStorage(page);
+  await page.evaluate(() => {
+    localStorage.setItem(
+      "sudoku_clue_offsets_v1",
+      JSON.stringify({ medium: 1, hard: 0, expert: -2 })
+    );
+  });
+  await goHome(page);
+  await page.click("#gameCardSudoku");
+  await page.waitForTimeout(50);
+  const migratedLabel = await page.textContent('.diff-pick-btn[data-diff="medium"] .diff-clue-label');
+  const migratedStore = await page.evaluate(() => ({
+    v2: localStorage.getItem("sudoku_clue_offsets_v2"),
+    v1: localStorage.getItem("sudoku_clue_offsets_v1"),
+  }));
+  await assert(
+    "Clue offset migrate v1→v2: đảo dấu (v1 medium+1 dễ → v2 medium-1 = 34 ô)",
+    /34 ô · ≥rank 1/.test(migratedLabel || "") &&
+      migratedStore.v2 &&
+      JSON.parse(migratedStore.v2).medium === -1 &&
+      JSON.parse(migratedStore.v2).expert === 2 &&
+      migratedStore.v1 === null,
+    `label="${migratedLabel}" store=${JSON.stringify(migratedStore)}`
   );
 
   await clearSudokuStorage(page);

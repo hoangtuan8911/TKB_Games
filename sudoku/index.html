@@ -666,38 +666,38 @@
       <div class="diff-pick-list" id="diffPickList">
         <div class="diff-pick-row" data-diff="medium">
           <button class="diff-pick-btn" data-diff="medium" type="button">
-            Trung bình<small class="diff-clue-label">32 ô gợi ý</small>
+            Trung bình<small class="diff-clue-label">32 ô · ≥rank 1</small>
             <span class="diff-pick-badge hidden">Đang chơi dở</span>
           </button>
           <div class="diff-offset-bar">
             <span class="diff-offset-label">Độ khó phụ</span>
-            <button type="button" class="diff-offset-btn diff-offset-minus" data-diff="medium" aria-label="Khó hơn (ít gợi ý hơn)">−</button>
+            <button type="button" class="diff-offset-btn diff-offset-minus" data-diff="medium" aria-label="Dễ hơn (nhiều gợi ý hơn, kỹ thuật thấp hơn)">−</button>
             <span class="diff-offset-value" data-diff="medium">0</span>
-            <button type="button" class="diff-offset-btn diff-offset-plus" data-diff="medium" aria-label="Dễ hơn (nhiều gợi ý hơn)">+</button>
+            <button type="button" class="diff-offset-btn diff-offset-plus" data-diff="medium" aria-label="Khó hơn (ít gợi ý hơn, kỹ thuật cao hơn)">+</button>
           </div>
         </div>
         <div class="diff-pick-row" data-diff="hard">
           <button class="diff-pick-btn" data-diff="hard" type="button">
-            Khó<small class="diff-clue-label">26 ô gợi ý</small>
+            Khó<small class="diff-clue-label">26 ô · ≥rank 3</small>
             <span class="diff-pick-badge hidden">Đang chơi dở</span>
           </button>
           <div class="diff-offset-bar">
             <span class="diff-offset-label">Độ khó phụ</span>
-            <button type="button" class="diff-offset-btn diff-offset-minus" data-diff="hard" aria-label="Khó hơn (ít gợi ý hơn)">−</button>
+            <button type="button" class="diff-offset-btn diff-offset-minus" data-diff="hard" aria-label="Dễ hơn (nhiều gợi ý hơn, kỹ thuật thấp hơn)">−</button>
             <span class="diff-offset-value" data-diff="hard">0</span>
-            <button type="button" class="diff-offset-btn diff-offset-plus" data-diff="hard" aria-label="Dễ hơn (nhiều gợi ý hơn)">+</button>
+            <button type="button" class="diff-offset-btn diff-offset-plus" data-diff="hard" aria-label="Khó hơn (ít gợi ý hơn, kỹ thuật cao hơn)">+</button>
           </div>
         </div>
         <div class="diff-pick-row" data-diff="expert">
           <button class="diff-pick-btn" data-diff="expert" type="button">
-            Siêu khó<small class="diff-clue-label">22 ô gợi ý</small>
+            Siêu khó<small class="diff-clue-label">22 ô · ≥rank 5</small>
             <span class="diff-pick-badge hidden">Đang chơi dở</span>
           </button>
           <div class="diff-offset-bar">
             <span class="diff-offset-label">Độ khó phụ</span>
-            <button type="button" class="diff-offset-btn diff-offset-minus" data-diff="expert" aria-label="Khó hơn (ít gợi ý hơn)">−</button>
+            <button type="button" class="diff-offset-btn diff-offset-minus" data-diff="expert" aria-label="Dễ hơn (nhiều gợi ý hơn, kỹ thuật thấp hơn)">−</button>
             <span class="diff-offset-value" data-diff="expert">0</span>
-            <button type="button" class="diff-offset-btn diff-offset-plus" data-diff="expert" aria-label="Dễ hơn (nhiều gợi ý hơn)">+</button>
+            <button type="button" class="diff-offset-btn diff-offset-plus" data-diff="expert" aria-label="Khó hơn (ít gợi ý hơn, kỹ thuật cao hơn)">+</button>
           </div>
         </div>
       </div>
@@ -1575,34 +1575,58 @@ if (typeof document !== "undefined") {
       expert: { label: "Siêu khó", clues: 22, coef: 2, minRank: 5, maxRank: 6 },
     };
 
-    // Độ khó phụ trong cùng cấp: mỗi bước ± OFFSET_STEP_CLUES ô gợi ý.
-    // + = dễ hơn (nhiều clue); − = khó hơn (ít clue).
+    // Độ khó phụ trong cùng cấp: mỗi bước ± OFFSET_STEP_CLUES ô gợi ý
+    // và ±1 min/max technique rank.
+    // + = khó hơn (ít clue + min technique cao hơn);
+    // − = dễ hơn (nhiều clue + min technique thấp hơn).
     // clueBases: mốc bền theo cấp (persist). sessionOffsets: chỉnh tạm trên UI
     // (luôn 0 khi mở lại). Sau khi vào chơi, session được cộng vào base rồi về 0.
     const OFFSET_STEP_CLUES = 2;
     const CLUE_ABS_MIN = 17; // ngưỡng Sudoku nghiệm duy nhất thực tế
     const CLUE_ABS_MAX = 50;
-    const OFFSET_PREFS_KEY = "sudoku_clue_offsets_v1"; // giữ key cũ: giá trị = base theo cấp
+    const RANK_ABS_MIN = 1;
+    const RANK_ABS_MAX = 6;
+    const OFFSET_PREFS_KEY = "sudoku_clue_offsets_v2"; // v2: + = khó hơn
+    const OFFSET_PREFS_KEY_LEGACY = "sudoku_clue_offsets_v1"; // v1: + = dễ hơn
     const DIFF_ORDER = ["expert", "hard", "medium"]; // ít clue → nhiều clue
     const clueBases = { medium: 0, hard: 0, expert: 0 };
     const sessionOffsets = { medium: 0, hard: 0, expert: 0 };
     let pendingDiffSwitch = null; // { fromKey, toKey, wouldBeClues }
 
+    function applyBasesFromObject(data, negate) {
+      if (!data || typeof data !== "object") return false;
+      let any = false;
+      Object.keys(DIFFICULTIES).forEach((key) => {
+        const n = Number(data[key]);
+        // Không còn clamp ±3 — Siêu khó có thể khó mãi, Trung bình có thể dễ mãi
+        // (vẫn bị CLUE_ABS_MIN/MAX khi sinh đề).
+        if (Number.isFinite(n)) {
+          clueBases[key] = Math.round(negate ? -n : n);
+          any = true;
+        }
+      });
+      return any;
+    }
+
     function loadClueBases() {
       try {
-        const raw = localStorage.getItem(OFFSET_PREFS_KEY);
-        if (!raw) return;
-        const data = JSON.parse(raw);
-        if (!data || typeof data !== "object") return;
-        Object.keys(DIFFICULTIES).forEach((key) => {
-          const n = Number(data[key]);
-          // Migrate: bản cũ lưu offset hiển thị (±3); nay coi là base bền.
-          // Không còn clamp ±3 — Siêu khó có thể khó mãi, Trung bình có thể dễ mãi
-          // (vẫn bị CLUE_ABS_MIN/MAX khi sinh đề).
-          if (Number.isFinite(n)) {
-            clueBases[key] = Math.round(n);
+        const rawV2 = localStorage.getItem(OFFSET_PREFS_KEY);
+        if (rawV2) {
+          applyBasesFromObject(JSON.parse(rawV2), false);
+          return;
+        }
+        // Migrate v1 → v2: đảo dấu vì polarity đổi (+ dễ → + khó).
+        const rawV1 = localStorage.getItem(OFFSET_PREFS_KEY_LEGACY);
+        if (!rawV1) return;
+        const migrated = applyBasesFromObject(JSON.parse(rawV1), true);
+        if (migrated) {
+          saveClueBases();
+          try {
+            localStorage.removeItem(OFFSET_PREFS_KEY_LEGACY);
+          } catch (e2) {
+            // Bỏ qua.
           }
-        });
+        }
       } catch (e) {
         // Bỏ qua — giữ mặc định 0.
       }
@@ -1805,12 +1829,26 @@ if (typeof document !== "undefined") {
 
     function cluesFromTotalOffset(diffKey, totalOffset) {
       const nominal = DIFFICULTIES[diffKey].clues;
-      const raw = nominal + totalOffset * OFFSET_STEP_CLUES;
+      // + offset → ít clue hơn (khó hơn); − offset → nhiều clue hơn (dễ hơn).
+      const raw = nominal - totalOffset * OFFSET_STEP_CLUES;
       return Math.max(CLUE_ABS_MIN, Math.min(CLUE_ABS_MAX, raw));
+    }
+
+    function ranksFromTotalOffset(diffKey, totalOffset) {
+      const info = DIFFICULTIES[diffKey];
+      let minRank = (info.minRank || 1) + totalOffset;
+      let maxRank = (info.maxRank || RANK_ABS_MAX) + totalOffset;
+      minRank = Math.max(RANK_ABS_MIN, Math.min(RANK_ABS_MAX, minRank));
+      maxRank = Math.max(minRank, Math.min(RANK_ABS_MAX, maxRank));
+      return { minRank: minRank, maxRank: maxRank };
     }
 
     function effectiveCluesFor(diffKey) {
       return cluesFromTotalOffset(diffKey, totalOffsetFor(diffKey));
+    }
+
+    function effectiveRanksFor(diffKey) {
+      return ranksFromTotalOffset(diffKey, totalOffsetFor(diffKey));
     }
 
     function formatOffsetDisplay(offset) {
@@ -1828,39 +1866,47 @@ if (typeof document !== "undefined") {
     function adjacentDiff(diffKey, delta) {
       const idx = DIFF_ORDER.indexOf(diffKey);
       if (idx < 0) return null;
-      // delta < 0 (khó hơn / ít clue) → cấp trước trong DIFF_ORDER
-      // delta > 0 (dễ hơn / nhiều clue) → cấp sau
-      const nextIdx = delta < 0 ? idx - 1 : idx + 1;
+      // delta > 0 (khó hơn / ít clue) → cấp trước trong DIFF_ORDER (về expert)
+      // delta < 0 (dễ hơn / nhiều clue) → cấp sau (về medium)
+      const nextIdx = delta > 0 ? idx - 1 : idx + 1;
       if (nextIdx < 0 || nextIdx >= DIFF_ORDER.length) return null;
       return DIFF_ORDER[nextIdx];
     }
 
     // Bước ± sẽ vượt vào khoảng clue danh nghĩa của cấp kế?
-    // Siêu khó − và Trung bình + không có cấp kế → không bao giờ "cross".
+    // Siêu khó + và Trung bình − không có cấp kế → không bao giờ "cross".
     function wouldCrossAdjacentRange(diffKey, delta) {
       const neighbor = adjacentDiff(diffKey, delta);
       if (!neighbor) return null;
       const nextClues = cluesFromTotalOffset(diffKey, totalOffsetFor(diffKey) + delta);
       const neighborNominal = DIFFICULTIES[neighbor].clues;
-      if (delta < 0 && nextClues <= neighborNominal) {
+      if (delta > 0 && nextClues <= neighborNominal) {
         return { neighbor: neighbor, wouldBeClues: nextClues };
       }
-      if (delta > 0 && nextClues >= neighborNominal) {
+      if (delta < 0 && nextClues >= neighborNominal) {
         return { neighbor: neighbor, wouldBeClues: nextClues };
       }
       return null;
     }
 
     function canApplySessionDelta(diffKey, delta) {
-      const cur = effectiveCluesFor(diffKey);
-      const next = cluesFromTotalOffset(diffKey, totalOffsetFor(diffKey) + delta);
-      return next !== cur; // chạm CLUE_ABS_MIN/MAX thì không đổi thêm
+      const curClues = effectiveCluesFor(diffKey);
+      const nextClues = cluesFromTotalOffset(diffKey, totalOffsetFor(diffKey) + delta);
+      const curRanks = effectiveRanksFor(diffKey);
+      const nextRanks = ranksFromTotalOffset(diffKey, totalOffsetFor(diffKey) + delta);
+      // Chạm CLUE_ABS_MIN/MAX và rank cũng không đổi thêm thì disable.
+      return (
+        nextClues !== curClues ||
+        nextRanks.minRank !== curRanks.minRank ||
+        nextRanks.maxRank !== curRanks.maxRank
+      );
     }
 
     function sessionOffsetForTargetClues(diffKey, clues) {
       const nominal = DIFFICULTIES[diffKey].clues;
       const base = clueBases[diffKey] || 0;
-      return Math.round((clues - nominal) / OFFSET_STEP_CLUES) - base;
+      // clues = nominal - (base + session) * step  →  session = (nominal - clues)/step - base
+      return Math.round((nominal - clues) / OFFSET_STEP_CLUES) - base;
     }
 
     function mergeSessionIntoBase(diffKey) {
@@ -1885,8 +1931,13 @@ if (typeof document !== "undefined") {
         if (plusBtn) plusBtn.disabled = !canApplySessionDelta(diffKey, 1);
         if (clueLabel) {
           const clues = effectiveCluesFor(diffKey);
+          const ranks = effectiveRanksFor(diffKey);
+          const sessionNote = session ? " (" + formatOffsetDisplay(session) + ")" : "";
           clueLabel.textContent =
-            clues + " ô gợi ý" + (session ? " (" + formatOffsetDisplay(session) + ")" : "");
+            clues +
+            " ô · ≥rank " +
+            ranks.minRank +
+            sessionNote;
         }
       });
     }
@@ -2357,15 +2408,16 @@ if (typeof document !== "undefined") {
       // Session ± lần này → ghi lịch sử; sau đó merge vào base rồi UI về 0.
       const session = sessionOffsets[diffKey] || 0;
       const targetClues = effectiveCluesFor(diffKey);
+      const targetRanks = effectiveRanksFor(diffKey);
       state.clueOffset = session;
       mergeSessionIntoBase(diffKey);
       let gen;
       try {
-        // A+B: sinh theo số clue + grade kỹ thuật (minRank/maxRank của mức).
+        // A+B: sinh theo số clue + grade kỹ thuật (min/max rank hiệu lực theo ±).
         gen = generateGradedPuzzle({
           targetClues: targetClues,
-          minRank: diffInfo.minRank || 1,
-          maxRank: diffInfo.maxRank || 99,
+          minRank: targetRanks.minRank,
+          maxRank: targetRanks.maxRank,
           maxAttempts: diffKey === "expert" ? 60 : 40,
         });
       } catch (e) {
@@ -2403,8 +2455,8 @@ if (typeof document !== "undefined") {
       const offsetNote = session ? " · phụ " + formatOffsetDisplay(session) : "";
       const gradeNote =
         gen.grade && gen.grade.maxRank
-          ? " · kỹ thuật ≤ rank " + gen.grade.maxRank
-          : "";
+          ? " · kỹ thuật ≤ rank " + gen.grade.maxRank + " (min " + targetRanks.minRank + ")"
+          : " · min rank " + targetRanks.minRank;
       document.getElementById("diffLabel").textContent =
         "Mức " + diffInfo.label + " — " + gen.clueCount + " ô gợi ý" + offsetNote + gradeNote;
 
