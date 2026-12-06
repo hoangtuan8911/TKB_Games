@@ -172,6 +172,16 @@
     box-shadow: 0 0 0 1px rgba(251, 113, 133, 0.35);
   }
   .cw-cell.filled { color: #fff; }
+  .cw-cell.revealed {
+    background: #4b5563;
+    border-color: #fbbf24;
+    color: #fef3c7;
+  }
+  .cw-cell.revealed.key {
+    background: linear-gradient(160deg, #f59e0b, #db2777);
+    border-color: #fcd34d;
+    color: #fff;
+  }
   .cw-status {
     width: 1.6rem; flex: 0 0 auto;
     display: inline-flex; align-items: center; justify-content: center;
@@ -179,6 +189,12 @@
   }
   .cw-status.ok { color: #4ade80; }
   .cw-status.bad { color: #f87171; }
+  .btn-giveup {
+    flex: 0 0 auto;
+    padding: 6px 10px;
+    font-size: 0.78rem;
+    border-radius: 10px;
+  }
 
   .prompt-overlay, .win-overlay {
     position: fixed; inset: 0; z-index: 40;
@@ -281,6 +297,7 @@
           <span>✓ <span id="solvedDisplay">0</span>/<span id="totalDisplay">8</span></span>
         </div>
       </div>
+      <button id="btnGiveUp" class="btn btn-danger btn-giveup" type="button">Bỏ cuộc</button>
       <button id="btnNewGame" class="btn btn-icon" type="button" aria-label="Chơi lại">🔁</button>
       <button id="btnHelpGame" class="btn btn-icon" type="button" aria-label="Hướng dẫn">📖</button>
     </div>
@@ -315,6 +332,15 @@
     </div>
   </div>
 
+  <div id="giveUpConfirmOverlay" class="prompt-overlay hidden">
+    <div class="win-card">
+      <h2>Bỏ cuộc?</h2>
+      <p>Kết thúc ván ngay. Mọi hàng sai hoặc chưa trả lời sẽ hiện <strong>đáp án đúng</strong>.</p>
+      <button id="btnGiveUpConfirm" class="btn btn-danger" type="button">Đồng ý bỏ cuộc</button>
+      <button id="btnGiveUpCancel" class="btn" type="button">Huỷ</button>
+    </div>
+  </div>
+
   <div id="helpOverlay" class="prompt-overlay hidden">
     <div class="win-card">
       <h2>Hướng dẫn Ô chữ</h2>
@@ -323,10 +349,12 @@
         <ul>
           <li><strong>Chọn hàng</strong> (số hoặc ô) → hiện câu hỏi → nhập đáp án.</li>
           <li><strong>Đúng</strong>: điền chữ vào hàng và <strong>khóa</strong> (✓ xanh). Không sửa lại.</li>
-          <li><strong>Sai</strong>: hàng bị <strong>khóa</strong> (✕ đỏ), <strong>không nhập lại</strong>. Không lộ đáp án.</li>
+          <li><strong>Sai</strong>: hàng bị <strong>khóa</strong> (✕ đỏ), <strong>không nhập lại</strong>. Trong lúc chơi chưa lộ đáp án.</li>
+          <li><strong>Kết thúc</strong> (thắng / thua / bỏ cuộc): hàng sai (và hàng chưa trả lời nếu bỏ cuộc) hiện đáp án đúng.</li>
+          <li><strong>Bỏ cuộc</strong>: xác nhận → kết thúc ván và lộ đáp án các hàng chưa đúng.</li>
           <li>Không có chữ gợi ý sẵn trong ô trống.</li>
           <li>Tiến độ lưu trên máy (<code>localStorage</code>). Thắng khi mọi hàng đúng → keyword dọc hiện đủ.</li>
-          <li><strong>Xem lại</strong>: đóng popup kết thúc, giữ lưới cuối; chơi lại bằng 🔁.</li>
+          <li><strong>Xem lại</strong>: đóng popup kết thúc, giữ lưới cuối (kể cả đáp án đã lộ); chơi lại bằng 🔁.</li>
           <li><strong>Ctrl+Alt+T</strong>: xem mã nguồn trong popup.</li>
         </ul>
       </div>
@@ -474,6 +502,16 @@
     return countLocked() === ROW_COUNT;
   }
 
+  function shouldRevealAnswers() {
+    return state.phase === "won" || state.phase === "ended";
+  }
+
+  function markOpenRowsWrong() {
+    for (let i = 0; i < ROW_COUNT; i++) {
+      if (state.statuses[i] === "open") state.statuses[i] = "wrong";
+    }
+  }
+
   function stopTimer() {
     if (state.timerIntervalId) {
       clearInterval(state.timerIntervalId);
@@ -504,6 +542,11 @@
     document.getElementById("solvedDisplay").textContent = String(countCorrect());
     document.getElementById("totalDisplay").textContent = String(ROW_COUNT);
     document.getElementById("timerDisplay").textContent = formatTime(state.elapsedSec);
+    const btnGiveUp = document.getElementById("btnGiveUp");
+    if (btnGiveUp) {
+      btnGiveUp.disabled = state.phase !== "playing";
+      btnGiveUp.classList.toggle("hidden", state.phase !== "playing");
+    }
   }
 
   function loadSave() {
@@ -593,13 +636,15 @@
         '">';
       html += '<span class="cw-num">' + (i + 1) + "</span>";
       html += '<div class="cw-cells" style="margin-left:' + leftPad * 31 + 'px">';
+      const revealWrong = shouldRevealAnswers() && status === "wrong";
       for (let c = 0; c < letters.length; c++) {
         const isKey = c === row.keyIndex;
-        const show = status === "correct" ? letters[c] : "";
+        const show = status === "correct" || revealWrong ? letters[c] : "";
         html +=
           '<span class="cw-cell' +
           (isKey ? " key" : "") +
           (show ? " filled" : "") +
+          (revealWrong ? " revealed" : "") +
           '">' +
           show +
           "</span>";
@@ -638,7 +683,7 @@
       state.phase === "won"
         ? "Đã thắng — nhấn 🔁 để chơi ván mới"
         : state.phase === "ended"
-          ? "Đã khóa hết hàng — nhấn 🔁 để chơi lại"
+          ? "Đã kết thúc — đáp án đúng hiện trên hàng sai · nhấn 🔁 để chơi lại"
           : "Chọn một hàng để xem câu hỏi"
     );
     renderBoard();
@@ -650,6 +695,7 @@
     document.getElementById("homeScreen").classList.remove("hidden");
     document.getElementById("endOverlay").classList.add("hidden");
     document.getElementById("answerOverlay").classList.add("hidden");
+    document.getElementById("giveUpConfirmOverlay").classList.add("hidden");
     document.body.classList.remove("game-lock");
     refreshHomeProgress();
   }
@@ -658,6 +704,7 @@
     document.getElementById("homeScreen").classList.add("hidden");
     document.getElementById("app").classList.remove("hidden");
     document.getElementById("endOverlay").classList.add("hidden");
+    document.getElementById("giveUpConfirmOverlay").classList.add("hidden");
     document.body.classList.add("game-lock");
     if (continueSave) resetState(loadSave());
     else {
@@ -732,8 +779,9 @@
     }, 650);
   }
 
-  function maybeFinish() {
-    if (!allLocked() || state.phase !== "playing") return;
+  function finishGame(opts) {
+    const surrendered = !!(opts && opts.surrendered);
+    if (state.phase !== "playing") return;
     stopTimer();
     tickTimer();
     const ok = countCorrect();
@@ -744,13 +792,50 @@
         "Bạn đã mở keyword dọc «" + PUZZLE.keyword + "».";
     } else {
       state.phase = "ended";
-      document.getElementById("endTitle").textContent = "Kết thúc";
-      document.getElementById("endDetail").textContent =
-        "Đúng " + ok + "/" + ROW_COUNT + " hàng. Keyword chưa mở đủ — không nhập lại hàng sai.";
+      document.getElementById("endTitle").textContent = surrendered
+        ? "Đã bỏ cuộc"
+        : "Kết thúc";
+      document.getElementById("endDetail").textContent = surrendered
+        ? "Bạn đã bỏ cuộc. Đúng " +
+          ok +
+          "/" +
+          ROW_COUNT +
+          " hàng. Đáp án đúng đã hiện trên mọi hàng sai / chưa trả lời."
+        : "Đúng " +
+          ok +
+          "/" +
+          ROW_COUNT +
+          " hàng. Keyword chưa mở đủ — đáp án đúng đã hiện trên hàng sai.";
     }
     document.getElementById("endTime").textContent = formatTime(state.elapsedSec);
+    renderBoard();
     document.getElementById("endOverlay").classList.remove("hidden");
     saveProgress();
+  }
+
+  function maybeFinish() {
+    if (!allLocked() || state.phase !== "playing") return;
+    finishGame({ surrendered: false });
+  }
+
+  function openGiveUpConfirm() {
+    if (state.phase !== "playing") return;
+    document.getElementById("giveUpConfirmOverlay").classList.remove("hidden");
+  }
+
+  function closeGiveUpConfirm() {
+    document.getElementById("giveUpConfirmOverlay").classList.add("hidden");
+  }
+
+  function confirmGiveUp() {
+    if (state.phase !== "playing") {
+      closeGiveUpConfirm();
+      return;
+    }
+    closeGiveUpConfirm();
+    closeAnswer();
+    markOpenRowsWrong();
+    finishGame({ surrendered: true });
   }
 
   function openHelp() {
@@ -809,13 +894,17 @@
     resetState(null);
     saveProgress();
   });
+  document.getElementById("btnGiveUp").addEventListener("click", openGiveUpConfirm);
+  document.getElementById("btnGiveUpConfirm").addEventListener("click", confirmGiveUp);
+  document.getElementById("btnGiveUpCancel").addEventListener("click", closeGiveUpConfirm);
   document.getElementById("btnViewAgain").addEventListener("click", () => {
     document.getElementById("endOverlay").classList.add("hidden");
     setMessage(
       state.phase === "won"
         ? "Đang xem lại — nhấn 🔁 để chơi ván mới"
-        : "Đang xem lại kết quả — nhấn 🔁 để chơi ván mới"
+        : "Đang xem lại — đáp án đúng hiện trên hàng sai · nhấn 🔁 để chơi ván mới"
     );
+    renderBoard();
   });
   document.getElementById("btnPlayAgain").addEventListener("click", () => {
     document.getElementById("endOverlay").classList.add("hidden");
@@ -875,6 +964,8 @@
     countCorrect,
     countLocked,
     allLocked,
+    shouldRevealAnswers,
+    markOpenRowsWrong,
     formatTime,
     loadSave,
     saveProgress,
@@ -885,7 +976,11 @@
     openAnswer,
     closeAnswer,
     submitAnswer,
+    finishGame,
     maybeFinish,
+    openGiveUpConfirm,
+    closeGiveUpConfirm,
+    confirmGiveUp,
     renderBoard
   };
 })();

@@ -58,6 +58,21 @@ function countCorrect(statuses) {
   return statuses.filter((s) => s === "correct").length;
 }
 
+/** Mirror: after end/win/surrender, wrong rows reveal answers. */
+function shouldRevealAnswers(phase) {
+  return phase === "won" || phase === "ended";
+}
+
+function markOpenRowsWrong(statuses) {
+  return statuses.map((s) => (s === "open" ? "wrong" : s));
+}
+
+function cellShowsLetter(status, phase) {
+  if (status === "correct") return true;
+  if (shouldRevealAnswers(phase) && status === "wrong") return true;
+  return false;
+}
+
 const PUZZLE = {
   id: "luyen-nao-v1",
   keyword: "LUYỆNNÃO",
@@ -141,6 +156,34 @@ assert("not allLocked when open", !allLocked(openAll));
 const mixed = ["correct", "wrong", "correct", "wrong", "correct", "wrong", "correct", "wrong"];
 assert("allLocked when every row locked", allLocked(mixed));
 assert("countCorrect on mixed = 4", countCorrect(mixed) === 4);
+
+assert("no reveal while playing", !shouldRevealAnswers("playing"));
+assert("reveal when ended", shouldRevealAnswers("ended"));
+assert("reveal when won", shouldRevealAnswers("won"));
+assert(
+  "wrong cell hidden during play",
+  !cellShowsLetter("wrong", "playing")
+);
+assert(
+  "wrong cell shown after end",
+  cellShowsLetter("wrong", "ended")
+);
+assert(
+  "correct cell always shown",
+  cellShowsLetter("correct", "playing") && cellShowsLetter("correct", "ended")
+);
+
+const mid = ["correct", "open", "wrong", "open", "open", "open", "open", "open"];
+const afterSurrender = markOpenRowsWrong(mid);
+assert(
+  "surrender marks open as wrong",
+  afterSurrender.every((s, i) =>
+    mid[i] === "open" ? s === "wrong" : s === mid[i]
+  ),
+  JSON.stringify(afterSurrender)
+);
+assert("surrender locks all rows", allLocked(afterSurrender));
+assert("surrender keeps prior correct count", countCorrect(afterSurrender) === 1);
 
 console.log("");
 console.log(passed + " passed, " + failed + " failed");

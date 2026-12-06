@@ -110,7 +110,11 @@ async function assert(name, cond, detail) {
   const status0After = await page.evaluate(() => window.__crosswordTest.getState().statuses[0]);
   await assert("continue restores wrong lock", status0After === "wrong", status0After);
 
-  // Finish remaining rows via test hook (mix of correct) then check end + Xem lại
+  // Wrong row must NOT reveal answer while still playing
+  const revealedWhilePlaying = await page.locator('.cw-row[data-row="0"] .cw-cell.revealed').count();
+  await assert("wrong row not revealed during play", revealedWhilePlaying === 0, String(revealedWhilePlaying));
+
+  // Finish remaining rows via test hook (mix of correct) then check end + reveal + Xem lại
   await page.evaluate(() => {
     const t = window.__crosswordTest;
     const st = t.getState();
@@ -125,14 +129,69 @@ async function assert(name, cond, detail) {
   const viewAgainVisible = await page.locator("#btnViewAgain").isVisible();
   await assert("Xem lại on end popup", viewAgainVisible);
 
+  const revealedAfterEnd = await page.locator('.cw-row[data-row="0"] .cw-cell.revealed').count();
+  await assert("wrong row reveals correct letters on end", revealedAfterEnd === 5, String(revealedAfterEnd)); // LOGIC = 5
+  const row0Text = await page.locator('.cw-row[data-row="0"] .cw-cells').innerText();
+  const row0Compact = (row0Text || "").replace(/\s+/g, "");
+  await assert("revealed wrong row shows LOGIC", row0Compact === "LOGIC", row0Compact);
+
   await page.click("#btnViewAgain");
   const endClosed = await page.locator("#endOverlay").evaluate((el) => el.classList.contains("hidden"));
   await assert("Xem lại closes overlay", endClosed);
   const phase = await page.evaluate(() => window.__crosswordTest.getState().phase);
   await assert("Xem lại keeps ended/won phase", phase === "ended" || phase === "won", phase);
+  const boardStillVisible = !(await page.locator("#app").evaluate((el) => el.classList.contains("hidden")));
+  await assert("Xem lại keeps board visible", boardStillVisible);
+  const revealedAfterView = await page.locator('.cw-row[data-row="0"] .cw-cell.revealed').count();
+  await assert("Xem lại keeps revealed answers", revealedAfterView === 5, String(revealedAfterView));
 
-  // Fresh win path
+  // Give up flow: cancel then confirm
   await page.click("#btnNewGame");
+  const giveUpVisible = await page.locator("#btnGiveUp").isVisible();
+  await assert("Bỏ cuộc visible while playing", giveUpVisible);
+  await page.click("#btnGiveUp");
+  const confirmOpen = !(await page
+    .locator("#giveUpConfirmOverlay")
+    .evaluate((el) => el.classList.contains("hidden")));
+  await assert("Bỏ cuộc opens confirm", confirmOpen);
+  await page.click("#btnGiveUpCancel");
+  const confirmClosed = await page
+    .locator("#giveUpConfirmOverlay")
+    .evaluate((el) => el.classList.contains("hidden"));
+  await assert("Huỷ closes confirm without ending", confirmClosed);
+  const stillPlaying = await page.evaluate(() => window.__crosswordTest.getState().phase);
+  await assert("cancel keeps playing", stillPlaying === "playing", stillPlaying);
+
+  await page.locator('.cw-row[data-row="0"]').click();
+  await page.fill("#answerInput", "LOGIC");
+  await page.click("#btnSubmitAnswer");
+  await page.waitForTimeout(750);
+
+  await page.click("#btnGiveUp");
+  await page.click("#btnGiveUpConfirm");
+  const afterGiveUp = await page.evaluate(() => {
+    const t = window.__crosswordTest;
+    const st = t.getState();
+    return {
+      phase: st.phase,
+      statuses: st.statuses.slice(),
+      correct: t.countCorrect()
+    };
+  });
+  await assert("confirm give up ends game", afterGiveUp.phase === "ended", afterGiveUp.phase);
+  await assert(
+    "give up marks remaining open as wrong",
+    afterGiveUp.statuses.every((s) => s === "correct" || s === "wrong"),
+    JSON.stringify(afterGiveUp.statuses)
+  );
+  await assert("give up keeps prior correct", afterGiveUp.correct === 1, String(afterGiveUp.correct));
+  const endTitleGiveUp = await page.locator("#endTitle").textContent();
+  await assert("give up end title", /bỏ cuộc/i.test(endTitleGiveUp || ""), endTitleGiveUp);
+  const revealedOpenRow = await page.locator('.cw-row[data-row="2"] .cw-cell.revealed').count();
+  await assert("give up reveals unanswered row", revealedOpenRow === 7, String(revealedOpenRow)); // HUYHIỆU = 7
+
+  // Fresh win path (đóng overlay kết thúc trước)
+  await page.click("#btnPlayAgain");
   await page.evaluate(() => {
     const t = window.__crosswordTest;
     const st = t.getState();
@@ -143,6 +202,8 @@ async function assert(name, cond, detail) {
   });
   const winTitle = await page.locator("#endTitle").textContent();
   await assert("full correct shows win title", /hoàn thành/i.test(winTitle || ""), winTitle);
+  const giveUpHiddenOnWin = await page.locator("#btnGiveUp").evaluate((el) => el.classList.contains("hidden"));
+  await assert("Bỏ cuộc hidden after win", giveUpHiddenOnWin);
 
   await browser.close();
   console.log("");
