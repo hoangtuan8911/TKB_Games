@@ -1,5 +1,5 @@
 /**
- * Playwright UI smoke for Ô chữ (crossword keyword) v3.
+ * Playwright UI smoke for Ô chữ (crossword keyword) v3 + 200 packs random.
  */
 const { chromium } = require("playwright");
 const path = require("path");
@@ -22,9 +22,14 @@ async function assert(name, cond, detail) {
 }
 
 (async () => {
-  console.log("Crossword UI tests (v3)");
+  console.log("Crossword UI tests (v3 + 200 packs)");
   if (!fs.existsSync(htmlPath)) {
     console.error("Missing " + htmlPath);
+    process.exit(1);
+  }
+  const packsPath = path.resolve(__dirname, "../packs-data.js");
+  if (!fs.existsSync(packsPath)) {
+    console.error("Missing " + packsPath);
     process.exit(1);
   }
 
@@ -41,19 +46,25 @@ async function assert(name, cond, detail) {
   const title = await page.title();
   await assert("page title mentions Ô chữ", /ô chữ/i.test(title), title);
 
-  const packCount = await page.locator(".pack-card").count();
-  await assert("home lists ≥5 packs", packCount >= 5, String(packCount));
-
-  const homeTitles = await page.locator(".pack-title").allTextContents();
-  await assert(
-    "home includes Giải phóng miền Nam",
-    homeTitles.some((t) => /giải phóng miền nam/i.test(t || "")),
-    homeTitles.join(" | ")
-  );
+  const bankInfo = await page.evaluate(() => {
+    const t = window.__crosswordTest;
+    return {
+      count: t.PUZZLES.length,
+      topics: new Set(t.PUZZLES.map((p) => p.title)).size,
+      hasRandom: !!document.getElementById("btnRandomPlay"),
+      stats: (document.getElementById("bankStats") || {}).textContent || ""
+    };
+  });
+  await assert("bank ≥190 packs loaded", bankInfo.count >= 190, String(bankInfo.count));
+  await assert("many topics ≥40", bankInfo.topics >= 40, String(bankInfo.topics));
+  await assert("home has Chơi ngẫu nhiên", bankInfo.hasRandom);
+  await assert("home stats mention ngân hàng", /ngân hàng/i.test(bankInfo.stats), bankInfo.stats);
 
   await page.click("#btnHelpHome");
   const helpOpen = !(await page.locator("#helpOverlay").evaluate((el) => el.classList.contains("hidden")));
   await assert("Hướng dẫn opens popup", helpOpen);
+  const helpText = await page.locator("#helpOverlay").textContent();
+  await assert("help mentions random / 20 id", /random|20 id/i.test(helpText || ""), helpText.slice(0, 120));
   await page.click("#btnCloseHelp");
 
   await page.keyboard.down("Control");
@@ -68,12 +79,34 @@ async function assert(name, cond, detail) {
   const hubHref = await page.locator("a.link-back").getAttribute("href");
   await assert("hub link present", !!hubHref && hubHref.includes(".."), hubHref);
 
-  await page.click('[data-start="giai-phong-mien-nam-v3"]');
-  const appVisible = !(await page.locator("#app").evaluate((el) => el.classList.contains("hidden")));
-  await assert("start shows game screen", appVisible);
+  // Random play records recent
+  await page.click("#btnRandomPlay");
+  const afterRandom = await page.evaluate(() => {
+    const t = window.__crosswordTest;
+    return {
+      appVisible: !document.getElementById("app").classList.contains("hidden"),
+      id: t.PUZZLE.id,
+      recent: t.loadRecentIds(),
+      rows: t.ROW_COUNT
+    };
+  });
+  await assert("random start shows game", afterRandom.appVisible);
+  await assert("random records recent id", afterRandom.recent[0] === afterRandom.id, JSON.stringify(afterRandom.recent.slice(0, 3)));
+  await assert("random pack has 8–10 rows", afterRandom.rows >= 8 && afterRandom.rows <= 10, String(afterRandom.rows));
+
+  // Force known pack for deterministic UX checks (skip double-count recent if desired)
+  await page.evaluate(() => {
+    window.__crosswordTest.showGame("giai-phong-mien-nam-v3", false, { skipRecent: true });
+  });
+  await page.evaluate(() => {
+    // ensure clean statuses for GP pack
+    window.__crosswordTest.clearSave();
+    window.__crosswordTest.resetState(null);
+    window.__crosswordTest.saveProgress();
+  });
 
   const rowCount = await page.locator(".cw-row").count();
-  await assert("renders 9 rows", rowCount === 9, String(rowCount));
+  await assert("GP pack renders 9 rows", rowCount === 9, String(rowCount));
 
   const keyCells = await page.locator(".cw-cell.key").count();
   await assert("9 keyword cells", keyCells === 9, String(keyCells));
@@ -189,9 +222,15 @@ async function assert(name, cond, detail) {
   const endScoreBlock = await page.locator(".end-score-block").isVisible();
   await assert("end score block visible", endScoreBlock);
 
+  // Play again → random; force GP again for keyword win check
   await page.click("#btnPlayAgain");
+  await page.evaluate(() => {
+    window.__crosswordTest.showGame("giai-phong-mien-nam-v3", false, { skipRecent: true });
+    window.__crosswordTest.clearSave();
+    window.__crosswordTest.resetState(null);
+    window.__crosswordTest.saveProgress();
+  });
 
-  // Correct keyword at 0 → win, score 90; win reveals open rows
   await page.click("#btnGuessKeyword");
   await page.fill("#keywordInput", "thong nhat");
   await page.click("#btnSubmitKeyword");
@@ -208,7 +247,6 @@ async function assert(name, cond, detail) {
   const openRevealedOnWin = await page.evaluate(() => {
     const t = window.__crosswordTest;
     const st = t.getState();
-    // At win-from-0, all rows still open — shouldShowRowLetters(open, won) true
     return st.statuses.filter((s) => s === "open").every((s) => t.shouldShowRowLetters(s));
   });
   await assert("win reveals unfilled rows", openRevealedOnWin);
@@ -221,7 +259,6 @@ async function assert(name, cond, detail) {
   const phase = await page.evaluate(() => window.__crosswordTest.getState().phase);
   await assert("Xem lại keeps won phase", phase === "won", phase);
 
-  // Review: click row → question + green answer
   await page.locator('.cw-row[data-row="2"]').click();
   const reviewOpen = !(await page.locator("#answerOverlay").evaluate((el) => el.classList.contains("hidden")));
   await assert("review opens on row click", reviewOpen);
@@ -236,8 +273,22 @@ async function assert(name, cond, detail) {
   await assert("review shows question", /kinh đô/i.test(qText || ""), qText);
   await page.click("#btnCloseAnswer");
 
-  // Give up flow
   await page.click("#btnNewGame");
+  const afterNew = await page.evaluate(() => {
+    const t = window.__crosswordTest;
+    return { phase: t.getState().phase, recentLen: t.loadRecentIds().length };
+  });
+  await assert("New game starts playing (random)", afterNew.phase === "playing", afterNew.phase);
+  await assert("New game grows recent list", afterNew.recentLen >= 1, String(afterNew.recentLen));
+
+  // Back to GP for give-up flow
+  await page.evaluate(() => {
+    window.__crosswordTest.showGame("giai-phong-mien-nam-v3", false, { skipRecent: true });
+    window.__crosswordTest.clearSave();
+    window.__crosswordTest.resetState(null);
+    window.__crosswordTest.saveProgress();
+  });
+
   const giveUpVisible = await page.locator("#btnGiveUp").isVisible();
   await assert("Bỏ cuộc visible while playing", giveUpVisible);
   await page.click("#btnGiveUp");
@@ -275,9 +326,9 @@ async function assert(name, cond, detail) {
   await assert("give up keeps prior correct", afterGiveUp.correct === 1, String(afterGiveUp.correct));
   await assert("give up score = 10*correct", afterGiveUp.score === 10, String(afterGiveUp.score));
 
-  // Full win via all rows
   await page.click("#btnPlayAgain");
   await page.evaluate(() => {
+    window.__crosswordTest.showGame("giai-phong-mien-nam-v3", false, { skipRecent: true });
     const t = window.__crosswordTest;
     const st = t.getState();
     for (let i = 0; i < t.ROW_COUNT; i++) st.statuses[i] = "correct";
@@ -292,13 +343,29 @@ async function assert(name, cond, detail) {
   const giveUpHiddenOnWin = await page.locator("#btnGiveUp").evaluate((el) => el.classList.contains("hidden"));
   await assert("Bỏ cuộc hidden after win", giveUpHiddenOnWin);
 
-  // Switch pack from home
+  // Switch pack via API (home no longer lists all packs)
   await page.click("#btnBackFromEnd");
-  await page.click('[data-start="que-huong-v3"]');
+  await page.evaluate(() => {
+    window.__crosswordTest.showGame("que-huong-v3", false, { skipRecent: true });
+  });
   const rowsQue = await page.locator(".cw-row").count();
   await assert("Quê hương pack has 8 rows", rowsQue === 8, String(rowsQue));
   const titleQue = await page.locator("#diffLabel").textContent();
   await assert("diff label shows Quê hương", /quê hương/i.test(titleQue || ""), titleQue);
+
+  // Avoid-20: seed 20 recent, next pick outside them
+  const avoidOk = await page.evaluate(() => {
+    const t = window.__crosswordTest;
+    const first20 = t.PUZZLES.slice(0, 20).map((p) => p.id);
+    localStorage.setItem(t.RECENT_KEY, JSON.stringify(first20));
+    const id = t.pickRandomPuzzleId();
+    return { id, blocked: first20.includes(id), pool: t.PUZZLES.length };
+  });
+  await assert(
+    "pickRandomPuzzleId avoids stored 20",
+    avoidOk.id && !avoidOk.blocked,
+    JSON.stringify(avoidOk)
+  );
 
   await browser.close();
   console.log("");

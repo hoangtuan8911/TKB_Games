@@ -1,6 +1,9 @@
 /**
- * Pure logic checks for crossword keyword helpers (mirrors rules in index.html) — v3.
+ * Pure logic checks for crossword keyword helpers (mirrors rules in index.html).
  */
+const fs = require("fs");
+const path = require("path");
+const vm = require("vm");
 
 function stripAccents(raw) {
   return String(raw || "")
@@ -110,8 +113,8 @@ function markOpenRowsWrong(statuses) {
 function cellShowsLetter(status, phase, isKey) {
   if (status === "correct") return true;
   if (shouldRevealAnswers(phase) && status === "wrong") return true;
-  if (phase === "won" && status === "open") return true; // win reveals unfilled
-  if (isKey) return false; // keyword hidden on grid during play
+  if (phase === "won" && status === "open") return true;
+  if (isKey) return false;
   return false;
 }
 
@@ -123,95 +126,27 @@ function shouldShowRowLetters(status, phase) {
   return false;
 }
 
-const PUZZLES = [
-  {
-    id: "giai-phong-mien-nam-v3",
-    keyword: "THỐNG NHẤT",
-    rows: [
-      { answer: "TỔ QUỐC", keyIndex: 0 },
-      { answer: "HỒ CHÍ MINH", keyIndex: 0 },
-      { answer: "CỐ ĐÔ", keyIndex: 1 },
-      { answer: "MIỀN NAM", keyIndex: 4 },
-      { answer: "GIẢI PHÓNG", keyIndex: 0 },
-      { answer: "CHIẾN DỊCH", keyIndex: 4 },
-      { answer: "HÒA BÌNH", keyIndex: 0 },
-      { answer: "ĐẤT NƯỚC", keyIndex: 1 },
-      { answer: "TỰ DO", keyIndex: 0 }
-    ]
-  },
-  {
-    id: "que-huong-v3",
-    keyword: "QUÊ HƯƠNG",
-    rows: [
-      { answer: "QUÊ", keyIndex: 0 },
-      { answer: "DU LỊCH", keyIndex: 1 },
-      { answer: "Ê ĐÊ", keyIndex: 0 },
-      { answer: "HÀ NỘI", keyIndex: 0 },
-      { answer: "NƯỚC", keyIndex: 1 },
-      { answer: "CƠM", keyIndex: 1 },
-      { answer: "NÚI RỪNG", keyIndex: 0 },
-      { answer: "GẠO", keyIndex: 0 }
-    ]
-  },
-  {
-    id: "moi-truong-v3",
-    keyword: "XANH SẠCH",
-    rows: [
-      { answer: "XĂNG", keyIndex: 0 },
-      { answer: "BAO BÌ", keyIndex: 1 },
-      { answer: "NĂNG LƯỢNG", keyIndex: 0 },
-      { answer: "HẠN HÁN", keyIndex: 0 },
-      { answer: "SẠCH SẼ", keyIndex: 0 },
-      { answer: "RẠN SAN HÔ", keyIndex: 1 },
-      { answer: "CÂY XANH", keyIndex: 0 },
-      { answer: "HỆ SINH THÁI", keyIndex: 0 }
-    ]
-  },
-  {
-    id: "the-thao-v3",
-    keyword: "SEA GAMES",
-    rows: [
-      { answer: "SÂN CỎ", keyIndex: 0 },
-      { answer: "TENNIS", keyIndex: 1 },
-      { answer: "KARATE", keyIndex: 1 },
-      { answer: "GHI BÀN", keyIndex: 0 },
-      { answer: "MARATHON", keyIndex: 1 },
-      { answer: "MÔN", keyIndex: 0 },
-      { answer: "PENALTY", keyIndex: 1 },
-      { answer: "SÚT", keyIndex: 0 }
-    ]
-  },
-  {
-    id: "thien-van-v3",
-    keyword: "THIÊN VĂN",
-    rows: [
-      { answer: "TINH VÂN", keyIndex: 0 },
-      { answer: "HÀNH TINH", keyIndex: 0 },
-      { answer: "TRÁI ĐẤT", keyIndex: 3 },
-      { answer: "HÊLI", keyIndex: 1 },
-      { answer: "NGÂN HÀ", keyIndex: 0 },
-      { answer: "VŨ TRỤ", keyIndex: 0 },
-      { answer: "MẶT TRĂNG", keyIndex: 5 },
-      { answer: "NAM CỰC", keyIndex: 0 }
-    ]
-  },
-  {
-    id: "am-thuc-viet-v3",
-    keyword: "PHỞ HÀ NỘI",
-    rows: [
-      { answer: "PHỞ", keyIndex: 0 },
-      { answer: "HỦ TIẾU", keyIndex: 0 },
-      { answer: "PHỞ GÀ", keyIndex: 2 },
-      { answer: "HÀ NỘI", keyIndex: 0 },
-      { answer: "CÀ PHÊ", keyIndex: 1 },
-      { answer: "NƯỚC MẮM", keyIndex: 0 },
-      { answer: "NỘM", keyIndex: 1 },
-      { answer: "BIA HƠI", keyIndex: 1 }
-    ]
-  }
-];
+function pickRandomPuzzleId(puzzles, recentIds, rng) {
+  const recent = new Set(recentIds || []);
+  let pool = puzzles.filter((p) => !recent.has(p.id));
+  if (!pool.length) pool = puzzles.slice();
+  if (!pool.length) return null;
+  const idx = Math.floor((rng || Math.random)() * pool.length);
+  return pool[idx].id;
+}
 
-const PUZZLE = PUZZLES[0];
+function pushRecentId(list, id, max) {
+  const next = (list || []).filter((x) => x !== id);
+  next.unshift(id);
+  while (next.length > max) next.pop();
+  return next;
+}
+
+const packsPath = path.resolve(__dirname, "../packs-data.js");
+const ctx = { window: {} };
+vm.runInNewContext(fs.readFileSync(packsPath, "utf8"), ctx);
+const PUZZLES = ctx.window.CROSSWORD_PACKS;
+const PUZZLE = PUZZLES.find((p) => p.id === "giai-phong-mien-nam-v3") || PUZZLES[0];
 
 let passed = 0;
 let failed = 0;
@@ -226,19 +161,33 @@ function assert(name, cond, detail) {
   }
 }
 
-console.log("Crossword logic tests (v3)");
+console.log("Crossword logic tests (v3 + 200 packs)");
 
-assert("bank has ≥5 packs", PUZZLES.length >= 5, String(PUZZLES.length));
+assert("packs-data loads", Array.isArray(PUZZLES) && PUZZLES.length > 0);
+assert("bank has ~200 packs (≥190)", PUZZLES.length >= 190, String(PUZZLES.length));
+assert("bank has many topics (≥40)", new Set(PUZZLES.map((p) => p.title)).size >= 40);
 
+const ids = new Set();
+let allValid = true;
 PUZZLES.forEach((p) => {
+  if (ids.has(p.id)) {
+    allValid = false;
+    assert("unique id " + p.id, false);
+  }
+  ids.add(p.id);
   const n = displayLetters(p.keyword).length;
-  assert(
-    p.id + " rows 8–10",
-    n >= 8 && n <= 10 && p.rows.length === n,
-    n + "/" + p.rows.length
-  );
-  assert(p.id + " validates", validatePuzzle(p) === null, validatePuzzle(p));
+  if (!(n >= 8 && n <= 10 && p.rows.length === n)) {
+    allValid = false;
+    assert(p.id + " rows 8–10", false, n + "/" + p.rows.length);
+  }
+  const err = validatePuzzle(p);
+  if (err) {
+    allValid = false;
+    assert(p.id + " validates", false, err);
+  }
 });
+assert("all packs unique + valid", allValid, "see failures above");
+assert("seed GP miền Nam still present", ids.has("giai-phong-mien-nam-v3"));
 
 assert("keyword length sample 9", displayLetters(PUZZLE.keyword).length === 9);
 assert(
@@ -439,6 +388,30 @@ assert(
   "keyword intra-word space rejected",
   !hasValidSpacing("THO NG NHAT", PUZZLE.keyword)
 );
+
+const sampleIds = PUZZLES.slice(0, 25).map((p) => p.id);
+const recent20 = sampleIds.slice(0, 20);
+const picked = pickRandomPuzzleId(PUZZLES, recent20, () => 0);
+assert(
+  "pickRandom avoids recent 20 when pool remains",
+  picked != null && !recent20.includes(picked),
+  String(picked)
+);
+const tiny = PUZZLES.slice(0, 3);
+const allRecent = tiny.map((p) => p.id);
+const fallback = pickRandomPuzzleId(tiny, allRecent, () => 0);
+assert(
+  "pickRandom falls back when all recent",
+  allRecent.includes(fallback),
+  String(fallback)
+);
+let recent = [];
+recent = pushRecentId(recent, "a", 20);
+recent = pushRecentId(recent, "b", 20);
+assert("pushRecent newest first", recent[0] === "b" && recent[1] === "a");
+for (let i = 0; i < 25; i++) recent = pushRecentId(recent, "id" + i, 20);
+assert("pushRecent caps at 20", recent.length === 20, String(recent.length));
+assert("pushRecent keeps newest", recent[0] === "id24", recent[0]);
 
 console.log("");
 console.log(passed + " passed, " + failed + " failed");

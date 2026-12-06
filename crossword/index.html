@@ -12,6 +12,7 @@
 <meta name="tkb-root" content="../">
 <title>Ô chữ luyện não</title>
 <script src="../cache-bust.js?v=87a1aeb"></script>
+<script src="packs-data.js?v=87a1aeb"></script>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%23312e81'/%3E%3Ctext x='32' y='40' text-anchor='middle' font-size='28' fill='%23f8fafc' font-family='sans-serif' font-weight='700'%3E%C3%94%3C/text%3E%3C/svg%3E">
 <style>
   :root {
@@ -74,6 +75,18 @@
   .btn:disabled { opacity: 0.45; cursor: not-allowed; }
 
   .pack-list { display: flex; flex-direction: column; gap: 10px; margin-bottom: 14px; }
+  .bank-stats {
+    margin: 0 0 12px;
+    padding: 12px 14px;
+    border-radius: 14px;
+    background: rgba(36, 31, 85, 0.85);
+    border: 1px solid rgba(165,180,252,0.28);
+    font-size: 0.88rem;
+    font-weight: 700;
+    color: #e0e7ff;
+    line-height: 1.45;
+  }
+  .bank-stats strong { color: #fef08a; font-size: 1.05rem; }
   .pack-card {
     background: rgba(255,255,255,0.08);
     border: 2px solid rgba(255,255,255,0.12);
@@ -361,8 +374,8 @@
           <h1 style="margin:0;">🔤 Ô chữ luyện não</h1>
         </div>
       </div>
-      <p class="screen-sub">Chọn chủ đề · keyword ẩn trên lưới · gợi ý phía trên · đoán keyword · 10 điểm/hàng. Offline.</p>
-      <div id="packList" class="pack-list" aria-label="Danh sách chủ đề"></div>
+      <p class="screen-sub">~200 bộ đề offline · random mỗi ván · tránh 20 id gần nhất · keyword ẩn trên lưới · gợi ý phía trên. Offline.</p>
+      <div id="packList" class="pack-list" aria-label="Chơi ô chữ"></div>
       <button id="btnHelpHome" class="btn" type="button" style="width:100%;background:#1e3a5f;">📖 Hướng dẫn</button>
       <div id="buildInfo" class="build-info" aria-hidden="true">Cập nhật lần cuối: 06-Dec-2026; 08:21:16 · 87a1aeb</div>
     </div>
@@ -466,6 +479,7 @@
           <li>Chuẩn hóa: bỏ dấu; cách <em>giữa các tiếng</em> OK. Tách giữa chữ cái trong tiếng → từ chối.</li>
           <li><strong>Thắng / thua / bỏ cuộc</strong>: lộ đáp án hàng sai và hàng chưa điền. Ô điểm kết thúc hiện rõ.</li>
           <li><strong>Xem lại</strong>: bấm hàng → xem câu hỏi + đáp án (màu xanh).</li>
+          <li><strong>~200 bộ đề</strong> offline; mỗi ván <strong>random</strong>, tránh <strong>20 id gần nhất</strong> (localStorage).</li>
           <li>Tiến độ lưu trên máy (<code>localStorage</code>). <strong>Ctrl+Alt+T</strong>: xem mã nguồn.</li>
         </ul>
       </div>
@@ -483,117 +497,31 @@
 
 <script>
 (function () {
-  /** Ngân hàng chủ đề v3 — mỗi bộ 8–10 hàng; keyword dọc khớp keyIndex. */
-  const PUZZLES = [
-    {
-      id: "giai-phong-mien-nam-v3",
-      title: "Giải phóng miền Nam",
-      blurb: "9 hàng · keyword khó cùng chủ đề lịch sử.",
-      keyword: "THỐNG NHẤT",
-      keywordClue: "Trạng thái đất nước sau 30/4/1975 (2 tiếng).",
-      rows: [
-        { answer: "TỔ QUỐC", keyIndex: 0, clue: "Đất nước thiêng liêng của mỗi người Việt (2 tiếng)." },
-        { answer: "HỒ CHÍ MINH", keyIndex: 0, clue: "Lãnh tụ cách mạng Việt Nam, tên gắn chiến dịch mùa Xuân 1975 (3 tiếng)." },
-        { answer: "CỐ ĐÔ", keyIndex: 1, clue: "Kinh đô xưa của một quốc gia (2 tiếng; ví dụ Huế)." },
-        { answer: "MIỀN NAM", keyIndex: 4, clue: "Phần lãnh thổ phía Nam được giải phóng ngày 30/4/1975 (2 tiếng)." },
-        { answer: "GIẢI PHÓNG", keyIndex: 0, clue: "Hành động đưa một vùng đất thoát khỏi chiếm đóng (2 tiếng)." },
-        { answer: "CHIẾN DỊCH", keyIndex: 4, clue: "Cuộc hành quân lớn có mục tiêu chiến lược (2 tiếng; VD … Hồ Chí Minh)." },
-        { answer: "HÒA BÌNH", keyIndex: 0, clue: "Trạng thái không còn chiến tranh (2 tiếng)." },
-        { answer: "ĐẤT NƯỚC", keyIndex: 1, clue: "Quốc gia, non sông gấm vóc (2 tiếng)." },
-        { answer: "TỰ DO", keyIndex: 0, clue: "Quyền được sống và hành động không bị áp bức (2 tiếng)." }
-      ]
-    },
-    {
-      id: "que-huong-v3",
-      title: "Quê hương",
-      blurb: "8 hàng · từ khóa dọc về nơi chôn nhau cắt rốn.",
-      keyword: "QUÊ HƯƠNG",
-      keywordClue: "Nơi gắn bó với tuổi thơ, nguồn cội (2 tiếng).",
-      rows: [
-        { answer: "QUÊ", keyIndex: 0, clue: "Nơi chôn nhau cắt rốn (1 tiếng)." },
-        { answer: "DU LỊCH", keyIndex: 1, clue: "Đi thăm thú nhiều nơi để nghỉ ngơi, khám phá (2 tiếng)." },
-        { answer: "Ê ĐÊ", keyIndex: 0, clue: "Dân tộc thiểu số ở Tây Nguyên (2 tiếng)." },
-        { answer: "HÀ NỘI", keyIndex: 0, clue: "Thủ đô Việt Nam (2 tiếng)." },
-        { answer: "NƯỚC", keyIndex: 1, clue: "Chất lỏng thiết yếu; cũng chỉ quốc gia (1 tiếng)." },
-        { answer: "CƠM", keyIndex: 1, clue: "Món ăn chính từ gạo của người Việt (1 tiếng)." },
-        { answer: "NÚI RỪNG", keyIndex: 0, clue: "Địa hình cao và khu cây cối rậm (2 tiếng)." },
-        { answer: "GẠO", keyIndex: 0, clue: "Hạt lương thực làm nên cơm (1 tiếng)." }
-      ]
-    },
-    {
-      id: "moi-truong-v3",
-      title: "Môi trường",
-      blurb: "8 hàng · bảo vệ trái đất, sống xanh.",
-      keyword: "XANH SẠCH",
-      keywordClue: "Hai tính từ mô tả môi trường lý tưởng (2 tiếng).",
-      rows: [
-        { answer: "XĂNG", keyIndex: 0, clue: "Nhiên liệu lỏng phổ biến cho xe máy, ôtô (1 tiếng)." },
-        { answer: "BAO BÌ", keyIndex: 1, clue: "Vật chứa/đóng gói hàng hóa, dễ gây rác thải (2 tiếng)." },
-        { answer: "NĂNG LƯỢNG", keyIndex: 0, clue: "Khả năng sinh công; có dạng tái tạo và hóa thạch (2 tiếng)." },
-        { answer: "HẠN HÁN", keyIndex: 0, clue: "Tình trạng thiếu mưa kéo dài (2 tiếng)." },
-        { answer: "SẠCH SẼ", keyIndex: 0, clue: "Không bẩn, gọn gàng (2 tiếng)." },
-        { answer: "RẠN SAN HÔ", keyIndex: 1, clue: "Hệ sinh thái biển dễ tổn thương vì nóng lên toàn cầu (3 tiếng)." },
-        { answer: "CÂY XANH", keyIndex: 0, clue: "Thực vật giúp lọc không khí trong đô thị (2 tiếng)." },
-        { answer: "HỆ SINH THÁI", keyIndex: 0, clue: "Cộng đồng sinh vật + môi trường sống tương tác (3 tiếng)." }
-      ]
-    },
-    {
-      id: "the-thao-v3",
-      title: "Thể thao",
-      blurb: "8 hàng · đấu trường khu vực Đông Nam Á.",
-      keyword: "SEA GAMES",
-      keywordClue: "Đại hội thể thao Đông Nam Á (2 từ tiếng Anh).",
-      rows: [
-        { answer: "SÂN CỎ", keyIndex: 0, clue: "Mặt sân bóng đá tự nhiên (2 tiếng)." },
-        { answer: "TENNIS", keyIndex: 1, clue: "Môn vợt quốc tế, chơi đơn hoặc đôi (1 từ)." },
-        { answer: "KARATE", keyIndex: 1, clue: "Võ thuật Nhật Bản, đòn đá và đấm (1 từ)." },
-        { answer: "GHI BÀN", keyIndex: 0, clue: "Đưa bóng vào lưới đối phương (2 tiếng)." },
-        { answer: "MARATHON", keyIndex: 1, clue: "Cự ly chạy đường dài khoảng 42 km (1 từ)." },
-        { answer: "MÔN", keyIndex: 0, clue: "Một bộ môn trong chương trình thi đấu (1 tiếng)." },
-        { answer: "PENALTY", keyIndex: 1, clue: "Quả phạt đền 11 m (1 từ tiếng Anh)." },
-        { answer: "SÚT", keyIndex: 0, clue: "Đá bóng bằng chân (1 tiếng)." }
-      ]
-    },
-    {
-      id: "thien-van-v3",
-      title: "Thiên văn",
-      blurb: "8 hàng · bầu trời, hành tinh, vũ trụ.",
-      keyword: "THIÊN VĂN",
-      keywordClue: "Khoa học nghiên cứu các thiên thể (2 tiếng).",
-      rows: [
-        { answer: "TINH VÂN", keyIndex: 0, clue: "Đám khí bụi phát sáng trên bầu trời (2 tiếng)." },
-        { answer: "HÀNH TINH", keyIndex: 0, clue: "Thiên thể quay quanh một ngôi sao (2 tiếng)." },
-        { answer: "TRÁI ĐẤT", keyIndex: 3, clue: "Hành tinh chúng ta đang sống (2 tiếng)." },
-        { answer: "HÊLI", keyIndex: 1, clue: "Khí nhẹ, phổ biến trong sao (1 tiếng)." },
-        { answer: "NGÂN HÀ", keyIndex: 0, clue: "Hệ sao chứa Hệ Mặt Trời (2 tiếng)." },
-        { answer: "VŨ TRỤ", keyIndex: 0, clue: "Toàn bộ không gian và vật chất tồn tại (2 tiếng)." },
-        { answer: "MẶT TRĂNG", keyIndex: 5, clue: "Vệ tinh tự nhiên của Trái Đất (2 tiếng)." },
-        { answer: "NAM CỰC", keyIndex: 0, clue: "Cực địa lý phía Nam Trái Đất (2 tiếng)." }
-      ]
-    },
-    {
-      id: "am-thuc-viet-v3",
-      title: "Ẩm thực Việt",
-      blurb: "8 hàng · món ăn gắn với thủ đô.",
-      keyword: "PHỞ HÀ NỘI",
-      keywordClue: "Món nước nổi tiếng của thủ đô (3 tiếng).",
-      rows: [
-        { answer: "PHỞ", keyIndex: 0, clue: "Món bánh đa + nước dùng thịt (1 tiếng)." },
-        { answer: "HỦ TIẾU", keyIndex: 0, clue: "Món nước miền Nam, sợi trong hơn phở (2 tiếng)." },
-        { answer: "PHỞ GÀ", keyIndex: 2, clue: "Biến thể phở dùng thịt gà (2 tiếng)." },
-        { answer: "HÀ NỘI", keyIndex: 0, clue: "Thủ đô, cái nôi của phở Bắc (2 tiếng)." },
-        { answer: "CÀ PHÊ", keyIndex: 1, clue: "Thức uống từ hạt rang xay (2 tiếng)." },
-        { answer: "NƯỚC MẮM", keyIndex: 0, clue: "Gia vị lên men từ cá và muối (2 tiếng)." },
-        { answer: "NỘM", keyIndex: 1, clue: "Món rau/trái trộn chua ngọt (1 tiếng)." },
-        { answer: "BIA HƠI", keyIndex: 1, clue: "Bia tươi bán theo lít ở vỉa hè (2 tiếng)." }
-      ]
-    }
-  ];
+  /** Ngân hàng offline: packs-data.js → window.CROSSWORD_PACKS (~200 bộ). */
+  const PUZZLES = Array.isArray(window.CROSSWORD_PACKS) ? window.CROSSWORD_PACKS.slice() : [];
+  const RECENT_KEY = "crossword_recent_v3";
+  const RECENT_MAX = 20;
 
   const POINTS_PER_ROW = 10;
+
   const SAVE_PREFIX = "crossword_save_v3_";
 
-  let PUZZLE = PUZZLES[0];
+  if (!PUZZLES.length) {
+    console.error("CROSSWORD_PACKS trống — kiểm tra packs-data.js");
+  }
+
+  let PUZZLE = PUZZLES[0] || {
+    id: "missing",
+    title: "Thiếu ngân hàng",
+    blurb: "",
+    keyword: "THIẾUNHÀN",
+    keywordClue: "",
+    rows: Array.from({ length: 9 }, (_, i) => ({
+      answer: "THIẾUNHÀN"[i],
+      keyIndex: 0,
+      clue: "?"
+    }))
+  };
   let SAVE_KEY = SAVE_PREFIX + PUZZLE.id;
   let ROW_COUNT = PUZZLE.rows.length;
 
@@ -780,6 +708,63 @@
     return true;
   }
 
+  function loadRecentIds() {
+    try {
+      const raw = localStorage.getItem(RECENT_KEY);
+      const arr = JSON.parse(raw || "[]");
+      if (!Array.isArray(arr)) return [];
+      return arr.filter((x) => typeof x === "string");
+    } catch (e) {
+      return [];
+    }
+  }
+
+  function pushRecentId(id) {
+    if (!id) return;
+    try {
+      const list = loadRecentIds().filter((x) => x !== id);
+      list.unshift(id);
+      while (list.length > RECENT_MAX) list.pop();
+      localStorage.setItem(RECENT_KEY, JSON.stringify(list));
+    } catch (e) {
+      /* ignore quota */
+    }
+  }
+
+  /** Random id, tránh tối đa 20 id gần nhất; nếu pool rỗng thì random toàn ngân hàng. */
+  function pickRandomPuzzleId() {
+    const recent = new Set(loadRecentIds());
+    let pool = PUZZLES.filter((p) => !recent.has(p.id));
+    if (!pool.length) pool = PUZZLES.slice();
+    if (!pool.length) return null;
+    return pool[Math.floor(Math.random() * pool.length)].id;
+  }
+
+  function startRandomGame() {
+    const id = pickRandomPuzzleId();
+    if (!id) return;
+    pushRecentId(id);
+    showGame(id, false);
+  }
+
+  function listInProgressSaves() {
+    const out = [];
+    try {
+      for (let i = 0; i < localStorage.length; i++) {
+        const key = localStorage.key(i);
+        if (!key || key.indexOf(SAVE_PREFIX) !== 0) continue;
+        const id = key.slice(SAVE_PREFIX.length);
+        const save = loadSave(id);
+        if (save && save.phase === "playing") {
+          const pack = PUZZLES.find((p) => p.id === id);
+          if (pack) out.push({ pack, save });
+        }
+      }
+    } catch (e) {}
+    out.sort((a, b) => String(b.save.savedAt || "").localeCompare(String(a.save.savedAt || "")));
+    return out;
+  }
+
   function updateStats() {
     document.getElementById("solvedDisplay").textContent = String(countCorrect());
     document.getElementById("totalDisplay").textContent = String(ROW_COUNT);
@@ -839,53 +824,59 @@
     } catch (e) {}
   }
 
+  function topicCount() {
+    return new Set(PUZZLES.map((p) => p.title)).size;
+  }
+
   function renderHomePacks() {
     const list = document.getElementById("packList");
-    let html = "";
-    PUZZLES.forEach((p) => {
-      const save = loadSave(p.id);
-      let note = "";
-      let continueBtn = "";
-      if (save && save.phase === "playing") {
-        const ok = (save.statuses || []).filter((s) => s === "correct").length;
-        const locked = (save.statuses || []).filter((s) => s === "correct" || s === "wrong").length;
-        note =
-          '<p class="progress-note">Ván dở: ' +
-          ok +
-          "/" +
-          p.rows.length +
-          " đúng · " +
-          locked +
-          " đã khóa · ★ " +
-          computeScore(save.statuses) +
-          " · " +
-          formatTime(save.elapsedSec || 0) +
-          "</p>";
-        continueBtn =
-          '<button type="button" class="btn btn-success pack-continue" data-continue="' +
-          p.id +
-          '" style="width:100%;margin-top:8px;">▶ Tiếp tục ván dở</button>';
-      }
+    const recent = loadRecentIds();
+    let html =
+      '<div class="bank-stats" id="bankStats">' +
+      "Ngân hàng: <strong>" +
+      PUZZLES.length +
+      "</strong> bộ đề · <strong>" +
+      topicCount() +
+      "</strong> chủ đề<br>" +
+      "Mỗi ván random · tránh " +
+      RECENT_MAX +
+      " id gần nhất (" +
+      recent.length +
+      "/" +
+      RECENT_MAX +
+      " đang nhớ)" +
+      "</div>";
+    html +=
+      '<button type="button" class="btn btn-primary" id="btnRandomPlay" data-random="1" style="width:100%;margin-bottom:10px;font-size:1.05rem;padding:14px 12px;">▶ Chơi ngẫu nhiên</button>';
+
+    const inProgress = listInProgressSaves();
+    inProgress.forEach(({ pack: p, save }) => {
+      const ok = (save.statuses || []).filter((s) => s === "correct").length;
+      const locked = (save.statuses || []).filter((s) => s === "correct" || s === "wrong").length;
       html +=
         '<div class="pack-card" data-pack="' +
         p.id +
-        '" role="button" tabindex="0">' +
+        '">' +
         '<p class="pack-title">' +
         p.title +
         "</p>" +
         '<p class="pack-blurb">' +
         p.blurb +
         "</p>" +
-        '<p class="pack-meta">' +
+        '<p class="progress-note">Ván dở: ' +
+        ok +
+        "/" +
         p.rows.length +
-        " hàng · keyword " +
-        displayLetters(p.keyword).length +
-        " chữ</p>" +
-        note +
-        '<button type="button" class="btn btn-primary pack-start" data-start="' +
+        " đúng · " +
+        locked +
+        " đã khóa · ★ " +
+        computeScore(save.statuses) +
+        " · " +
+        formatTime(save.elapsedSec || 0) +
+        "</p>" +
+        '<button type="button" class="btn btn-success pack-continue" data-continue="' +
         p.id +
-        '" style="width:100%;margin-top:10px;">▶ Chơi</button>' +
-        continueBtn +
+        '" style="width:100%;margin-top:8px;">▶ Tiếp tục ván dở</button>' +
         "</div>";
     });
     list.innerHTML = html;
@@ -1027,8 +1018,10 @@
     renderHomePacks();
   }
 
-  function showGame(puzzleId, continueSave) {
+  function showGame(puzzleId, continueSave, opts) {
     if (!selectPuzzle(puzzleId)) return;
+    const recordRecent = !continueSave && !(opts && opts.skipRecent);
+    if (recordRecent) pushRecentId(puzzleId);
     document.getElementById("homeScreen").classList.add("hidden");
     document.getElementById("app").classList.remove("hidden");
     document.getElementById("endOverlay").classList.add("hidden");
@@ -1331,6 +1324,13 @@
         showGame(cont.getAttribute("data-continue"), true);
         return;
       }
+      const randomBtn = e.target.closest("[data-random]");
+      if (randomBtn) {
+        e.preventDefault();
+        e.stopPropagation();
+        startRandomGame();
+        return;
+      }
       const start = e.target.closest("[data-start]");
       if (start) {
         e.preventDefault();
@@ -1353,8 +1353,7 @@
   });
   document.getElementById("btnNewGame").addEventListener("click", () => {
     clearSave();
-    resetState(null);
-    saveProgress();
+    startRandomGame();
   });
   document.getElementById("btnGiveUp").addEventListener("click", openGiveUpConfirm);
   document.getElementById("btnGiveUpConfirm").addEventListener("click", confirmGiveUp);
@@ -1380,8 +1379,7 @@
   document.getElementById("btnPlayAgain").addEventListener("click", () => {
     document.getElementById("endOverlay").classList.add("hidden");
     clearSave();
-    resetState(null);
-    saveProgress();
+    startRandomGame();
   });
   document.getElementById("btnBackFromEnd").addEventListener("click", showHome);
   document.getElementById("btnHelpHome").addEventListener("click", openHelp);
@@ -1454,6 +1452,13 @@
     saveProgress,
     clearSave,
     selectPuzzle,
+    loadRecentIds,
+    pushRecentId,
+    pickRandomPuzzleId,
+    startRandomGame,
+    listInProgressSaves,
+    RECENT_KEY,
+    RECENT_MAX,
     resetState,
     showGame,
     showHome,
