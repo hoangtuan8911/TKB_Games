@@ -19,7 +19,8 @@ GitHub Pages: `…/TKB_Games/crossword/`
 ## Ngân hàng & thêm bộ mới
 - File data: **`crossword/packs-data.js`** (`window.CROSSWORD_PACKS`)
 - Generator (tuỳ chọn): `node crossword/tools/generate-packs.js`
-- Thêm tay: chỉnh object trong `packs-data.js` (schema `{ id, title, blurb, keyword, keywordClue, rows }`), validate keyword 8–10 chữ khớp `keyIndex`, rồi **push `main`**.
+- **Clue quality:** câu hỏi không chứa từ đáp án; gợi ý keyword mơ hồ (vd. «tỉnh miền Trung» chứ không «Phong Nha→Quảng Bình»). Generator/`validatePuzzle` chặn leak token.
+- Thêm tay: chỉnh object trong `packs-data.js` (schema `{ id, title, blurb, keyword, keywordClue, rows }`), validate keyword 8–10 chữ khớp `keyIndex` + không lộ đáp án trong clue, rồi **push `main`**.
 
 ## Test
 ```bash

@@ -1,9 +1,8 @@
 /**
  * Ngân hàng ô chữ offline — sinh bởi tools/generate-packs.js
- * Số bộ: 200 · Chủ đề (title): 105
- * Chỉ sửa file này (hoặc generator) để thêm bộ mới; giữ schema:
- * { id, title, blurb, keyword, keywordClue, rows:[{answer,keyIndex,clue}] }
- * Keyword sau khi bỏ khoảng trắng phải 8–10 chữ; mỗi hàng khớp chữ khóa.
+ * Số bộ: 200 · Chủ đề (title): 106
+ * Clue: không chứa từ đáp án (validate clueLeaksAnswer).
+ * Schema: { id, title, blurb, keyword, keywordClue, rows:[{answer,keyIndex,clue}] }
  */
 window.CROSSWORD_PACKS = [
   {
@@ -16,32 +15,32 @@ window.CROSSWORD_PACKS = [
       {
         "answer": "TỔ QUỐC",
         "keyIndex": 0,
-        "clue": "Đất nước thiêng liêng của mỗi người Việt (2 tiếng)."
+        "clue": "Đất thiêng liêng của dân tộc (2 tiếng)."
       },
       {
         "answer": "HỒ CHÍ MINH",
         "keyIndex": 0,
-        "clue": "Lãnh tụ cách mạng Việt Nam, tên gắn chiến dịch mùa Xuân 1975 (3 tiếng)."
+        "clue": "Lãnh tụ cách mạng Việt Nam (3 tiếng)."
       },
       {
         "answer": "CỐ ĐÔ",
         "keyIndex": 1,
-        "clue": "Kinh đô xưa của một quốc gia (2 tiếng; ví dụ Huế)."
+        "clue": "Kinh thành xưa của một quốc gia (2 tiếng)."
       },
       {
         "answer": "MIỀN NAM",
         "keyIndex": 4,
-        "clue": "Phần lãnh thổ phía Nam được giải phóng ngày 30/4/1975 (2 tiếng)."
+        "clue": "Phần lãnh thổ phía dưới được giải phóng ngày 30/4/1975 (2 tiếng)."
       },
       {
         "answer": "GIẢI PHÓNG",
         "keyIndex": 0,
-        "clue": "Hành động đưa một vùng đất thoát khỏi chiếm đóng (2 tiếng)."
+        "clue": "Hành động đưa vùng đất thoát chiếm đóng (2 tiếng)."
       },
       {
         "answer": "CHIẾN DỊCH",
         "keyIndex": 4,
-        "clue": "Cuộc hành quân lớn có mục tiêu chiến lược (2 tiếng; VD … Hồ Chí Minh)."
+        "clue": "Cuộc hành quân lớn có mục tiêu then chốt (2 tiếng)."
       },
       {
         "answer": "HÒA BÌNH",
@@ -56,7 +55,7 @@ window.CROSSWORD_PACKS = [
       {
         "answer": "TỰ DO",
         "keyIndex": 0,
-        "clue": "Quyền được sống và hành động không bị áp bức (2 tiếng)."
+        "clue": "Quyền sống và hành động không bị áp bức (2 tiếng)."
       }
     ]
   },
@@ -65,7 +64,7 @@ window.CROSSWORD_PACKS = [
     "title": "Quê hương",
     "blurb": "8 hàng · từ khóa dọc về nơi chôn nhau cắt rốn.",
     "keyword": "QUÊ HƯƠNG",
-    "keywordClue": "Nơi gắn bó với tuổi thơ, nguồn cội (2 tiếng).",
+    "keywordClue": "Chốn gắn bó với tuổi thơ, nguồn cội (2 tiếng).",
     "rows": [
       {
         "answer": "QUÊ",
@@ -75,27 +74,27 @@ window.CROSSWORD_PACKS = [
       {
         "answer": "DU LỊCH",
         "keyIndex": 1,
-        "clue": "Đi thăm thú nhiều nơi để nghỉ ngơi, khám phá (2 tiếng)."
+        "clue": "Đi thăm thú nhiều nơi để nghỉ (2 tiếng)."
       },
       {
         "answer": "Ê ĐÊ",
         "keyIndex": 0,
-        "clue": "Dân tộc thiểu số ở Tây Nguyên (2 tiếng)."
+        "clue": "Cộng đồng thiểu số ở cao nguyên phía Nam (2 tiếng)."
       },
       {
         "answer": "HÀ NỘI",
         "keyIndex": 0,
-        "clue": "Thủ đô Việt Nam (2 tiếng)."
+        "clue": "Thủ đô của Việt Nam (2 tiếng)."
       },
       {
         "answer": "NƯỚC",
         "keyIndex": 1,
-        "clue": "Chất lỏng thiết yếu; cũng chỉ quốc gia (1 tiếng)."
+        "clue": "Chất lỏng thiết yếu; cũng quốc gia (1 tiếng)."
       },
       {
         "answer": "CƠM",
         "keyIndex": 1,
-        "clue": "Món ăn chính từ gạo của người Việt (1 tiếng)."
+        "clue": "Món chính nấu từ hạt gạo (1 tiếng)."
       },
       {
         "answer": "NÚI RỪNG",
@@ -105,7 +104,7 @@ window.CROSSWORD_PACKS = [
       {
         "answer": "GẠO",
         "keyIndex": 0,
-        "clue": "Hạt lương thực làm nên cơm (1 tiếng)."
+        "clue": "Hạt lương thực để nấu thành món chính (1 tiếng)."
       }
     ]
   },
@@ -119,17 +118,17 @@ window.CROSSWORD_PACKS = [
       {
         "answer": "XĂNG",
         "keyIndex": 0,
-        "clue": "Nhiên liệu lỏng phổ biến cho xe máy, ôtô (1 tiếng)."
+        "clue": "Nhiên liệu lỏng chạy xe máy, ôtô (1 tiếng)."
       },
       {
         "answer": "BAO BÌ",
         "keyIndex": 1,
-        "clue": "Vật chứa/đóng gói hàng hóa, dễ gây rác thải (2 tiếng)."
+        "clue": "Vật đóng gói hàng, dễ thành rác (2 tiếng)."
       },
       {
         "answer": "NĂNG LƯỢNG",
         "keyIndex": 0,
-        "clue": "Khả năng sinh công; có dạng tái tạo và hóa thạch (2 tiếng)."
+        "clue": "Phẩm chất sinh công để chạy máy móc (2 tiếng)."
       },
       {
         "answer": "HẠN HÁN",
@@ -139,22 +138,22 @@ window.CROSSWORD_PACKS = [
       {
         "answer": "SẠCH SẼ",
         "keyIndex": 0,
-        "clue": "Không bẩn, gọn gàng (2 tiếng)."
+        "clue": "Không bẩn, gọn gàng ngăn nắp (2 tiếng)."
       },
       {
         "answer": "RẠN SAN HÔ",
         "keyIndex": 1,
-        "clue": "Hệ sinh thái biển dễ tổn thương vì nóng lên toàn cầu (3 tiếng)."
+        "clue": "Hệ sinh thái dưới khơi dễ tổn thương (3 tiếng)."
       },
       {
         "answer": "CÂY XANH",
         "keyIndex": 0,
-        "clue": "Thực vật giúp lọc không khí trong đô thị (2 tiếng)."
+        "clue": "Thực vật đô thị giúp lọc không khí (2 tiếng)."
       },
       {
         "answer": "HỆ SINH THÁI",
         "keyIndex": 0,
-        "clue": "Cộng đồng sinh vật + môi trường sống tương tác (3 tiếng)."
+        "clue": "Cộng đồng loài sống và môi trường tương tác (3 tiếng)."
       }
     ]
   },
@@ -163,47 +162,47 @@ window.CROSSWORD_PACKS = [
     "title": "Thể thao",
     "blurb": "8 hàng · đấu trường khu vực Đông Nam Á.",
     "keyword": "SEA GAMES",
-    "keywordClue": "Đại hội thể thao Đông Nam Á (2 từ tiếng Anh).",
+    "keywordClue": "Đại hội thể thao khu vực Đông Nam Á (2 từ Anh).",
     "rows": [
       {
         "answer": "SÂN CỎ",
         "keyIndex": 0,
-        "clue": "Mặt sân bóng đá tự nhiên (2 tiếng)."
+        "clue": "Mặt thi đấu bóng phủ thảm thực vật (2 tiếng)."
       },
       {
         "answer": "TENNIS",
         "keyIndex": 1,
-        "clue": "Môn vợt quốc tế, chơi đơn hoặc đôi (1 từ)."
+        "clue": "Môn vợt quốc tế, sân chia hai nửa (1 từ Anh)."
       },
       {
         "answer": "KARATE",
         "keyIndex": 1,
-        "clue": "Võ thuật Nhật Bản, đòn đá và đấm (1 từ)."
+        "clue": "Võ Nhật, đòn đá và đấm tay không (1 từ Anh)."
       },
       {
         "answer": "GHI BÀN",
         "keyIndex": 0,
-        "clue": "Đưa bóng vào lưới đối phương (2 tiếng)."
+        "clue": "Đưa trái tròn vào lưới đối phương (2 tiếng)."
       },
       {
         "answer": "MARATHON",
         "keyIndex": 1,
-        "clue": "Cự ly chạy đường dài khoảng 42 km (1 từ)."
+        "clue": "Cự ly chạy đường dài khoảng 42 km (1 từ Anh)."
       },
       {
         "answer": "MÔN",
         "keyIndex": 0,
-        "clue": "Một bộ môn trong chương trình thi đấu (1 tiếng)."
+        "clue": "Một hạng mục trong chương trình thi đấu (1 tiếng)."
       },
       {
         "answer": "PENALTY",
         "keyIndex": 1,
-        "clue": "Quả phạt đền 11 m (1 từ tiếng Anh)."
+        "clue": "Quả phạt đền từ chấm 11 m (1 từ Anh)."
       },
       {
         "answer": "SÚT",
         "keyIndex": 0,
-        "clue": "Đá bóng bằng chân (1 tiếng)."
+        "clue": "Đá trái tròn bằng chân (1 tiếng)."
       }
     ]
   },
@@ -212,12 +211,12 @@ window.CROSSWORD_PACKS = [
     "title": "Thiên văn",
     "blurb": "8 hàng · bầu trời, hành tinh, vũ trụ.",
     "keyword": "THIÊN VĂN",
-    "keywordClue": "Khoa học nghiên cứu các thiên thể (2 tiếng).",
+    "keywordClue": "Khoa học nghiên cứu tinh tú trên trời (2 tiếng).",
     "rows": [
       {
         "answer": "TINH VÂN",
         "keyIndex": 0,
-        "clue": "Đám khí bụi phát sáng trên bầu trời (2 tiếng)."
+        "clue": "Đám khí bụi phát sáng trên trời (2 tiếng)."
       },
       {
         "answer": "HÀNH TINH",
@@ -227,32 +226,32 @@ window.CROSSWORD_PACKS = [
       {
         "answer": "TRÁI ĐẤT",
         "keyIndex": 3,
-        "clue": "Hành tinh chúng ta đang sống (2 tiếng)."
+        "clue": "Hành tinh chúng ta đang ở (2 tiếng)."
       },
       {
         "answer": "HÊLI",
         "keyIndex": 1,
-        "clue": "Khí nhẹ, phổ biến trong sao (1 tiếng)."
+        "clue": "Khí nhẹ, phổ biến trong lòng sao (1 tiếng)."
       },
       {
         "answer": "NGÂN HÀ",
         "keyIndex": 0,
-        "clue": "Hệ sao chứa Hệ Mặt Trời (2 tiếng)."
+        "clue": "Hệ sao chứa hệ hành tinh của ta (2 tiếng)."
       },
       {
         "answer": "VŨ TRỤ",
         "keyIndex": 0,
-        "clue": "Toàn bộ không gian và vật chất tồn tại (2 tiếng)."
+        "clue": "Toàn bộ không gian và vật chất (2 tiếng)."
       },
       {
         "answer": "MẶT TRĂNG",
         "keyIndex": 5,
-        "clue": "Vệ tinh tự nhiên của Trái Đất (2 tiếng)."
+        "clue": "Vệ tinh tự nhiên của địa cầu (2 tiếng)."
       },
       {
         "answer": "NAM CỰC",
         "keyIndex": 0,
-        "clue": "Cực địa lý phía Nam Trái Đất (2 tiếng)."
+        "clue": "Phía cuối Trái Đất (2 tiếng)."
       }
     ]
   },
@@ -261,27 +260,27 @@ window.CROSSWORD_PACKS = [
     "title": "Ẩm thực Việt",
     "blurb": "8 hàng · món ăn gắn với thủ đô.",
     "keyword": "PHỞ HÀ NỘI",
-    "keywordClue": "Món nước nổi tiếng của thủ đô (3 tiếng).",
+    "keywordClue": "Món nước danh tiếng gắn thủ đô (3 tiếng).",
     "rows": [
       {
         "answer": "PHỞ",
         "keyIndex": 0,
-        "clue": "Món bánh đa + nước dùng thịt (1 tiếng)."
+        "clue": "Món bánh đa chan nước dùng thịt (1 tiếng)."
       },
       {
         "answer": "HỦ TIẾU",
         "keyIndex": 0,
-        "clue": "Món nước miền Nam, sợi trong hơn phở (2 tiếng)."
+        "clue": "Món nước miền Nam, sợi trong (2 tiếng)."
       },
       {
         "answer": "PHỞ GÀ",
         "keyIndex": 2,
-        "clue": "Biến thể phở dùng thịt gà (2 tiếng)."
+        "clue": "Biến thể món bánh đa với thịt gia cầm (2 tiếng)."
       },
       {
         "answer": "HÀ NỘI",
         "keyIndex": 0,
-        "clue": "Thủ đô, cái nôi của phở Bắc (2 tiếng)."
+        "clue": "Thủ đô của Việt Nam (2 tiếng)."
       },
       {
         "answer": "CÀ PHÊ",
@@ -301,7 +300,7 @@ window.CROSSWORD_PACKS = [
       {
         "answer": "BIA HƠI",
         "keyIndex": 1,
-        "clue": "Bia tươi bán theo lít ở vỉa hè (2 tiếng)."
+        "clue": "Đồ uống tươi bán theo lít vỉa hè (2 tiếng)."
       }
     ]
   },
@@ -313,49 +312,49 @@ window.CROSSWORD_PACKS = [
     "keywordClue": "Cơ sở giáo dục phổ thông (2 tiếng).",
     "rows": [
       {
-        "answer": "TÀU",
-        "keyIndex": 0,
-        "clue": "Phương tiện đi trên nước (1 tiếng)."
-      },
-      {
-        "answer": "RỘNG",
-        "keyIndex": 0,
-        "clue": "Có bề ngang lớn (1 tiếng)."
-      },
-      {
-        "answer": "NƯỚC",
-        "keyIndex": 1,
-        "clue": "Chất lỏng thiết yếu; cũng quốc gia (1 tiếng)."
+        "answer": "SÚT",
+        "keyIndex": 2,
+        "clue": "Đá trái tròn bằng chân (1 tiếng)."
       },
       {
         "answer": "TRƯỜNG HỌC",
-        "keyIndex": 3,
-        "clue": "Cơ sở giáo dục (2 tiếng)."
-      },
-      {
-        "answer": "VÀNG",
-        "keyIndex": 2,
-        "clue": "Kim loại quý màu vàng (1 tiếng)."
-      },
-      {
-        "answer": "TRỐNG",
-        "keyIndex": 4,
-        "clue": "Nhạc cụ gõ (1 tiếng)."
-      },
-      {
-        "answer": "HỦ TIẾU",
-        "keyIndex": 0,
-        "clue": "Món nước miền Nam, sợi trong (2 tiếng)."
-      },
-      {
-        "answer": "NGỌC",
-        "keyIndex": 2,
-        "clue": "Đá quý (1 tiếng)."
-      },
-      {
-        "answer": "ỐC",
         "keyIndex": 1,
-        "clue": "Động vật thân mềm có vỏ xoắn (1 tiếng)."
+        "clue": "Cơ sở giáo dục phổ thông (2 tiếng)."
+      },
+      {
+        "answer": "XƯA",
+        "keyIndex": 1,
+        "clue": "Thời đã qua từ lâu (1 tiếng)."
+      },
+      {
+        "answer": "THỜI GIAN",
+        "keyIndex": 2,
+        "clue": "Đại lượng đo sự trôi đi của sự việc (2 tiếng)."
+      },
+      {
+        "answer": "NAM CỰC",
+        "keyIndex": 0,
+        "clue": "Phía cuối Trái Đất (2 tiếng)."
+      },
+      {
+        "answer": "GHI BÀN",
+        "keyIndex": 0,
+        "clue": "Đưa trái tròn vào lưới đối phương (2 tiếng)."
+      },
+      {
+        "answer": "THIÊN VĂN",
+        "keyIndex": 1,
+        "clue": "Khoa học nghiên cứu tinh tú trên trời (2 tiếng)."
+      },
+      {
+        "answer": "HỌC SINH",
+        "keyIndex": 1,
+        "clue": "Người đang theo lớp phổ thông (2 tiếng)."
+      },
+      {
+        "answer": "CÁ",
+        "keyIndex": 0,
+        "clue": "Động vật dưới nước có vây, mang (1 tiếng)."
       }
     ]
   },
@@ -364,57 +363,57 @@ window.CROSSWORD_PACKS = [
     "title": "Thiên nhiên",
     "blurb": "10 hàng · núi, sông, biển.",
     "keyword": "THIÊN NHIÊN",
-    "keywordClue": "Thế giới tự nhiên quanh ta (2 tiếng).",
+    "keywordClue": "Thế giới hoang dã ngoài trời quanh ta (2 tiếng).",
     "rows": [
       {
-        "answer": "THẦY",
-        "keyIndex": 0,
-        "clue": "Người dạy học (1 tiếng)."
-      },
-      {
-        "answer": "KHOA HỌC",
-        "keyIndex": 4,
-        "clue": "Hệ thống tri thức nghiên cứu tự nhiên (2 tiếng)."
-      },
-      {
-        "answer": "PIN",
-        "keyIndex": 1,
-        "clue": "Nguồn điện nhỏ (1 tiếng)."
-      },
-      {
-        "answer": "QUÊ",
+        "answer": "BÚT",
         "keyIndex": 2,
-        "clue": "Nơi chôn nhau cắt rốn (1 tiếng)."
+        "clue": "Dụng cụ để viết chữ (1 tiếng)."
       },
       {
-        "answer": "DANH NHÂN",
+        "answer": "HỌC SINH",
+        "keyIndex": 6,
+        "clue": "Người đang theo lớp phổ thông (2 tiếng)."
+      },
+      {
+        "answer": "NGƯỜI",
         "keyIndex": 4,
-        "clue": "Người nổi tiếng vì công lao (2 tiếng)."
+        "clue": "Sinh vật loài Homo sapiens (1 tiếng)."
       },
       {
-        "answer": "BAN",
+        "answer": "Ê ĐÊ",
         "keyIndex": 2,
-        "clue": "Nhóm người cùng nhiệm vụ (1 tiếng)."
+        "clue": "Cộng đồng thiểu số ở cao nguyên phía Nam (2 tiếng)."
       },
       {
-        "answer": "HÙNG",
+        "answer": "NĂNG LƯỢNG",
+        "keyIndex": 7,
+        "clue": "Phẩm chất sinh công để chạy máy móc (2 tiếng)."
+      },
+      {
+        "answer": "NƯỚC MẮM",
         "keyIndex": 0,
-        "clue": "Anh hùng, hùng mạnh (1 tiếng)."
+        "clue": "Gia vị lên men từ cá và muối (2 tiếng)."
       },
       {
-        "answer": "ĐI BỘ",
+        "answer": "CHÈ",
         "keyIndex": 1,
-        "clue": "Di chuyển bằng chân (2 tiếng)."
+        "clue": "Đồ uống từ lá; cũng món ngọt (1 tiếng)."
+      },
+      {
+        "answer": "BIỂN",
+        "keyIndex": 1,
+        "clue": "Khối nước mặn bao quanh đất liền (1 tiếng)."
       },
       {
         "answer": "THIÊN NHIÊN",
-        "keyIndex": 8,
-        "clue": "Thế giới tự nhiên quanh ta (2 tiếng)."
+        "keyIndex": 3,
+        "clue": "Thế giới hoang dã ngoài trời quanh ta (2 tiếng)."
       },
       {
-        "answer": "XANH",
-        "keyIndex": 2,
-        "clue": "Màu của lá cây (1 tiếng)."
+        "answer": "BẢO TÀNG",
+        "keyIndex": 5,
+        "clue": "Nơi trưng bày hiện vật quá khứ (2 tiếng)."
       }
     ]
   },
@@ -428,42 +427,42 @@ window.CROSSWORD_PACKS = [
       {
         "answer": "CUỘC SỐNG",
         "keyIndex": 3,
-        "clue": "Đời sống hàng ngày của con người (2 tiếng)."
+        "clue": "Đời thường hàng ngày của con người (2 tiếng)."
       },
       {
         "answer": "NÔNG",
         "keyIndex": 1,
-        "clue": "Liên quan nông nghiệp (1 tiếng)."
+        "clue": "Thuộc về nghề làm ruộng (1 tiếng)."
       },
       {
-        "answer": "NỘM",
+        "answer": "NĂNG LƯỢNG",
         "keyIndex": 0,
-        "clue": "Món rau/trái trộn chua ngọt (1 tiếng)."
+        "clue": "Phẩm chất sinh công để chạy máy móc (2 tiếng)."
       },
       {
-        "answer": "HỒNG",
+        "answer": "MẶT TRĂNG",
+        "keyIndex": 7,
+        "clue": "Vệ tinh tự nhiên của địa cầu (2 tiếng)."
+      },
+      {
+        "answer": "KIÊN GIANG",
         "keyIndex": 3,
-        "clue": "Màu đỏ nhạt; cũng tên quả (1 tiếng)."
+        "clue": "Tỉnh cực Tây Nam, nhiều đảo (2 tiếng)."
       },
       {
-        "answer": "QUÂN ĐỘI",
+        "answer": "CỘNG",
         "keyIndex": 3,
-        "clue": "Lực lượng vũ trang quốc gia (2 tiếng)."
+        "clue": "Phép tính ghép thêm số vào nhau (1 tiếng)."
       },
       {
-        "answer": "ĐÀ NẴNG",
-        "keyIndex": 5,
-        "clue": "Thành phố ven biển miền Trung (2 tiếng)."
-      },
-      {
-        "answer": "PHA",
+        "answer": "KHÍ",
         "keyIndex": 1,
-        "clue": "Trộn lẫn (1 tiếng)."
+        "clue": "Trạng thái vật chất không định hình (1 tiếng)."
       },
       {
-        "answer": "ĐIỆN THOẠI",
-        "keyIndex": 2,
-        "clue": "Thiết bị liên lạc di động (2 tiếng)."
+        "answer": "THƯ VIỆN",
+        "keyIndex": 5,
+        "clue": "Nơi lưu trữ và cho mượn ấn phẩm (2 tiếng)."
       }
     ]
   },
@@ -472,47 +471,47 @@ window.CROSSWORD_PACKS = [
     "title": "Biển đảo",
     "blurb": "8 hàng · sóng và hải đảo.",
     "keyword": "BIỂN ĐÔNG",
-    "keywordClue": "Vùng biển phía Đông Việt Nam (2 tiếng).",
+    "keywordClue": "Vùng nước mặn phía mặt trời mọc của Tổ quốc (2 tiếng).",
     "rows": [
       {
-        "answer": "BẢO TÀNG",
+        "answer": "BẠN BÈ",
         "keyIndex": 0,
-        "clue": "Nơi trưng bày hiện vật lịch sử (2 tiếng)."
+        "clue": "Những người thân thiết cùng chơi (2 tiếng)."
       },
       {
-        "answer": "TÀI",
-        "keyIndex": 2,
-        "clue": "Năng lực, tài năng (1 tiếng)."
+        "answer": "GIẢI PHÓNG",
+        "keyIndex": 1,
+        "clue": "Hành động đưa vùng đất thoát chiếm đóng (2 tiếng)."
       },
       {
         "answer": "BIỂN ĐÔNG",
         "keyIndex": 2,
-        "clue": "Vùng biển phía Đông Việt Nam (2 tiếng)."
+        "clue": "Vùng nước mặn phía mặt trời mọc của Tổ quốc (2 tiếng)."
       },
       {
-        "answer": "BÓNG RỔ",
-        "keyIndex": 2,
-        "clue": "Môn ném bóng vào rổ (2 tiếng)."
-      },
-      {
-        "answer": "BÓNG ĐÁ",
+        "answer": "CÔNG NGHỆ",
         "keyIndex": 4,
-        "clue": "Môn thể thao đá bóng vào lưới (2 tiếng)."
+        "clue": "Ứng dụng khoa học vào đời sống (2 tiếng)."
+      },
+      {
+        "answer": "ĐÀ NẴNG",
+        "keyIndex": 0,
+        "clue": "Thành phố ven khơi miền Trung (2 tiếng)."
       },
       {
         "answer": "DÒNG SÔNG",
         "keyIndex": 5,
-        "clue": "Luồng nước chảy dài trên đất (2 tiếng)."
+        "clue": "Luồng nước ngọt chảy dài trên đất (2 tiếng)."
       },
       {
-        "answer": "ÂN ĐỨC",
-        "keyIndex": 1,
-        "clue": "Công ơn và phẩm chất tốt (2 tiếng)."
+        "answer": "HẾT LÒNG",
+        "keyIndex": 5,
+        "clue": "Dốc toàn bộ tâm sức cho việc (2 tiếng)."
       },
       {
-        "answer": "KIÊN GIANG",
-        "keyIndex": 8,
-        "clue": "Tỉnh miền Tây Nam Bộ (2 tiếng)."
+        "answer": "SƯƠNG",
+        "keyIndex": 4,
+        "clue": "Hạt nước nhỏ đọng ban sớm (1 tiếng)."
       }
     ]
   },
@@ -521,47 +520,47 @@ window.CROSSWORD_PACKS = [
     "title": "Y tế",
     "blurb": "9 hàng · sức khỏe cộng đồng.",
     "keyword": "BỆNH VIỆN",
-    "keywordClue": "Nơi khám chữa bệnh (2 tiếng).",
+    "keywordClue": "Nơi khám và chữa trị cho người ốm (2 tiếng).",
     "rows": [
       {
-        "answer": "BÁO CHÍ",
+        "answer": "BẠC",
         "keyIndex": 0,
-        "clue": "Ngành truyền thông in và số (2 tiếng)."
+        "clue": "Kim loại quý màu trắng sáng (1 tiếng)."
       },
       {
         "answer": "THƯ VIỆN",
         "keyIndex": 5,
-        "clue": "Nơi lưu trữ và cho mượn sách (2 tiếng)."
+        "clue": "Nơi lưu trữ và cho mượn ấn phẩm (2 tiếng)."
+      },
+      {
+        "answer": "RỘNG",
+        "keyIndex": 2,
+        "clue": "Có bề ngang lớn (1 tiếng)."
+      },
+      {
+        "answer": "THƠ",
+        "keyIndex": 1,
+        "clue": "Thể loại văn có vần điệu (1 tiếng)."
+      },
+      {
+        "answer": "VIỆT",
+        "keyIndex": 0,
+        "clue": "Thuộc về đất nước hình chữ S (1 tiếng)."
+      },
+      {
+        "answer": "GIA ĐÌNH",
+        "keyIndex": 1,
+        "clue": "Tập hợp người thân cùng nhà (2 tiếng)."
+      },
+      {
+        "answer": "ĐIỆN THOẠI",
+        "keyIndex": 2,
+        "clue": "Máy liên lạc mang theo người (2 tiếng)."
       },
       {
         "answer": "KẾT BẠN",
         "keyIndex": 5,
-        "clue": "Trở thành bạn với ai đó (2 tiếng)."
-      },
-      {
-        "answer": "THIÊN NHIÊN",
-        "keyIndex": 6,
-        "clue": "Thế giới tự nhiên quanh ta (2 tiếng)."
-      },
-      {
-        "answer": "VÀNG",
-        "keyIndex": 0,
-        "clue": "Kim loại quý màu vàng (1 tiếng)."
-      },
-      {
-        "answer": "TINH VÂN",
-        "keyIndex": 1,
-        "clue": "Đám khí bụi phát sáng trên trời (2 tiếng)."
-      },
-      {
-        "answer": "CÔNG NGHỆ",
-        "keyIndex": 7,
-        "clue": "Ứng dụng khoa học vào đời sống (2 tiếng)."
-      },
-      {
-        "answer": "TIÊN",
-        "keyIndex": 3,
-        "clue": "Nhân vật thần thoại (1 tiếng)."
+        "clue": "Trở thành người thân thiết với ai (2 tiếng)."
       }
     ]
   },
@@ -570,52 +569,52 @@ window.CROSSWORD_PACKS = [
     "title": "Tết Việt",
     "blurb": "9 hàng · xuân và họ hàng.",
     "keyword": "TẾT NGUYÊN",
-    "keywordClue": "Dịp lễ đầu năm âm lịch (gợi ý 2 tiếng đầu).",
+    "keywordClue": "Dịp lễ đầu năm theo âm lịch (gợi 2 tiếng đầu).",
     "rows": [
       {
+        "answer": "VIỆT",
+        "keyIndex": 3,
+        "clue": "Thuộc về đất nước hình chữ S (1 tiếng)."
+      },
+      {
+        "answer": "Y TẾ",
+        "keyIndex": 2,
+        "clue": "Ngành chăm sóc sức khỏe cộng đồng (2 tiếng)."
+      },
+      {
+        "answer": "THỜI GIAN",
+        "keyIndex": 0,
+        "clue": "Đại lượng đo sự trôi đi của sự việc (2 tiếng)."
+      },
+      {
+        "answer": "PENALTY",
+        "keyIndex": 2,
+        "clue": "Quả phạt đền từ chấm 11 m (1 từ Anh)."
+      },
+      {
         "answer": "TIẾNG",
-        "keyIndex": 0,
-        "clue": "Ngôn ngữ; âm thanh (1 tiếng)."
+        "keyIndex": 4,
+        "clue": "Ngôn ngữ; cũng âm thanh phát ra (1 từ)."
       },
       {
-        "answer": "NẾN",
+        "answer": "QUỐC GIA",
         "keyIndex": 1,
-        "clue": "Que sáp cháy cho ánh sáng (1 tiếng)."
+        "clue": "Đất có chủ quyền, chính phủ (2 tiếng)."
       },
       {
-        "answer": "THÊM",
-        "keyIndex": 0,
-        "clue": "Bổ sung thêm (1 tiếng)."
+        "answer": "TÂY",
+        "keyIndex": 2,
+        "clue": "Phương mặt trời lặn (1 tiếng)."
       },
       {
-        "answer": "PHONG CẢNH",
-        "keyIndex": 3,
-        "clue": "Quang cảnh thiên nhiên đẹp (2 tiếng)."
-      },
-      {
-        "answer": "GIÁO DỤC",
-        "keyIndex": 0,
-        "clue": "Hoạt động dạy và học (2 tiếng)."
-      },
-      {
-        "answer": "VUA",
+        "answer": "NÊN",
         "keyIndex": 1,
-        "clue": "Người đứng đầu triều đại (1 tiếng)."
+        "clue": "Điều đáng được thực hiện (1 tiếng)."
       },
       {
-        "answer": "THỦY",
-        "keyIndex": 3,
-        "clue": "Thuộc nước (1 tiếng)."
-      },
-      {
-        "answer": "THIÊN VĂN",
-        "keyIndex": 3,
-        "clue": "Khoa học nghiên cứu thiên thể (2 tiếng)."
-      },
-      {
-        "answer": "NÓI",
-        "keyIndex": 0,
-        "clue": "Phát ra lời nói (1 tiếng)."
+        "answer": "XĂNG",
+        "keyIndex": 2,
+        "clue": "Nhiên liệu lỏng chạy xe máy, ôtô (1 tiếng)."
       }
     ]
   },
@@ -624,47 +623,47 @@ window.CROSSWORD_PACKS = [
     "title": "Nghề nghiệp",
     "blurb": "8 hàng · công việc hàng ngày.",
     "keyword": "GIÁO VIÊN",
-    "keywordClue": "Người dạy học ở trường (2 tiếng).",
+    "keywordClue": "Người đứng lớp giảng bài cho trò (2 tiếng).",
     "rows": [
       {
         "answer": "LÀNG XÃ",
         "keyIndex": 3,
-        "clue": "Cộng đồng nông thôn Việt (2 tiếng)."
+        "clue": "Cộng đồng cư dân vùng quê Việt (2 tiếng)."
       },
       {
-        "answer": "CÔNG VIÊN",
-        "keyIndex": 5,
-        "clue": "Khu cây xanh công cộng trong phố (2 tiếng)."
+        "answer": "HỆ SINH THÁI",
+        "keyIndex": 3,
+        "clue": "Cộng đồng loài sống và môi trường tương tác (3 tiếng)."
       },
       {
-        "answer": "TÁM",
-        "keyIndex": 1,
-        "clue": "Số 8 (1 tiếng)."
-      },
-      {
-        "answer": "ĐIỆN THOẠI",
-        "keyIndex": 6,
-        "clue": "Thiết bị liên lạc di động (2 tiếng)."
-      },
-      {
-        "answer": "VĂN",
-        "keyIndex": 0,
-        "clue": "Văn chương; cũng họ (1 tiếng)."
-      },
-      {
-        "answer": "TIÊN",
-        "keyIndex": 1,
-        "clue": "Nhân vật thần thoại (1 tiếng)."
-      },
-      {
-        "answer": "ĐÊM",
-        "keyIndex": 1,
-        "clue": "Khoảng tối trong ngày (1 tiếng)."
-      },
-      {
-        "answer": "BINH",
+        "answer": "GIÁO DỤC",
         "keyIndex": 2,
-        "clue": "Người lính (1 tiếng)."
+        "clue": "Hoạt động dạy và học ở trường (2 tiếng)."
+      },
+      {
+        "answer": "TOÁN",
+        "keyIndex": 1,
+        "clue": "Môn học về số và phép tính (1 tiếng)."
+      },
+      {
+        "answer": "THIÊN VĂN",
+        "keyIndex": 5,
+        "clue": "Khoa học nghiên cứu tinh tú trên trời (2 tiếng)."
+      },
+      {
+        "answer": "ĐẠI",
+        "keyIndex": 2,
+        "clue": "Tính từ chỉ quy mô lớn, to (1 tiếng)."
+      },
+      {
+        "answer": "KIÊN GIANG",
+        "keyIndex": 2,
+        "clue": "Tỉnh cực Tây Nam, nhiều đảo (2 tiếng)."
+      },
+      {
+        "answer": "ẢNH",
+        "keyIndex": 1,
+        "clue": "Bức hình ghi lại khoảnh khắc (1 tiếng)."
       }
     ]
   },
@@ -673,47 +672,47 @@ window.CROSSWORD_PACKS = [
     "title": "Địa lý VN",
     "blurb": "9 hàng · vùng miền Việt Nam.",
     "keyword": "ĐỒNG BẰNG",
-    "keywordClue": "Vùng đất bằng phẳng màu mỡ (2 tiếng).",
+    "keywordClue": "Vùng đất phẳng, màu mỡ phù sa (2 tiếng).",
     "rows": [
       {
         "answer": "GIA ĐÌNH",
         "keyIndex": 3,
-        "clue": "Tập hợp người thân cùng sống (2 tiếng)."
+        "clue": "Tập hợp người thân cùng nhà (2 tiếng)."
       },
       {
         "answer": "ĐỒNG HỒ",
         "keyIndex": 1,
-        "clue": "Dụng cụ đo thời gian (2 tiếng)."
+        "clue": "Dụng cụ đo giờ phút giây (2 tiếng)."
       },
       {
-        "answer": "THIÊN NHIÊN",
-        "keyIndex": 9,
-        "clue": "Thế giới tự nhiên quanh ta (2 tiếng)."
+        "answer": "TENNIS",
+        "keyIndex": 2,
+        "clue": "Môn vợt quốc tế, sân chia hai nửa (1 từ Anh)."
       },
       {
-        "answer": "GIẢI PHÓNG",
-        "keyIndex": 8,
-        "clue": "Hành động đưa vùng đất thoát chiếm đóng (2 tiếng)."
-      },
-      {
-        "answer": "GHI BÀN",
+        "answer": "SÔNG",
         "keyIndex": 3,
-        "clue": "Đưa bóng vào lưới đối phương (2 tiếng)."
+        "clue": "Dòng nước ngọt chảy ra biển (1 tiếng)."
+      },
+      {
+        "answer": "BA",
+        "keyIndex": 0,
+        "clue": "Số đếm sau hai; cũng gọi bố (1 tiếng)."
       },
       {
         "answer": "ĐỒNG BẰNG",
         "keyIndex": 5,
-        "clue": "Vùng đất bằng phẳng, màu mỡ (2 tiếng)."
+        "clue": "Vùng đất phẳng, màu mỡ phù sa (2 tiếng)."
       },
       {
-        "answer": "HÌNH",
-        "keyIndex": 2,
-        "clue": "Dạng bề ngoài của vật (1 tiếng)."
-      },
-      {
-        "answer": "RỘNG",
+        "answer": "ĐOÀN",
         "keyIndex": 3,
-        "clue": "Có bề ngang lớn (1 tiếng)."
+        "clue": "Nhóm người cùng chung mục đích (1 tiếng)."
+      },
+      {
+        "answer": "XĂNG",
+        "keyIndex": 3,
+        "clue": "Nhiên liệu lỏng chạy xe máy, ôtô (1 tiếng)."
       }
     ]
   },
@@ -722,47 +721,47 @@ window.CROSSWORD_PACKS = [
     "title": "Miền Tây",
     "blurb": "8 hàng · kênh rạch.",
     "keyword": "SÔNG NƯỚC",
-    "keywordClue": "Đặc trưng địa lý miền Tây (2 tiếng).",
+    "keywordClue": "Đặc trưng địa lý kênh rạch miền Tây (2 tiếng).",
     "rows": [
       {
-        "answer": "SEN",
+        "answer": "DÒNG SÔNG",
+        "keyIndex": 4,
+        "clue": "Luồng nước ngọt chảy dài trên đất (2 tiếng)."
+      },
+      {
+        "answer": "ÔNG",
         "keyIndex": 0,
-        "clue": "Hoa sen (1 tiếng)."
+        "clue": "Nam giới lớn tuổi; bên nội trong nhà (1 tiếng)."
       },
       {
-        "answer": "CỐ ĐÔ",
-        "keyIndex": 3,
-        "clue": "Kinh đô xưa của một quốc gia (2 tiếng)."
-      },
-      {
-        "answer": "CHÚC MỪNG",
+        "answer": "THƯ VIỆN",
         "keyIndex": 6,
-        "clue": "Lời tỏ niềm vui với ai đó (2 tiếng)."
+        "clue": "Nơi lưu trữ và cho mượn ấn phẩm (2 tiếng)."
       },
       {
-        "answer": "LÀNG",
-        "keyIndex": 3,
-        "clue": "Đơn vị cư trú nông thôn (1 tiếng)."
+        "answer": "ĐÈN LỒNG",
+        "keyIndex": 6,
+        "clue": "Đồ trang trí sáng ngày rằm tháng 8 (2 tiếng)."
       },
       {
-        "answer": "PIN",
+        "answer": "NA",
+        "keyIndex": 0,
+        "clue": "Quả có vảy mắt, ruột ngọt (1 tiếng)."
+      },
+      {
+        "answer": "NĂNG LƯỢNG",
+        "keyIndex": 5,
+        "clue": "Phẩm chất sinh công để chạy máy móc (2 tiếng)."
+      },
+      {
+        "answer": "NƯỚC",
         "keyIndex": 2,
-        "clue": "Nguồn điện nhỏ (1 tiếng)."
+        "clue": "Chất lỏng thiết yếu; cũng quốc gia (1 tiếng)."
       },
       {
-        "answer": "TRƯỜNG",
-        "keyIndex": 2,
-        "clue": "Nơi dạy và học (1 tiếng)."
-      },
-      {
-        "answer": "NHỚ",
-        "keyIndex": 2,
-        "clue": "Ghi trong trí nhớ (1 tiếng)."
-      },
-      {
-        "answer": "BẮC",
-        "keyIndex": 2,
-        "clue": "Phương hướng đối diện Nam (1 tiếng)."
+        "answer": "KHOA HỌC",
+        "keyIndex": 6,
+        "clue": "Hệ thống tri thức nghiên cứu tự nhiên (2 tiếng)."
       }
     ]
   },
@@ -771,52 +770,52 @@ window.CROSSWORD_PACKS = [
     "title": "Tây Nguyên",
     "blurb": "9 hàng · cà phê và núi.",
     "keyword": "TÂY NGUYÊN",
-    "keywordClue": "Cao nguyên phía Nam Trung Bộ (2 tiếng).",
+    "keywordClue": "Vùng cao phía Nam Trung Bộ (2 tiếng).",
     "rows": [
       {
-        "answer": "SÚT",
+        "answer": "HỦ TIẾU",
         "keyIndex": 2,
-        "clue": "Đá bóng bằng chân (1 tiếng)."
+        "clue": "Món nước miền Nam, sợi trong (2 tiếng)."
       },
       {
-        "answer": "MÂY",
-        "keyIndex": 1,
-        "clue": "Đám hơi nước trên trời (1 tiếng)."
-      },
-      {
-        "answer": "MÁY",
-        "keyIndex": 2,
-        "clue": "Thiết bị cơ khí hoặc điện (1 tiếng)."
-      },
-      {
-        "answer": "ĐÔNG",
-        "keyIndex": 2,
-        "clue": "Phương mặt trời mọc (1 tiếng)."
-      },
-      {
-        "answer": "NGÂN HÀ",
-        "keyIndex": 1,
-        "clue": "Hệ sao chứa Hệ Mặt Trời (2 tiếng)."
-      },
-      {
-        "answer": "QUA",
-        "keyIndex": 1,
-        "clue": "Đi ngang qua (1 tiếng)."
+        "answer": "MÙA XUÂN",
+        "keyIndex": 5,
+        "clue": "Khoảng đầu năm, hoa nở rộ (2 tiếng)."
       },
       {
         "answer": "MÁY TÍNH",
         "keyIndex": 2,
-        "clue": "Thiết bị xử lý thông tin (2 tiếng)."
+        "clue": "Thiết bị xử lý thông tin số (2 tiếng)."
       },
       {
-        "answer": "KIÊN GIANG",
+        "answer": "BÓNG RỔ",
         "keyIndex": 2,
-        "clue": "Tỉnh miền Tây Nam Bộ (2 tiếng)."
+        "clue": "Môn ném trái tròn vào vòng cao (2 tiếng)."
+      },
+      {
+        "answer": "GA",
+        "keyIndex": 0,
+        "clue": "Nơi tàu dừng; cũng nhiên liệu đốt (1 tiếng)."
+      },
+      {
+        "answer": "TUỔI",
+        "keyIndex": 1,
+        "clue": "Số năm một người đã sống (1 tiếng)."
+      },
+      {
+        "answer": "CÂY XANH",
+        "keyIndex": 2,
+        "clue": "Thực vật đô thị giúp lọc không khí (2 tiếng)."
+      },
+      {
+        "answer": "THÊM",
+        "keyIndex": 2,
+        "clue": "Bổ sung phần nữa vào cái đã có (1 tiếng)."
       },
       {
         "answer": "ÂN TÌNH",
         "keyIndex": 1,
-        "clue": "Tình cảm gắn bó, biết ơn (2 tiếng)."
+        "clue": "Cảm xúc gắn bó, biết ơn lẫn nhau (2 tiếng)."
       }
     ]
   },
@@ -825,47 +824,47 @@ window.CROSSWORD_PACKS = [
     "title": "Biển xanh",
     "blurb": "8 hàng · cát và gió.",
     "keyword": "SÓNG BIỂN",
-    "keywordClue": "Gợn nước ngoài khơi (2 tiếng).",
+    "keywordClue": "Gợn nước ngoài khơi xa (2 tiếng).",
     "rows": [
       {
-        "answer": "SEN",
-        "keyIndex": 0,
-        "clue": "Hoa sen (1 tiếng)."
-      },
-      {
-        "answer": "NÓI",
-        "keyIndex": 1,
-        "clue": "Phát ra lời nói (1 tiếng)."
-      },
-      {
-        "answer": "HƯƠNG",
-        "keyIndex": 3,
-        "clue": "Mùi thơm (1 tiếng)."
-      },
-      {
-        "answer": "NGÀY",
-        "keyIndex": 1,
-        "clue": "Khoảng 24 giờ (1 tiếng)."
-      },
-      {
-        "answer": "BIỂN",
-        "keyIndex": 0,
-        "clue": "Khối nước mặn lớn (1 tiếng)."
-      },
-      {
-        "answer": "TRÁI ĐẤT",
-        "keyIndex": 3,
-        "clue": "Hành tinh chúng ta đang sống (2 tiếng)."
-      },
-      {
-        "answer": "BIỂN ĐÔNG",
+        "answer": "HỆ SINH THÁI",
         "keyIndex": 2,
-        "clue": "Vùng biển phía Đông Việt Nam (2 tiếng)."
+        "clue": "Cộng đồng loài sống và môi trường tương tác (3 tiếng)."
       },
       {
-        "answer": "ĐẤT NƯỚC",
-        "keyIndex": 3,
-        "clue": "Quốc gia, non sông gấm vóc (2 tiếng)."
+        "answer": "GIÓ",
+        "keyIndex": 2,
+        "clue": "Không khí chuyển động (1 tiếng)."
+      },
+      {
+        "answer": "ÔNG",
+        "keyIndex": 1,
+        "clue": "Nam giới lớn tuổi; bên nội trong nhà (1 tiếng)."
+      },
+      {
+        "answer": "DÒNG SÔNG",
+        "keyIndex": 7,
+        "clue": "Luồng nước ngọt chảy dài trên đất (2 tiếng)."
+      },
+      {
+        "answer": "BÀ",
+        "keyIndex": 0,
+        "clue": "Người phụ nữ đã lớn tuổi (1 tiếng)."
+      },
+      {
+        "answer": "DIỆP",
+        "keyIndex": 1,
+        "clue": "Lá non, cũng tên trong thực vật học (1 tiếng)."
+      },
+      {
+        "answer": "BÃI BIỂN",
+        "keyIndex": 5,
+        "clue": "Dải cát ven khơi để nghỉ mát (2 tiếng)."
+      },
+      {
+        "answer": "CÔNG VIÊN",
+        "keyIndex": 2,
+        "clue": "Khu trồng cây chung cho mọi người trong phố (2 tiếng)."
       }
     ]
   },
@@ -874,52 +873,52 @@ window.CROSSWORD_PACKS = [
     "title": "Năng lượng",
     "blurb": "9 hàng · điện và tái tạo.",
     "keyword": "NĂNG LƯỢNG",
-    "keywordClue": "Khả năng sinh công (2 tiếng).",
+    "keywordClue": "Phẩm chất sinh công để chạy máy móc (2 tiếng).",
     "rows": [
       {
-        "answer": "CÔNG NGHỆ",
-        "keyIndex": 2,
-        "clue": "Ứng dụng khoa học vào đời sống (2 tiếng)."
+        "answer": "ĐOÀN",
+        "keyIndex": 3,
+        "clue": "Nhóm người cùng chung mục đích (1 tiếng)."
       },
       {
         "answer": "THIÊN VĂN",
         "keyIndex": 6,
-        "clue": "Khoa học nghiên cứu thiên thể (2 tiếng)."
+        "clue": "Khoa học nghiên cứu tinh tú trên trời (2 tiếng)."
       },
       {
-        "answer": "BAN",
+        "answer": "LÊN",
         "keyIndex": 2,
-        "clue": "Nhóm người cùng nhiệm vụ (1 tiếng)."
+        "clue": "Di chuyển từ thấp tới cao (1 tiếng)."
       },
       {
-        "answer": "SÔNG",
+        "answer": "NÔNG DÂN",
         "keyIndex": 3,
-        "clue": "Dòng nước ngọt chảy ra biển (1 tiếng)."
+        "clue": "Người cày cấy trên đồng (2 tiếng)."
       },
       {
-        "answer": "NĂNG LƯỢNG",
-        "keyIndex": 4,
-        "clue": "Khả năng sinh công (2 tiếng)."
+        "answer": "DU LỊCH",
+        "keyIndex": 2,
+        "clue": "Đi thăm thú nhiều nơi để nghỉ (2 tiếng)."
       },
       {
-        "answer": "MƯA",
+        "answer": "LƯƠNG",
         "keyIndex": 1,
-        "clue": "Nước từ mây rơi xuống (1 tiếng)."
+        "clue": "Tiền công nhận được hàng tháng (1 tiếng)."
       },
       {
-        "answer": "SỢ",
+        "answer": "LỢI",
         "keyIndex": 1,
-        "clue": "Cảm giác sợ hãi (1 tiếng)."
+        "clue": "Điều mang lại ích cho ai (1 tiếng)."
       },
       {
-        "answer": "HẠN HÁN",
-        "keyIndex": 5,
-        "clue": "Tình trạng thiếu mưa kéo dài (2 tiếng)."
+        "answer": "NGÀY",
+        "keyIndex": 0,
+        "clue": "Khoảng chừng 24 giờ (1 tiếng)."
       },
       {
-        "answer": "TRƯỜNG HỌC",
-        "keyIndex": 5,
-        "clue": "Cơ sở giáo dục (2 tiếng)."
+        "answer": "XĂNG",
+        "keyIndex": 3,
+        "clue": "Nhiên liệu lỏng chạy xe máy, ôtô (1 tiếng)."
       }
     ]
   },
@@ -928,47 +927,47 @@ window.CROSSWORD_PACKS = [
     "title": "Mặt Trăng",
     "blurb": "9 hàng · đêm và thủy triều.",
     "keyword": "MẶT TRĂNG",
-    "keywordClue": "Vệ tinh tự nhiên Trái Đất (2 tiếng).",
+    "keywordClue": "Vệ tinh tự nhiên của địa cầu (2 tiếng).",
     "rows": [
       {
         "answer": "ÂM NHẠC",
         "keyIndex": 1,
-        "clue": "Nghệ thuật giai điệu và nhịp (2 tiếng)."
+        "clue": "Nghệ thuật giai điệu và tiết tấu (2 tiếng)."
       },
       {
         "answer": "MẶT TRĂNG",
         "keyIndex": 1,
-        "clue": "Vệ tinh tự nhiên của Trái Đất (2 tiếng)."
+        "clue": "Vệ tinh tự nhiên của địa cầu (2 tiếng)."
       },
       {
-        "answer": "HẠT",
-        "keyIndex": 2,
-        "clue": "Phần nhân để gieo trồng (1 tiếng)."
-      },
-      {
-        "answer": "THUỐC",
+        "answer": "TA",
         "keyIndex": 0,
-        "clue": "Chất dùng để chữa bệnh (1 tiếng)."
+        "clue": "Đại từ chỉ chúng mình (1 tiếng)."
       },
       {
-        "answer": "VŨ TRỤ",
+        "answer": "KIM TỰ THÁP",
         "keyIndex": 3,
-        "clue": "Toàn bộ không gian và vật chất (2 tiếng)."
+        "clue": "Công trình đá cổ hình chóp ở Ai Cập (3 tiếng)."
       },
       {
-        "answer": "XĂNG",
-        "keyIndex": 1,
-        "clue": "Nhiên liệu lỏng cho xe (1 tiếng)."
-      },
-      {
-        "answer": "ĐỒNG BẰNG",
+        "answer": "KARATE",
         "keyIndex": 2,
-        "clue": "Vùng đất bằng phẳng, màu mỡ (2 tiếng)."
+        "clue": "Võ Nhật, đòn đá và đấm tay không (1 từ Anh)."
       },
       {
-        "answer": "GỖ",
-        "keyIndex": 0,
-        "clue": "Phần thân cây dùng làm đồ (1 tiếng)."
+        "answer": "VĂN HÓA",
+        "keyIndex": 1,
+        "clue": "Toàn bộ giá trị tinh thần cộng đồng (2 tiếng)."
+      },
+      {
+        "answer": "BẢN ĐỒ",
+        "keyIndex": 2,
+        "clue": "Tờ vẽ vị trí sông núi, đường sá (2 tiếng)."
+      },
+      {
+        "answer": "HƯƠNG",
+        "keyIndex": 4,
+        "clue": "Mùi thơm dễ chịu (1 tiếng)."
       }
     ]
   },
@@ -977,52 +976,52 @@ window.CROSSWORD_PACKS = [
     "title": "Bánh chưng",
     "blurb": "9 hàng · ngày xuân.",
     "keyword": "BÁNH CHƯNG",
-    "keywordClue": "Bánh Tết gói lá dong (2 tiếng).",
+    "keywordClue": "Món Tết gói lá dong hình vuông (2 tiếng).",
     "rows": [
       {
-        "answer": "BÀ",
+        "answer": "BẢO TÀNG",
         "keyIndex": 0,
-        "clue": "Người phụ nữ lớn tuổi (1 tiếng)."
+        "clue": "Nơi trưng bày hiện vật quá khứ (2 tiếng)."
       },
       {
-        "answer": "MÁT",
+        "answer": "TRÁI ĐẤT",
+        "keyIndex": 2,
+        "clue": "Hành tinh chúng ta đang ở (2 tiếng)."
+      },
+      {
+        "answer": "HÀ NỘI",
+        "keyIndex": 2,
+        "clue": "Thủ đô của Việt Nam (2 tiếng)."
+      },
+      {
+        "answer": "CHÈ",
         "keyIndex": 1,
-        "clue": "Dịu, không nóng (1 tiếng)."
+        "clue": "Đồ uống từ lá; cũng món ngọt (1 tiếng)."
       },
       {
-        "answer": "TOÁN",
-        "keyIndex": 3,
-        "clue": "Môn học về số (1 tiếng)."
-      },
-      {
-        "answer": "ÂM NHẠC",
-        "keyIndex": 3,
-        "clue": "Nghệ thuật giai điệu và nhịp (2 tiếng)."
-      },
-      {
-        "answer": "NAM CỰC",
+        "answer": "CHỦ TỊCH",
         "keyIndex": 5,
-        "clue": "Cực địa lý phía Nam Trái Đất (2 tiếng)."
+        "clue": "Người đứng đầu một tổ chức (2 tiếng)."
       },
       {
-        "answer": "PHA",
+        "answer": "KHOA HỌC",
         "keyIndex": 1,
-        "clue": "Trộn lẫn (1 tiếng)."
+        "clue": "Hệ thống tri thức nghiên cứu tự nhiên (2 tiếng)."
       },
       {
-        "answer": "MƯA",
-        "keyIndex": 1,
-        "clue": "Nước từ mây rơi xuống (1 tiếng)."
+        "answer": "ƯỚC",
+        "keyIndex": 0,
+        "clue": "Điều mong muốn sẽ thành (1 tiếng)."
       },
       {
-        "answer": "THIÊN NHIÊN",
-        "keyIndex": 4,
-        "clue": "Thế giới tự nhiên quanh ta (2 tiếng)."
+        "answer": "VĂN HÓA",
+        "keyIndex": 2,
+        "clue": "Toàn bộ giá trị tinh thần cộng đồng (2 tiếng)."
       },
       {
-        "answer": "CÔNG NGHỆ",
-        "keyIndex": 3,
-        "clue": "Ứng dụng khoa học vào đời sống (2 tiếng)."
+        "answer": "HẾT LÒNG",
+        "keyIndex": 6,
+        "clue": "Dốc toàn bộ tâm sức cho việc (2 tiếng)."
       }
     ]
   },
@@ -1031,52 +1030,52 @@ window.CROSSWORD_PACKS = [
     "title": "Trống đồng",
     "blurb": "9 hàng · hoa văn cổ.",
     "keyword": "TRỐNG ĐỒNG",
-    "keywordClue": "Hiện vật văn hóa Đông Sơn (2 tiếng).",
+    "keywordClue": "Hiện vật kim loại cổ Bắc Bộ, mặt tròn hoa văn (2 tiếng).",
     "rows": [
       {
-        "answer": "TẾT",
-        "keyIndex": 2,
-        "clue": "Ngày lễ đầu năm âm lịch (1 tiếng)."
-      },
-      {
-        "answer": "RẠN SAN HÔ",
+        "answer": "TỔ QUỐC",
         "keyIndex": 0,
-        "clue": "Hệ sinh thái biển dễ tổn thương (3 tiếng)."
+        "clue": "Đất thiêng liêng của dân tộc (2 tiếng)."
       },
       {
-        "answer": "TRỐNG",
-        "keyIndex": 2,
-        "clue": "Nhạc cụ gõ (1 tiếng)."
+        "answer": "TRƯỜNG",
+        "keyIndex": 1,
+        "clue": "Nơi dạy và học tập trung (1 tiếng)."
       },
       {
-        "answer": "NỀN",
-        "keyIndex": 2,
-        "clue": "Phần đế, cơ sở (1 tiếng)."
+        "answer": "ỐC",
+        "keyIndex": 0,
+        "clue": "Động vật thân mềm có vỏ xoắn (1 tiếng)."
       },
       {
-        "answer": "RỪNG",
+        "answer": "HÀNH TINH",
+        "keyIndex": 6,
+        "clue": "Thiên thể quay quanh một ngôi sao (2 tiếng)."
+      },
+      {
+        "answer": "CỘNG",
         "keyIndex": 3,
-        "clue": "Khu đất rộng nhiều cây lớn (1 tiếng)."
+        "clue": "Phép tính ghép thêm số vào nhau (1 tiếng)."
       },
       {
-        "answer": "ĐIỆN",
+        "answer": "ĐÁ",
         "keyIndex": 0,
-        "clue": "Năng lượng dùng cho thiết bị (1 tiếng)."
+        "clue": "Khoáng vật rắn ngoài thiên nhiên (1 tiếng)."
       },
       {
-        "answer": "ĐÈN LỒNG",
-        "keyIndex": 4,
-        "clue": "Đồ trang trí ánh sáng ngày Tết Trung thu (2 tiếng)."
+        "answer": "HỒI KÝ",
+        "keyIndex": 1,
+        "clue": "Tác phẩm kể lại đời mình (2 tiếng)."
       },
       {
-        "answer": "PIN",
-        "keyIndex": 2,
-        "clue": "Nguồn điện nhỏ (1 tiếng)."
-      },
-      {
-        "answer": "GA",
+        "answer": "NÊN",
         "keyIndex": 0,
-        "clue": "Trạm tàu; cũng khí đốt (1 tiếng)."
+        "clue": "Điều đáng được thực hiện (1 tiếng)."
+      },
+      {
+        "answer": "GIẢI PHÓNG",
+        "keyIndex": 8,
+        "clue": "Hành động đưa vùng đất thoát chiếm đóng (2 tiếng)."
       }
     ]
   },
@@ -1085,47 +1084,47 @@ window.CROSSWORD_PACKS = [
     "title": "Cải lương",
     "blurb": "9 hàng · vọng cổ.",
     "keyword": "CẢI LƯƠNG",
-    "keywordClue": "Loại hình sân khấu miền Nam (2 tiếng).",
+    "keywordClue": "Loại hình sân khấu đặc trưng miền Nam (2 tiếng).",
     "rows": [
       {
         "answer": "SÂN CỎ",
         "keyIndex": 3,
-        "clue": "Mặt sân bóng đá tự nhiên (2 tiếng)."
+        "clue": "Mặt thi đấu bóng phủ thảm thực vật (2 tiếng)."
       },
       {
         "answer": "PHONG CẢNH",
         "keyIndex": 6,
-        "clue": "Quang cảnh thiên nhiên đẹp (2 tiếng)."
+        "clue": "Quang đãng thiên nhiên đẹp mắt (2 tiếng)."
       },
       {
-        "answer": "TENNIS",
-        "keyIndex": 4,
-        "clue": "Môn vợt quốc tế (1 từ)."
-      },
-      {
-        "answer": "LÁ",
-        "keyIndex": 0,
-        "clue": "Bộ phận xanh của cây (1 tiếng)."
-      },
-      {
-        "answer": "ĐẠI DƯƠNG",
-        "keyIndex": 4,
-        "clue": "Khối nước mặn rất rộng lớn (2 tiếng)."
-      },
-      {
-        "answer": "ƠN",
-        "keyIndex": 0,
-        "clue": "Công ơn (1 tiếng)."
-      },
-      {
-        "answer": "SÔNG",
+        "answer": "ĐẠI",
         "keyIndex": 2,
-        "clue": "Dòng nước ngọt chảy ra biển (1 tiếng)."
+        "clue": "Tính từ chỉ quy mô lớn, to (1 tiếng)."
       },
       {
-        "answer": "TIẾNG",
+        "answer": "LÃO",
+        "keyIndex": 0,
+        "clue": "Người đã cao tuổi (1 tiếng)."
+      },
+      {
+        "answer": "ƯỚC",
+        "keyIndex": 0,
+        "clue": "Điều mong muốn sẽ thành (1 tiếng)."
+      },
+      {
+        "answer": "BIA HƠI",
         "keyIndex": 4,
-        "clue": "Ngôn ngữ; âm thanh (1 tiếng)."
+        "clue": "Đồ uống tươi bán theo lít vỉa hè (2 tiếng)."
+      },
+      {
+        "answer": "NHẠC",
+        "keyIndex": 0,
+        "clue": "Âm thanh có giai điệu (1 tiếng)."
+      },
+      {
+        "answer": "ĐỘNG VẬT",
+        "keyIndex": 3,
+        "clue": "Loài sống biết đi, không phải cây cối (2 tiếng)."
       }
     ]
   },
@@ -1134,52 +1133,52 @@ window.CROSSWORD_PACKS = [
     "title": "Danh thắng",
     "blurb": "9 hàng · du lịch.",
     "keyword": "DANH THẮNG",
-    "keywordClue": "Thắng cảnh nổi tiếng (2 tiếng).",
+    "keywordClue": "Cảnh đẹp nổi tiếng thu hút khách (2 tiếng).",
     "rows": [
       {
         "answer": "DO",
         "keyIndex": 0,
-        "clue": "Nguyên nhân từ (1 tiếng)."
+        "clue": "Nguyên nhân xuất phát từ đâu (1 tiếng)."
       },
       {
         "answer": "BÀN TAY",
         "keyIndex": 4,
-        "clue": "Phần cuối chi trên của người (2 tiếng)."
+        "clue": "Phần cuối chi trên, năm ngón (2 tiếng)."
       },
       {
         "answer": "BẢN ĐỒ",
         "keyIndex": 2,
-        "clue": "Hình vẽ địa lý các vùng đất (2 tiếng)."
+        "clue": "Tờ vẽ vị trí sông núi, đường sá (2 tiếng)."
       },
       {
-        "answer": "CHỢ",
-        "keyIndex": 1,
-        "clue": "Nơi mua bán hàng hóa (1 tiếng)."
+        "answer": "NGÂN HÀ",
+        "keyIndex": 4,
+        "clue": "Hệ sao chứa hệ hành tinh của ta (2 tiếng)."
       },
       {
-        "answer": "TÂY",
+        "answer": "TRỐNG",
         "keyIndex": 0,
-        "clue": "Phương mặt trời lặn (1 tiếng)."
+        "clue": "Nhạc cụ gõ, mặt da căng (1 tiếng)."
       },
       {
-        "answer": "HUẾ",
-        "keyIndex": 0,
-        "clue": "Cố đô miền Trung Việt Nam (1 tiếng)."
-      },
-      {
-        "answer": "SẮC",
+        "answer": "KHÍ",
         "keyIndex": 1,
-        "clue": "Màu sắc (1 tiếng)."
+        "clue": "Trạng thái vật chất không định hình (1 tiếng)."
       },
       {
-        "answer": "BIỂN ĐÔNG",
-        "keyIndex": 6,
-        "clue": "Vùng biển phía Đông Việt Nam (2 tiếng)."
+        "answer": "BẮC BỘ",
+        "keyIndex": 1,
+        "clue": "Vùng địa lý phía trên của Việt Nam (2 tiếng)."
+      },
+      {
+        "answer": "TRĂNG",
+        "keyIndex": 3,
+        "clue": "Vệ tinh đêm của địa cầu (1 tiếng)."
       },
       {
         "answer": "HƯƠNG",
         "keyIndex": 4,
-        "clue": "Mùi thơm (1 tiếng)."
+        "clue": "Mùi thơm dễ chịu (1 tiếng)."
       }
     ]
   },
@@ -1188,52 +1187,52 @@ window.CROSSWORD_PACKS = [
     "title": "Sa Pa",
     "blurb": "9 hàng · sương và ruộng bậc.",
     "keyword": "CAO NGUYÊN",
-    "keywordClue": "Vùng đất cao mát (2 tiếng).",
+    "keywordClue": "Vùng đất nâng lên, khí hậu mát (2 tiếng).",
     "rows": [
       {
         "answer": "CẢNH",
         "keyIndex": 0,
-        "clue": "Quang cảnh nhìn thấy (1 tiếng)."
+        "clue": "Quang đãng nhìn thấy trước mắt (1 tiếng)."
       },
       {
-        "answer": "MARATHON",
+        "answer": "LA",
         "keyIndex": 1,
-        "clue": "Cự ly chạy khoảng 42 km (1 từ)."
+        "clue": "Ghi nốt nhạc; cũng tiếng kêu to (1 tiếng)."
       },
       {
-        "answer": "HẢI ĐẢO",
-        "keyIndex": 5,
-        "clue": "Đảo nằm ngoài khơi (2 tiếng)."
-      },
-      {
-        "answer": "ĐỈNH",
-        "keyIndex": 2,
-        "clue": "Đỉnh cao nhất (1 tiếng)."
-      },
-      {
-        "answer": "ĐỒNG BẰNG",
+        "answer": "TỰ DO",
         "keyIndex": 3,
-        "clue": "Vùng đất bằng phẳng, màu mỡ (2 tiếng)."
+        "clue": "Quyền sống không bị áp bức (2 tiếng)."
       },
       {
-        "answer": "QUẢ",
+        "answer": "ÔNG",
         "keyIndex": 1,
-        "clue": "Phần chín của cây, thường ăn được (1 tiếng)."
+        "clue": "Nam giới lớn tuổi; bên nội trong nhà (1 tiếng)."
       },
       {
-        "answer": "DÂY",
-        "keyIndex": 2,
-        "clue": "Sợi dài dùng buộc (1 tiếng)."
-      },
-      {
-        "answer": "TIÊN",
-        "keyIndex": 2,
-        "clue": "Nhân vật thần thoại (1 tiếng)."
-      },
-      {
-        "answer": "TENNIS",
+        "answer": "NÔNG DÂN",
         "keyIndex": 3,
-        "clue": "Môn vợt quốc tế (1 từ)."
+        "clue": "Người cày cấy trên đồng (2 tiếng)."
+      },
+      {
+        "answer": "CUỘC SỐNG",
+        "keyIndex": 1,
+        "clue": "Đời thường hàng ngày của con người (2 tiếng)."
+      },
+      {
+        "answer": "MÁY",
+        "keyIndex": 2,
+        "clue": "Thiết bị cơ khí hoặc điện (1 tiếng)."
+      },
+      {
+        "answer": "LÊN",
+        "keyIndex": 1,
+        "clue": "Di chuyển từ thấp tới cao (1 tiếng)."
+      },
+      {
+        "answer": "BÓNG RỔ",
+        "keyIndex": 2,
+        "clue": "Môn ném trái tròn vào vòng cao (2 tiếng)."
       }
     ]
   },
@@ -1242,47 +1241,47 @@ window.CROSSWORD_PACKS = [
     "title": "Nha Trang",
     "blurb": "9 hàng · vịnh đẹp.",
     "keyword": "NHA TRANG",
-    "keywordClue": "Thành phố biển Khánh Hòa (2 tiếng).",
+    "keywordClue": "Thành phố duyên hải Nam Trung Bộ (2 tiếng).",
     "rows": [
       {
-        "answer": "MÙA XUÂN",
-        "keyIndex": 6,
-        "clue": "Mùa đầu năm, hoa nở (2 tiếng)."
-      },
-      {
-        "answer": "ÂN TÌNH",
-        "keyIndex": 5,
-        "clue": "Tình cảm gắn bó, biết ơn (2 tiếng)."
-      },
-      {
-        "answer": "HOA",
-        "keyIndex": 2,
-        "clue": "Bông của cây (1 tiếng)."
-      },
-      {
-        "answer": "TỐT",
+        "answer": "NHÀ CỬA",
         "keyIndex": 0,
-        "clue": "Hay, tốt lành (1 tiếng)."
+        "clue": "Công trình để cư trú, sinh hoạt (2 tiếng)."
       },
       {
-        "answer": "KARATE",
-        "keyIndex": 2,
-        "clue": "Võ thuật Nhật Bản (1 từ)."
-      },
-      {
-        "answer": "SEA GAMES",
-        "keyIndex": 2,
-        "clue": "Đại hội thể thao Đông Nam Á (2 từ)."
-      },
-      {
-        "answer": "CUỘC SỐNG",
+        "answer": "GIA ĐÌNH",
         "keyIndex": 6,
-        "clue": "Đời sống hàng ngày của con người (2 tiếng)."
+        "clue": "Tập hợp người thân cùng nhà (2 tiếng)."
       },
       {
-        "answer": "ĐỘNG VẬT",
-        "keyIndex": 3,
-        "clue": "Sinh vật biết di chuyển, không phải thực vật (2 tiếng)."
+        "answer": "TA",
+        "keyIndex": 1,
+        "clue": "Đại từ chỉ chúng mình (1 tiếng)."
+      },
+      {
+        "answer": "TỰ DO",
+        "keyIndex": 0,
+        "clue": "Quyền sống không bị áp bức (2 tiếng)."
+      },
+      {
+        "answer": "RẠN SAN HÔ",
+        "keyIndex": 0,
+        "clue": "Hệ sinh thái dưới khơi dễ tổn thương (3 tiếng)."
+      },
+      {
+        "answer": "PHA",
+        "keyIndex": 2,
+        "clue": "Trộn lẫn các thứ vào nhau (1 tiếng)."
+      },
+      {
+        "answer": "ÔNG",
+        "keyIndex": 1,
+        "clue": "Nam giới lớn tuổi; bên nội trong nhà (1 tiếng)."
+      },
+      {
+        "answer": "GỐC",
+        "keyIndex": 0,
+        "clue": "Phần rễ hoặc nguồn khởi đầu (1 tiếng)."
       }
     ]
   },
@@ -1291,47 +1290,47 @@ window.CROSSWORD_PACKS = [
     "title": "Hải Phòng",
     "blurb": "9 hàng · biển và tàu.",
     "keyword": "HẢI PHÒNG",
-    "keywordClue": "Thành phố cảng phía Bắc (2 tiếng).",
+    "keywordClue": "Đô thị cảng lớn phía Bắc (2 tiếng).",
     "rows": [
       {
-        "answer": "KINH",
-        "keyIndex": 3,
-        "clue": "Sách kinh điển; cũng kinh đô (1 tiếng)."
-      },
-      {
-        "answer": "GIẢI PHÓNG",
-        "keyIndex": 2,
-        "clue": "Hành động đưa vùng đất thoát chiếm đóng (2 tiếng)."
-      },
-      {
-        "answer": "HÊLI",
-        "keyIndex": 3,
-        "clue": "Khí nhẹ, phổ biến trong sao (1 tiếng)."
-      },
-      {
-        "answer": "KIM TỰ THÁP",
-        "keyIndex": 8,
-        "clue": "Công trình đá cổ Ai Cập (3 tiếng)."
-      },
-      {
-        "answer": "CÀ PHÊ",
-        "keyIndex": 3,
-        "clue": "Thức uống từ hạt rang xay (2 tiếng)."
-      },
-      {
-        "answer": "HÒA BÌNH",
+        "answer": "THU",
         "keyIndex": 1,
-        "clue": "Trạng thái không còn chiến tranh (2 tiếng)."
+        "clue": "Khoảng năm lá vàng rơi (1 tiếng)."
       },
       {
-        "answer": "THƯ VIỆN",
-        "keyIndex": 6,
-        "clue": "Nơi lưu trữ và cho mượn sách (2 tiếng)."
+        "answer": "CẢM ƠN",
+        "keyIndex": 1,
+        "clue": "Lời tỏ lòng tri ân (2 tiếng)."
       },
       {
-        "answer": "ĐÀ NẴNG",
-        "keyIndex": 5,
-        "clue": "Thành phố ven biển miền Trung (2 tiếng)."
+        "answer": "GIA ĐÌNH",
+        "keyIndex": 1,
+        "clue": "Tập hợp người thân cùng nhà (2 tiếng)."
+      },
+      {
+        "answer": "PHÁP",
+        "keyIndex": 3,
+        "clue": "Quốc gia châu Âu; cũng hệ luật (1 tiếng)."
+      },
+      {
+        "answer": "KHOA HỌC",
+        "keyIndex": 1,
+        "clue": "Hệ thống tri thức nghiên cứu tự nhiên (2 tiếng)."
+      },
+      {
+        "answer": "HẾT LÒNG",
+        "keyIndex": 4,
+        "clue": "Dốc toàn bộ tâm sức cho việc (2 tiếng)."
+      },
+      {
+        "answer": "NGÂN HÀ",
+        "keyIndex": 3,
+        "clue": "Hệ sao chứa hệ hành tinh của ta (2 tiếng)."
+      },
+      {
+        "answer": "HOÀNG",
+        "keyIndex": 4,
+        "clue": "Thuộc dòng vua chúa; cũng một họ (1 tiếng)."
       }
     ]
   },
@@ -1340,47 +1339,47 @@ window.CROSSWORD_PACKS = [
     "title": "Thanh Hóa",
     "blurb": "9 hàng · biển và đồng.",
     "keyword": "THANH HÓA",
-    "keywordClue": "Tỉnh Bắc Trung Bộ (2 tiếng).",
+    "keywordClue": "Tỉnh Bắc Trung Bộ giáp biển (2 tiếng).",
     "rows": [
       {
-        "answer": "THỦY",
-        "keyIndex": 0,
-        "clue": "Thuộc nước (1 tiếng)."
-      },
-      {
-        "answer": "CHIẾN DỊCH",
-        "keyIndex": 1,
-        "clue": "Cuộc hành quân lớn có mục tiêu (2 tiếng)."
-      },
-      {
-        "answer": "MIỀN NAM",
-        "keyIndex": 5,
-        "clue": "Phần lãnh thổ phía Nam Việt Nam (2 tiếng)."
-      },
-      {
-        "answer": "RẠN SAN HÔ",
-        "keyIndex": 5,
-        "clue": "Hệ sinh thái biển dễ tổn thương (3 tiếng)."
-      },
-      {
-        "answer": "ĐỈNH",
-        "keyIndex": 3,
-        "clue": "Đỉnh cao nhất (1 tiếng)."
-      },
-      {
-        "answer": "THỎ",
-        "keyIndex": 1,
-        "clue": "Động vật tai dài (1 tiếng)."
-      },
-      {
-        "answer": "VĂN HÓA",
-        "keyIndex": 4,
-        "clue": "Toàn bộ giá trị tinh thần của cộng đồng (2 tiếng)."
-      },
-      {
-        "answer": "ĐUA",
+        "answer": "ĐẤT",
         "keyIndex": 2,
-        "clue": "Thi tốc độ (1 tiếng)."
+        "clue": "Phần bề mặt để canh tác, xây dựng (1 tiếng)."
+      },
+      {
+        "answer": "PHONG CẢNH",
+        "keyIndex": 8,
+        "clue": "Quang đãng thiên nhiên đẹp mắt (2 tiếng)."
+      },
+      {
+        "answer": "CỬA SỔ",
+        "keyIndex": 2,
+        "clue": "Ô tường để ánh sáng vào nhà (2 tiếng)."
+      },
+      {
+        "answer": "HẢI QUÂN",
+        "keyIndex": 6,
+        "clue": "Lực lượng vũ trang tác chiến trên mặt nước mặn (2 tiếng)."
+      },
+      {
+        "answer": "GIẢI PHÓNG",
+        "keyIndex": 5,
+        "clue": "Hành động đưa vùng đất thoát chiếm đóng (2 tiếng)."
+      },
+      {
+        "answer": "KHÔNG KHÍ",
+        "keyIndex": 1,
+        "clue": "Hỗn hợp quanh Trái Đất để thở (2 tiếng)."
+      },
+      {
+        "answer": "MÓN",
+        "keyIndex": 1,
+        "clue": "Một mục trong bữa ăn hoặc hạng mục thi (1 tiếng)."
+      },
+      {
+        "answer": "XANH",
+        "keyIndex": 1,
+        "clue": "Màu của lá non và bầu trời quang (1 tiếng)."
       }
     ]
   },
@@ -1389,7 +1388,7 @@ window.CROSSWORD_PACKS = [
     "title": "Quảng Ninh",
     "blurb": "9 hàng · than và biển.",
     "keyword": "QUẢNG NINH",
-    "keywordClue": "Tỉnh có vịnh Hạ Long (2 tiếng).",
+    "keywordClue": "Tỉnh Đông Bắc gắn di sản vịnh đá (2 tiếng).",
     "rows": [
       {
         "answer": "QUÂN",
@@ -1399,7 +1398,7 @@ window.CROSSWORD_PACKS = [
       {
         "answer": "TÀU",
         "keyIndex": 2,
-        "clue": "Phương tiện đi trên nước (1 tiếng)."
+        "clue": "Phương tiện lớn đi trên mặt nước (1 tiếng)."
       },
       {
         "answer": "QUẢ",
@@ -1407,34 +1406,34 @@ window.CROSSWORD_PACKS = [
         "clue": "Phần chín của cây, thường ăn được (1 tiếng)."
       },
       {
-        "answer": "TRĂNG",
-        "keyIndex": 3,
-        "clue": "Vệ tinh của Trái Đất (1 tiếng)."
+        "answer": "NĂNG LƯỢNG",
+        "keyIndex": 2,
+        "clue": "Phẩm chất sinh công để chạy máy móc (2 tiếng)."
       },
       {
-        "answer": "NGỌC",
-        "keyIndex": 1,
-        "clue": "Đá quý (1 tiếng)."
+        "answer": "NÚI RỪNG",
+        "keyIndex": 6,
+        "clue": "Địa hình cao và khu cây cối rậm (2 tiếng)."
       },
       {
         "answer": "NGÂN HÀ",
         "keyIndex": 3,
-        "clue": "Hệ sao chứa Hệ Mặt Trời (2 tiếng)."
+        "clue": "Hệ sao chứa hệ hành tinh của ta (2 tiếng)."
       },
       {
-        "answer": "BIA HƠI",
+        "answer": "PIN",
         "keyIndex": 1,
-        "clue": "Bia tươi bán theo lít (2 tiếng)."
+        "clue": "Nguồn điện nhỏ bỏ túi (1 tiếng)."
       },
       {
-        "answer": "ĐẤT NƯỚC",
+        "answer": "CỘNG",
+        "keyIndex": 2,
+        "clue": "Phép tính ghép thêm số vào nhau (1 tiếng)."
+      },
+      {
+        "answer": "CẢNH",
         "keyIndex": 3,
-        "clue": "Quốc gia, non sông gấm vóc (2 tiếng)."
-      },
-      {
-        "answer": "HỦ TIẾU",
-        "keyIndex": 0,
-        "clue": "Món nước miền Nam, sợi trong (2 tiếng)."
+        "clue": "Quang đãng nhìn thấy trước mắt (1 tiếng)."
       }
     ]
   },
@@ -1443,47 +1442,47 @@ window.CROSSWORD_PACKS = [
     "title": "Điện Biên",
     "blurb": "9 hàng · lịch sử.",
     "keyword": "ĐIỆN BIÊN",
-    "keywordClue": "Tỉnh gắn chiến thắng 1954 (2 tiếng).",
+    "keywordClue": "Tỉnh gắn chiến thắng lịch sử 1954 (2 tiếng).",
     "rows": [
       {
         "answer": "ĐỈNH",
         "keyIndex": 0,
-        "clue": "Đỉnh cao nhất (1 tiếng)."
+        "clue": "Điểm cao nhất của ngọn núi (1 tiếng)."
       },
       {
-        "answer": "BIỂN",
-        "keyIndex": 1,
-        "clue": "Khối nước mặn lớn (1 tiếng)."
+        "answer": "HỦ TIẾU",
+        "keyIndex": 3,
+        "clue": "Món nước miền Nam, sợi trong (2 tiếng)."
       },
       {
         "answer": "THƯ VIỆN",
         "keyIndex": 5,
-        "clue": "Nơi lưu trữ và cho mượn sách (2 tiếng)."
+        "clue": "Nơi lưu trữ và cho mượn ấn phẩm (2 tiếng)."
       },
       {
-        "answer": "DÂN TỘC",
+        "answer": "NỀN",
         "keyIndex": 2,
-        "clue": "Cộng đồng người cùng nguồn gốc văn hóa (2 tiếng)."
+        "clue": "Phần đế bên dưới công trình (1 tiếng)."
       },
       {
-        "answer": "ĐỒNG BẰNG",
-        "keyIndex": 4,
-        "clue": "Vùng đất bằng phẳng, màu mỡ (2 tiếng)."
-      },
-      {
-        "answer": "ĐẠI",
-        "keyIndex": 2,
-        "clue": "Lớn, to (1 tiếng)."
-      },
-      {
-        "answer": "YÊU",
-        "keyIndex": 1,
-        "clue": "Tình cảm thương mến sâu sắc (1 tiếng)."
-      },
-      {
-        "answer": "NỘM",
+        "answer": "BIA HƠI",
         "keyIndex": 0,
-        "clue": "Món rau/trái trộn chua ngọt (1 tiếng)."
+        "clue": "Đồ uống tươi bán theo lít vỉa hè (2 tiếng)."
+      },
+      {
+        "answer": "NÚI",
+        "keyIndex": 2,
+        "clue": "Địa hình cao nhô lên trời (1 tiếng)."
+      },
+      {
+        "answer": "HÊLI",
+        "keyIndex": 1,
+        "clue": "Khí nhẹ, phổ biến trong lòng sao (1 tiếng)."
+      },
+      {
+        "answer": "HẠN HÁN",
+        "keyIndex": 2,
+        "clue": "Tình trạng thiếu mưa kéo dài (2 tiếng)."
       }
     ]
   },
@@ -1492,52 +1491,52 @@ window.CROSSWORD_PACKS = [
     "title": "Kiên Giang",
     "blurb": "9 hàng · đảo và biển.",
     "keyword": "KIÊN GIANG",
-    "keywordClue": "Tỉnh miền Tây Nam Bộ (2 tiếng).",
+    "keywordClue": "Tỉnh cực Tây Nam, nhiều đảo (2 tiếng).",
     "rows": [
       {
         "answer": "KIÊN GIANG",
         "keyIndex": 0,
-        "clue": "Tỉnh miền Tây Nam Bộ (2 tiếng)."
+        "clue": "Tỉnh cực Tây Nam, nhiều đảo (2 tiếng)."
       },
       {
-        "answer": "BIỂN",
+        "answer": "HỒI KÝ",
+        "keyIndex": 2,
+        "clue": "Tác phẩm kể lại đời mình (2 tiếng)."
+      },
+      {
+        "answer": "YÊN",
         "keyIndex": 1,
-        "clue": "Khối nước mặn lớn (1 tiếng)."
+        "clue": "Trạng thái ổn; cũng đồ ngồi trên ngựa (1 tiếng)."
       },
       {
-        "answer": "THÊM",
+        "answer": "BẢN ĐỒ",
         "keyIndex": 2,
-        "clue": "Bổ sung thêm (1 tiếng)."
+        "clue": "Tờ vẽ vị trí sông núi, đường sá (2 tiếng)."
       },
       {
-        "answer": "NA",
-        "keyIndex": 0,
-        "clue": "Quả na (1 tiếng)."
-      },
-      {
-        "answer": "TRƯỜNG HỌC",
-        "keyIndex": 5,
-        "clue": "Cơ sở giáo dục (2 tiếng)."
-      },
-      {
-        "answer": "NƠI",
-        "keyIndex": 2,
-        "clue": "Chỗ, địa điểm (1 tiếng)."
-      },
-      {
-        "answer": "CA",
-        "keyIndex": 1,
-        "clue": "Bài hát; cũng đơn vị đo (1 tiếng)."
-      },
-      {
-        "answer": "NẾN",
-        "keyIndex": 2,
-        "clue": "Que sáp cháy cho ánh sáng (1 tiếng)."
-      },
-      {
-        "answer": "LÀNG XÃ",
+        "answer": "HÙNG",
         "keyIndex": 3,
-        "clue": "Cộng đồng nông thôn Việt (2 tiếng)."
+        "clue": "Oai phong, mạnh mẽ như bậc dũng tướng (1 tiếng)."
+      },
+      {
+        "answer": "HÀNH TINH",
+        "keyIndex": 5,
+        "clue": "Thiên thể quay quanh một ngôi sao (2 tiếng)."
+      },
+      {
+        "answer": "XA",
+        "keyIndex": 1,
+        "clue": "Cách một khoảng lớn (1 tiếng)."
+      },
+      {
+        "answer": "LÍNH",
+        "keyIndex": 2,
+        "clue": "Người trong quân ngũ (1 tiếng)."
+      },
+      {
+        "answer": "ĐỒNG BẰNG",
+        "keyIndex": 3,
+        "clue": "Vùng đất phẳng, màu mỡ phù sa (2 tiếng)."
       }
     ]
   },
@@ -1546,47 +1545,47 @@ window.CROSSWORD_PACKS = [
     "title": "Bình Định",
     "blurb": "9 hàng · võ và biển.",
     "keyword": "BÌNH ĐỊNH",
-    "keywordClue": "Tỉnh miền Trung (2 tiếng).",
+    "keywordClue": "Tỉnh miền Trung nổi tiếng võ cổ truyền (2 tiếng).",
     "rows": [
       {
-        "answer": "BẾP",
+        "answer": "BÀN TAY",
         "keyIndex": 0,
-        "clue": "Nơi nấu nướng trong nhà (1 tiếng)."
+        "clue": "Phần cuối chi trên, năm ngón (2 tiếng)."
       },
       {
-        "answer": "GIA ĐÌNH",
+        "answer": "BAO BÌ",
         "keyIndex": 4,
-        "clue": "Tập hợp người thân cùng sống (2 tiếng)."
+        "clue": "Vật đóng gói hàng, dễ thành rác (2 tiếng)."
       },
       {
-        "answer": "NGÂN HÀ",
+        "answer": "NÚI",
         "keyIndex": 0,
-        "clue": "Hệ sao chứa Hệ Mặt Trời (2 tiếng)."
+        "clue": "Địa hình cao nhô lên trời (1 tiếng)."
       },
       {
-        "answer": "THU",
-        "keyIndex": 1,
-        "clue": "Mùa thu (1 tiếng)."
+        "answer": "HÀNH TINH",
+        "keyIndex": 7,
+        "clue": "Thiên thể quay quanh một ngôi sao (2 tiếng)."
       },
       {
-        "answer": "BÓNG ĐÁ",
-        "keyIndex": 4,
-        "clue": "Môn thể thao đá bóng vào lưới (2 tiếng)."
-      },
-      {
-        "answer": "CHỦ TỊCH",
-        "keyIndex": 4,
-        "clue": "Người đứng đầu một tổ chức (2 tiếng)."
-      },
-      {
-        "answer": "NGƯỜI",
+        "answer": "ĐOÀN",
         "keyIndex": 0,
-        "clue": "Sinh vật loài người (1 tiếng)."
+        "clue": "Nhóm người cùng chung mục đích (1 tiếng)."
       },
       {
         "answer": "DU LỊCH",
-        "keyIndex": 5,
-        "clue": "Đi thăm thú nhiều nơi để nghỉ ngơi (2 tiếng)."
+        "keyIndex": 3,
+        "clue": "Đi thăm thú nhiều nơi để nghỉ (2 tiếng)."
+      },
+      {
+        "answer": "XANH",
+        "keyIndex": 2,
+        "clue": "Màu của lá non và bầu trời quang (1 tiếng)."
+      },
+      {
+        "answer": "KHOA HỌC",
+        "keyIndex": 1,
+        "clue": "Hệ thống tri thức nghiên cứu tự nhiên (2 tiếng)."
       }
     ]
   },
@@ -1595,47 +1594,47 @@ window.CROSSWORD_PACKS = [
     "title": "Khánh Hòa",
     "blurb": "9 hàng · vịnh và đảo.",
     "keyword": "KHÁNH HÒA",
-    "keywordClue": "Tỉnh duyên hải Nam Trung (2 tiếng).",
+    "keywordClue": "Tỉnh duyên hải Nam Trung Bộ (2 tiếng).",
     "rows": [
       {
         "answer": "KIÊN GIANG",
         "keyIndex": 0,
-        "clue": "Tỉnh miền Tây Nam Bộ (2 tiếng)."
+        "clue": "Tỉnh cực Tây Nam, nhiều đảo (2 tiếng)."
       },
       {
-        "answer": "ÂM NHẠC",
+        "answer": "GIẢI PHÓNG",
+        "keyIndex": 5,
+        "clue": "Hành động đưa vùng đất thoát chiếm đóng (2 tiếng)."
+      },
+      {
+        "answer": "GIÁO DỤC",
+        "keyIndex": 2,
+        "clue": "Hoạt động dạy và học ở trường (2 tiếng)."
+      },
+      {
+        "answer": "MIỀN NAM",
         "keyIndex": 3,
-        "clue": "Nghệ thuật giai điệu và nhịp (2 tiếng)."
+        "clue": "Phần lãnh thổ phía dưới của Tổ quốc (2 tiếng)."
       },
       {
-        "answer": "BÀI HÁT",
-        "keyIndex": 4,
-        "clue": "Tác phẩm thanh nhạc (2 tiếng)."
+        "answer": "HÀNH TINH",
+        "keyIndex": 3,
+        "clue": "Thiên thể quay quanh một ngôi sao (2 tiếng)."
       },
       {
-        "answer": "BÓNG ĐÁ",
+        "answer": "ÍCH",
         "keyIndex": 2,
-        "clue": "Môn thể thao đá bóng vào lưới (2 tiếng)."
+        "clue": "Lợi mang lại cho ai đó (1 tiếng)."
       },
       {
-        "answer": "PHA",
+        "answer": "HÒA BÌNH",
         "keyIndex": 1,
-        "clue": "Trộn lẫn (1 tiếng)."
+        "clue": "Trạng thái không còn chiến tranh (2 tiếng)."
       },
       {
-        "answer": "NHÀ CỬA",
+        "answer": "TA",
         "keyIndex": 1,
-        "clue": "Công trình để ở (2 tiếng)."
-      },
-      {
-        "answer": "DÒNG SÔNG",
-        "keyIndex": 1,
-        "clue": "Luồng nước chảy dài trên đất (2 tiếng)."
-      },
-      {
-        "answer": "HOA",
-        "keyIndex": 2,
-        "clue": "Bông của cây (1 tiếng)."
+        "clue": "Đại từ chỉ chúng mình (1 tiếng)."
       }
     ]
   },
@@ -1644,52 +1643,52 @@ window.CROSSWORD_PACKS = [
     "title": "Bình Dương",
     "blurb": "10 hàng · nhà máy.",
     "keyword": "BÌNH DƯƠNG",
-    "keywordClue": "Tỉnh công nghiệp phía Nam (2 tiếng).",
+    "keywordClue": "Tỉnh công nghiệp sát đô thị phía Nam (2 tiếng).",
     "rows": [
       {
-        "answer": "BAN",
+        "answer": "BẢO",
         "keyIndex": 0,
-        "clue": "Nhóm người cùng nhiệm vụ (1 tiếng)."
+        "clue": "Giữ gìn cho khỏi mất, hỏng (1 tiếng)."
       },
       {
-        "answer": "HÒA BÌNH",
-        "keyIndex": 4,
-        "clue": "Trạng thái không còn chiến tranh (2 tiếng)."
+        "answer": "HÌNH",
+        "keyIndex": 1,
+        "clue": "Dạng bề ngoài của một vật (1 tiếng)."
       },
       {
-        "answer": "ĐỒNG HỒ",
+        "answer": "NAM",
+        "keyIndex": 0,
+        "clue": "Phương đối diện hướng Bắc (1 tiếng)."
+      },
+      {
+        "answer": "HẢI ĐẢO",
+        "keyIndex": 0,
+        "clue": "Đất nổi nằm ngoài khơi (2 tiếng)."
+      },
+      {
+        "answer": "DA",
+        "keyIndex": 0,
+        "clue": "Lớp ngoài bao bọc cơ thể (1 tiếng)."
+      },
+      {
+        "answer": "TRƯỜNG HỌC",
         "keyIndex": 2,
-        "clue": "Dụng cụ đo thời gian (2 tiếng)."
+        "clue": "Cơ sở giáo dục phổ thông (2 tiếng)."
       },
       {
-        "answer": "HỌC SINH",
-        "keyIndex": 6,
-        "clue": "Người đang học ở trường phổ thông (2 tiếng)."
+        "answer": "ƠN",
+        "keyIndex": 0,
+        "clue": "Công lao được ghi nhận (1 tiếng)."
       },
       {
-        "answer": "ĐẠI DƯƠNG",
-        "keyIndex": 3,
-        "clue": "Khối nước mặn rất rộng lớn (2 tiếng)."
+        "answer": "ĐÀ NẴNG",
+        "keyIndex": 2,
+        "clue": "Thành phố ven khơi miền Trung (2 tiếng)."
       },
       {
-        "answer": "NƯỚC",
+        "answer": "NGÃ",
         "keyIndex": 1,
-        "clue": "Chất lỏng thiết yếu; cũng quốc gia (1 tiếng)."
-      },
-      {
-        "answer": "CẢM ƠN",
-        "keyIndex": 3,
-        "clue": "Lời tỏ lòng biết ơn (2 tiếng)."
-      },
-      {
-        "answer": "MIỀN NAM",
-        "keyIndex": 4,
-        "clue": "Phần lãnh thổ phía Nam Việt Nam (2 tiếng)."
-      },
-      {
-        "answer": "NGÀY",
-        "keyIndex": 1,
-        "clue": "Khoảng 24 giờ (1 tiếng)."
+        "clue": "Té xuống vì mất thăng bằng (1 tiếng)."
       }
     ]
   },
@@ -1698,52 +1697,52 @@ window.CROSSWORD_PACKS = [
     "title": "Tiền Giang",
     "blurb": "9 hàng · vườn cây.",
     "keyword": "TIỀN GIANG",
-    "keywordClue": "Tỉnh Đồng bằng sông Cửu Long (2 tiếng).",
+    "keywordClue": "Tỉnh đồng bằng sông Cửu Long (2 tiếng).",
     "rows": [
       {
-        "answer": "ÂN TÌNH",
-        "keyIndex": 2,
-        "clue": "Tình cảm gắn bó, biết ơn (2 tiếng)."
+        "answer": "TINH VÂN",
+        "keyIndex": 0,
+        "clue": "Đám khí bụi phát sáng trên trời (2 tiếng)."
       },
       {
-        "answer": "PIN",
-        "keyIndex": 1,
-        "clue": "Nguồn điện nhỏ (1 tiếng)."
-      },
-      {
-        "answer": "MIỀN",
-        "keyIndex": 2,
-        "clue": "Vùng địa lý lớn (1 tiếng)."
-      },
-      {
-        "answer": "XĂNG",
-        "keyIndex": 2,
-        "clue": "Nhiên liệu lỏng cho xe (1 tiếng)."
-      },
-      {
-        "answer": "SEA GAMES",
+        "answer": "TRÁI ĐẤT",
         "keyIndex": 3,
-        "clue": "Đại hội thể thao Đông Nam Á (2 từ)."
+        "clue": "Hành tinh chúng ta đang ở (2 tiếng)."
       },
       {
-        "answer": "HẢI QUÂN",
-        "keyIndex": 2,
-        "clue": "Lực lượng quân sự trên biển (2 tiếng)."
+        "answer": "NỀN",
+        "keyIndex": 1,
+        "clue": "Phần đế bên dưới công trình (1 tiếng)."
       },
       {
-        "answer": "ĐUA",
-        "keyIndex": 2,
-        "clue": "Thi tốc độ (1 tiếng)."
-      },
-      {
-        "answer": "MÁY TÍNH",
+        "answer": "GHI BÀN",
         "keyIndex": 5,
-        "clue": "Thiết bị xử lý thông tin (2 tiếng)."
+        "clue": "Đưa trái tròn vào lưới đối phương (2 tiếng)."
       },
       {
-        "answer": "PHONG CẢNH",
-        "keyIndex": 4,
-        "clue": "Quang cảnh thiên nhiên đẹp (2 tiếng)."
+        "answer": "CÔNG NGHỆ",
+        "keyIndex": 5,
+        "clue": "Ứng dụng khoa học vào đời sống (2 tiếng)."
+      },
+      {
+        "answer": "GIÓ",
+        "keyIndex": 1,
+        "clue": "Không khí chuyển động (1 tiếng)."
+      },
+      {
+        "answer": "CỬA SỔ",
+        "keyIndex": 2,
+        "clue": "Ô tường để ánh sáng vào nhà (2 tiếng)."
+      },
+      {
+        "answer": "BÓNG ĐÁ",
+        "keyIndex": 2,
+        "clue": "Môn đưa trái tròn vào lưới đối phương (2 tiếng)."
+      },
+      {
+        "answer": "TRƯỜNG",
+        "keyIndex": 5,
+        "clue": "Nơi dạy và học tập trung (1 tiếng)."
       }
     ]
   },
@@ -1752,47 +1751,47 @@ window.CROSSWORD_PACKS = [
     "title": "Đồng Tháp",
     "blurb": "9 hàng · sen hồng.",
     "keyword": "ĐỒNG THÁP",
-    "keywordClue": "Tỉnh có Tràm Chim (2 tiếng).",
+    "keywordClue": "Tỉnh miền Tây nhiều đầm sen (2 tiếng).",
     "rows": [
       {
         "answer": "HẢI ĐẢO",
         "keyIndex": 3,
-        "clue": "Đảo nằm ngoài khơi (2 tiếng)."
+        "clue": "Đất nổi nằm ngoài khơi (2 tiếng)."
       },
       {
         "answer": "BẢN ĐỒ",
         "keyIndex": 4,
-        "clue": "Hình vẽ địa lý các vùng đất (2 tiếng)."
+        "clue": "Tờ vẽ vị trí sông núi, đường sá (2 tiếng)."
       },
       {
-        "answer": "NĂNG LƯỢNG",
-        "keyIndex": 2,
-        "clue": "Khả năng sinh công (2 tiếng)."
-      },
-      {
-        "answer": "ĐỒNG BẰNG",
-        "keyIndex": 3,
-        "clue": "Vùng đất bằng phẳng, màu mỡ (2 tiếng)."
-      },
-      {
-        "answer": "KIM TỰ THÁP",
-        "keyIndex": 5,
-        "clue": "Công trình đá cổ Ai Cập (3 tiếng)."
-      },
-      {
-        "answer": "HỌC SINH",
+        "answer": "NGƯỜI",
         "keyIndex": 0,
-        "clue": "Người đang học ở trường phổ thông (2 tiếng)."
+        "clue": "Sinh vật loài Homo sapiens (1 tiếng)."
       },
       {
-        "answer": "BÀI HÁT",
-        "keyIndex": 4,
-        "clue": "Tác phẩm thanh nhạc (2 tiếng)."
+        "answer": "XĂNG",
+        "keyIndex": 3,
+        "clue": "Nhiên liệu lỏng chạy xe máy, ôtô (1 tiếng)."
       },
       {
-        "answer": "DÉP",
-        "keyIndex": 2,
-        "clue": "Đồ mang ở chân (1 tiếng)."
+        "answer": "TRỐNG",
+        "keyIndex": 0,
+        "clue": "Nhạc cụ gõ, mặt da căng (1 tiếng)."
+      },
+      {
+        "answer": "HỌC",
+        "keyIndex": 0,
+        "clue": "Tiếp thu kiến thức (1 tiếng)."
+      },
+      {
+        "answer": "BÁO CHÍ",
+        "keyIndex": 1,
+        "clue": "Ngành đưa tin in ấn và số (2 tiếng)."
+      },
+      {
+        "answer": "ÉP",
+        "keyIndex": 1,
+        "clue": "Dùng lực để nén chặt lại (1 tiếng)."
       }
     ]
   },
@@ -1801,47 +1800,47 @@ window.CROSSWORD_PACKS = [
     "title": "Hậu Giang",
     "blurb": "9 hàng · kênh rạch.",
     "keyword": "HẬU GIANG",
-    "keywordClue": "Tỉnh miền Tây (2 tiếng).",
+    "keywordClue": "Tỉnh miền Tây xen kênh rạch (2 tiếng).",
     "rows": [
       {
-        "answer": "HẠN HÁN",
-        "keyIndex": 0,
-        "clue": "Tình trạng thiếu mưa kéo dài (2 tiếng)."
+        "answer": "DU LỊCH",
+        "keyIndex": 5,
+        "clue": "Đi thăm thú nhiều nơi để nghỉ (2 tiếng)."
       },
       {
         "answer": "ĐỘNG VẬT",
         "keyIndex": 5,
-        "clue": "Sinh vật biết di chuyển, không phải thực vật (2 tiếng)."
+        "clue": "Loài sống biết đi, không phải cây cối (2 tiếng)."
       },
       {
         "answer": "CUỘC SỐNG",
         "keyIndex": 1,
-        "clue": "Đời sống hàng ngày của con người (2 tiếng)."
+        "clue": "Đời thường hàng ngày của con người (2 tiếng)."
       },
       {
-        "answer": "LƯƠNG",
-        "keyIndex": 4,
-        "clue": "Tiền công nhận được (1 tiếng)."
+        "answer": "GA",
+        "keyIndex": 0,
+        "clue": "Nơi tàu dừng; cũng nhiên liệu đốt (1 tiếng)."
       },
       {
-        "answer": "PIN",
+        "answer": "NƠI",
+        "keyIndex": 2,
+        "clue": "Chỗ, địa điểm cụ thể (1 tiếng)."
+      },
+      {
+        "answer": "DANH NHÂN",
         "keyIndex": 1,
-        "clue": "Nguồn điện nhỏ (1 tiếng)."
+        "clue": "Người nổi tiếng vì công lao (2 tiếng)."
       },
       {
-        "answer": "SA",
-        "keyIndex": 1,
-        "clue": "Rơi xuống (1 tiếng)."
+        "answer": "HÀNH TINH",
+        "keyIndex": 2,
+        "clue": "Thiên thể quay quanh một ngôi sao (2 tiếng)."
       },
       {
-        "answer": "CHÚC MỪNG",
-        "keyIndex": 6,
-        "clue": "Lời tỏ niềm vui với ai đó (2 tiếng)."
-      },
-      {
-        "answer": "KHÔNG KHÍ",
-        "keyIndex": 4,
-        "clue": "Hỗn hợp khí quanh Trái Đất (2 tiếng)."
+        "answer": "BIỂN ĐÔNG",
+        "keyIndex": 7,
+        "clue": "Vùng nước mặn phía mặt trời mọc của Tổ quốc (2 tiếng)."
       }
     ]
   },
@@ -1850,47 +1849,47 @@ window.CROSSWORD_PACKS = [
     "title": "Sóc Trăng",
     "blurb": "8 hàng · chùa Dơi.",
     "keyword": "SÓC TRĂNG",
-    "keywordClue": "Tỉnh miền Tây (2 tiếng).",
+    "keywordClue": "Tỉnh miền Tây nhiều ngôi chùa Khmer (2 tiếng).",
     "rows": [
       {
-        "answer": "LỊCH SỬ",
-        "keyIndex": 4,
-        "clue": "Quá khứ của dân tộc, nhân loại (2 tiếng)."
+        "answer": "SẮC",
+        "keyIndex": 0,
+        "clue": "Màu của sự vật (1 tiếng)."
       },
       {
-        "answer": "MÓN",
+        "answer": "NÓI",
         "keyIndex": 1,
-        "clue": "Một bộ môn hoặc món ăn (1 tiếng)."
+        "clue": "Phát âm thành lời để giao tiếp (1 tiếng)."
       },
       {
-        "answer": "CÁT",
+        "answer": "CHIẾN DỊCH",
         "keyIndex": 0,
-        "clue": "Hạt khoáng nhỏ ở bãi biển (1 tiếng)."
+        "clue": "Cuộc hành quân lớn có mục tiêu (2 tiếng)."
       },
       {
-        "answer": "TRẺ",
+        "answer": "HẾT",
+        "keyIndex": 2,
+        "clue": "Không còn nữa (1 tiếng)."
+      },
+      {
+        "answer": "RỪNG",
         "keyIndex": 0,
-        "clue": "Người còn nhỏ tuổi (1 tiếng)."
-      },
-      {
-        "answer": "MẶT TRỜI",
-        "keyIndex": 4,
-        "clue": "Ngôi sao trung tâm Hệ Mặt Trời (2 tiếng)."
+        "clue": "Khu đất rộng nhiều cây lớn (1 tiếng)."
       },
       {
         "answer": "TRĂNG",
         "keyIndex": 2,
-        "clue": "Vệ tinh của Trái Đất (1 tiếng)."
+        "clue": "Vệ tinh đêm của địa cầu (1 tiếng)."
       },
       {
-        "answer": "RỘNG",
+        "answer": "HÀNH TINH",
         "keyIndex": 2,
-        "clue": "Có bề ngang lớn (1 tiếng)."
+        "clue": "Thiên thể quay quanh một ngôi sao (2 tiếng)."
       },
       {
-        "answer": "KHÔNG KHÍ",
+        "answer": "SƯƠNG",
         "keyIndex": 4,
-        "clue": "Hỗn hợp khí quanh Trái Đất (2 tiếng)."
+        "clue": "Hạt nước nhỏ đọng ban sớm (1 tiếng)."
       }
     ]
   },
@@ -1899,12 +1898,12 @@ window.CROSSWORD_PACKS = [
     "title": "Bình Phước",
     "blurb": "10 hàng · điều và hồ tiêu.",
     "keyword": "BÌNH PHƯỚC",
-    "keywordClue": "Tỉnh Đông Nam Bộ (2 tiếng).",
+    "keywordClue": "Tỉnh Đông Nam Bộ nhiều hồ tiêu, điều (2 tiếng).",
     "rows": [
       {
-        "answer": "BÃI BIỂN",
-        "keyIndex": 0,
-        "clue": "Dải cát ven biển để nghỉ mát (2 tiếng)."
+        "answer": "ĐI BỘ",
+        "keyIndex": 2,
+        "clue": "Chu du chỉ bằng đôi chân (2 tiếng)."
       },
       {
         "answer": "HÒA BÌNH",
@@ -1912,39 +1911,39 @@ window.CROSSWORD_PACKS = [
         "clue": "Trạng thái không còn chiến tranh (2 tiếng)."
       },
       {
-        "answer": "NÉT",
-        "keyIndex": 0,
-        "clue": "Đường vẽ hoặc nét chữ (1 tiếng)."
-      },
-      {
-        "answer": "VĂN HỌC",
+        "answer": "TOÁN",
         "keyIndex": 3,
-        "clue": "Nghệ thuật dùng ngôn từ (2 tiếng)."
+        "clue": "Môn học về số và phép tính (1 tiếng)."
       },
       {
-        "answer": "PHÉP",
+        "answer": "KINH",
         "keyIndex": 3,
-        "clue": "Quyền được làm (1 tiếng)."
+        "clue": "Sách cổ thiêng; cũng chỉ đô thành (1 tiếng)."
       },
       {
-        "answer": "PHA",
+        "answer": "PHÁP",
+        "keyIndex": 3,
+        "clue": "Quốc gia châu Âu; cũng hệ luật (1 tiếng)."
+      },
+      {
+        "answer": "DU LỊCH",
+        "keyIndex": 5,
+        "clue": "Đi thăm thú nhiều nơi để nghỉ (2 tiếng)."
+      },
+      {
+        "answer": "NƯỚC MẮM",
         "keyIndex": 1,
-        "clue": "Trộn lẫn (1 tiếng)."
+        "clue": "Gia vị lên men từ cá và muối (2 tiếng)."
       },
       {
-        "answer": "ƯỚC",
+        "answer": "ĐẤT NƯỚC",
+        "keyIndex": 5,
+        "clue": "Quốc gia, non sông gấm vóc (2 tiếng)."
+      },
+      {
+        "answer": "CHA",
         "keyIndex": 0,
-        "clue": "Mong muốn (1 tiếng)."
-      },
-      {
-        "answer": "NHỚ",
-        "keyIndex": 2,
-        "clue": "Ghi trong trí nhớ (1 tiếng)."
-      },
-      {
-        "answer": "CỎ",
-        "keyIndex": 0,
-        "clue": "Thực vật thân thảo thấp (1 tiếng)."
+        "clue": "Người bố sinh thành (1 tiếng)."
       }
     ]
   },
@@ -1953,52 +1952,52 @@ window.CROSSWORD_PACKS = [
     "title": "Ninh Thuận",
     "blurb": "10 hàng · nho và gió.",
     "keyword": "NINH THUẬN",
-    "keywordClue": "Tỉnh duyên hải khô hạn (2 tiếng).",
+    "keywordClue": "Tỉnh duyên hải khí hậu khô hạn (2 tiếng).",
     "rows": [
       {
-        "answer": "ĐÈN LỒNG",
-        "keyIndex": 5,
-        "clue": "Đồ trang trí ánh sáng ngày Tết Trung thu (2 tiếng)."
+        "answer": "TRĂNG",
+        "keyIndex": 3,
+        "clue": "Vệ tinh đêm của địa cầu (1 tiếng)."
       },
       {
-        "answer": "MIỀN NAM",
-        "keyIndex": 1,
-        "clue": "Phần lãnh thổ phía Nam Việt Nam (2 tiếng)."
+        "answer": "THƯ VIỆN",
+        "keyIndex": 4,
+        "clue": "Nơi lưu trữ và cho mượn ấn phẩm (2 tiếng)."
       },
       {
-        "answer": "DANH NHÂN",
+        "answer": "HỒ CHÍ MINH",
         "keyIndex": 7,
-        "clue": "Người nổi tiếng vì công lao (2 tiếng)."
+        "clue": "Lãnh tụ cách mạng Việt Nam (3 tiếng)."
       },
       {
-        "answer": "RẠN SAN HÔ",
-        "keyIndex": 6,
-        "clue": "Hệ sinh thái biển dễ tổn thương (3 tiếng)."
+        "answer": "CHÁY",
+        "keyIndex": 1,
+        "clue": "Ngọn lửa đang thiêu đốt (1 tiếng)."
       },
       {
-        "answer": "THU",
-        "keyIndex": 0,
-        "clue": "Mùa thu (1 tiếng)."
-      },
-      {
-        "answer": "HÀNH TINH",
-        "keyIndex": 0,
-        "clue": "Thiên thể quay quanh một ngôi sao (2 tiếng)."
-      },
-      {
-        "answer": "CẦU",
+        "answer": "MẶT",
         "keyIndex": 2,
-        "clue": "Công trình bắc qua sông (1 tiếng)."
+        "clue": "Phía trước đầu; cũng bề ngoài (1 tiếng)."
+      },
+      {
+        "answer": "HẸN",
+        "keyIndex": 0,
+        "clue": "Ước trước sẽ gặp nhau (1 tiếng)."
+      },
+      {
+        "answer": "QUA",
+        "keyIndex": 1,
+        "clue": "Đi ngang từ bên này sang bên kia (1 tiếng)."
       },
       {
         "answer": "ĐỘNG VẬT",
         "keyIndex": 5,
-        "clue": "Sinh vật biết di chuyển, không phải thực vật (2 tiếng)."
+        "clue": "Loài sống biết đi, không phải cây cối (2 tiếng)."
       },
       {
-        "answer": "NGƯỜI",
-        "keyIndex": 0,
-        "clue": "Sinh vật loài người (1 tiếng)."
+        "answer": "MẶT TRĂNG",
+        "keyIndex": 6,
+        "clue": "Vệ tinh tự nhiên của địa cầu (2 tiếng)."
       }
     ]
   },
@@ -2007,52 +2006,52 @@ window.CROSSWORD_PACKS = [
     "title": "Bình Thuận",
     "blurb": "10 hàng · cát và biển.",
     "keyword": "BÌNH THUẬN",
-    "keywordClue": "Tỉnh có Mũi Né (2 tiếng).",
+    "keywordClue": "Tỉnh duyên hải nổi tiếng đồi cát (2 tiếng).",
     "rows": [
       {
-        "answer": "GHI BÀN",
-        "keyIndex": 3,
-        "clue": "Đưa bóng vào lưới đối phương (2 tiếng)."
+        "answer": "BÃI BIỂN",
+        "keyIndex": 0,
+        "clue": "Dải cát ven khơi để nghỉ mát (2 tiếng)."
       },
       {
         "answer": "HÌNH",
         "keyIndex": 1,
-        "clue": "Dạng bề ngoài của vật (1 tiếng)."
+        "clue": "Dạng bề ngoài của một vật (1 tiếng)."
       },
       {
-        "answer": "TRƯỜNG",
-        "keyIndex": 4,
-        "clue": "Nơi dạy và học (1 tiếng)."
-      },
-      {
-        "answer": "CHIẾN DỊCH",
-        "keyIndex": 8,
-        "clue": "Cuộc hành quân lớn có mục tiêu (2 tiếng)."
-      },
-      {
-        "answer": "TRẺ",
+        "answer": "NGỦ",
         "keyIndex": 0,
-        "clue": "Người còn nhỏ tuổi (1 tiếng)."
+        "clue": "Trạng thái nghỉ với mắt nhắm (1 tiếng)."
       },
       {
-        "answer": "HẾT LÒNG",
-        "keyIndex": 0,
-        "clue": "Dốc toàn bộ tâm sức (2 tiếng)."
-      },
-      {
-        "answer": "QUẠT",
+        "answer": "NHÀ CỬA",
         "keyIndex": 1,
-        "clue": "Đồ tạo gió (1 tiếng)."
+        "clue": "Công trình để cư trú, sinh hoạt (2 tiếng)."
+      },
+      {
+        "answer": "THƯ VIỆN",
+        "keyIndex": 0,
+        "clue": "Nơi lưu trữ và cho mượn ấn phẩm (2 tiếng)."
+      },
+      {
+        "answer": "CHỦ TỊCH",
+        "keyIndex": 1,
+        "clue": "Người đứng đầu một tổ chức (2 tiếng)."
+      },
+      {
+        "answer": "YÊU",
+        "keyIndex": 2,
+        "clue": "Tình cảm thương mến sâu sắc (1 tiếng)."
       },
       {
         "answer": "ĐỘNG VẬT",
         "keyIndex": 5,
-        "clue": "Sinh vật biết di chuyển, không phải thực vật (2 tiếng)."
+        "clue": "Loài sống biết đi, không phải cây cối (2 tiếng)."
       },
       {
-        "answer": "THIÊN NHIÊN",
-        "keyIndex": 9,
-        "clue": "Thế giới tự nhiên quanh ta (2 tiếng)."
+        "answer": "NỀN",
+        "keyIndex": 2,
+        "clue": "Phần đế bên dưới công trình (1 tiếng)."
       }
     ]
   },
@@ -2061,47 +2060,47 @@ window.CROSSWORD_PACKS = [
     "title": "Quảng Nam",
     "blurb": "9 hàng · di sản.",
     "keyword": "QUẢNG NAM",
-    "keywordClue": "Tỉnh có Hội An, Mỹ Sơn (2 tiếng).",
+    "keywordClue": "Tỉnh miền Trung giàu di sản phố và thánh địa (2 tiếng).",
     "rows": [
       {
         "answer": "TỔ QUỐC",
         "keyIndex": 2,
-        "clue": "Đất nước thiêng liêng (2 tiếng)."
+        "clue": "Đất thiêng liêng của dân tộc (2 tiếng)."
       },
       {
         "answer": "HUẾ",
         "keyIndex": 1,
-        "clue": "Cố đô miền Trung Việt Nam (1 tiếng)."
+        "clue": "Kinh thành xưa ở miền Trung (1 tiếng)."
       },
       {
         "answer": "PHONG CẢNH",
         "keyIndex": 6,
-        "clue": "Quang cảnh thiên nhiên đẹp (2 tiếng)."
+        "clue": "Quang đãng thiên nhiên đẹp mắt (2 tiếng)."
       },
       {
-        "answer": "ÂN ĐỨC",
-        "keyIndex": 1,
-        "clue": "Công ơn và phẩm chất tốt (2 tiếng)."
-      },
-      {
-        "answer": "DÒNG SÔNG",
-        "keyIndex": 3,
-        "clue": "Luồng nước chảy dài trên đất (2 tiếng)."
-      },
-      {
-        "answer": "ĐỒNG BẰNG",
-        "keyIndex": 6,
-        "clue": "Vùng đất bằng phẳng, màu mỡ (2 tiếng)."
-      },
-      {
-        "answer": "BAN",
-        "keyIndex": 1,
-        "clue": "Nhóm người cùng nhiệm vụ (1 tiếng)."
-      },
-      {
-        "answer": "KIM TỰ THÁP",
+        "answer": "KINH",
         "keyIndex": 2,
-        "clue": "Công trình đá cổ Ai Cập (3 tiếng)."
+        "clue": "Sách cổ thiêng; cũng chỉ đô thành (1 tiếng)."
+      },
+      {
+        "answer": "LÀNG",
+        "keyIndex": 3,
+        "clue": "Đơn vị cư trú nông thôn (1 tiếng)."
+      },
+      {
+        "answer": "NÔNG DÂN",
+        "keyIndex": 2,
+        "clue": "Người cày cấy trên đồng (2 tiếng)."
+      },
+      {
+        "answer": "MARATHON",
+        "keyIndex": 3,
+        "clue": "Cự ly chạy đường dài khoảng 42 km (1 từ Anh)."
+      },
+      {
+        "answer": "MÙA",
+        "keyIndex": 0,
+        "clue": "Khoảng thời gian trong năm theo khí hậu (1 tiếng)."
       }
     ]
   },
@@ -2110,7 +2109,7 @@ window.CROSSWORD_PACKS = [
     "title": "Quảng Ngãi",
     "blurb": "10 hàng · biển và đường.",
     "keyword": "QUẢNG NGÃI",
-    "keywordClue": "Tỉnh miền Trung (2 tiếng).",
+    "keywordClue": "Tỉnh miền Trung duyên hải (2 tiếng).",
     "rows": [
       {
         "answer": "QUÂN",
@@ -2120,42 +2119,42 @@ window.CROSSWORD_PACKS = [
       {
         "answer": "QUỐC KỲ",
         "keyIndex": 1,
-        "clue": "Lá cờ của một nước (2 tiếng)."
+        "clue": "Lá cờ chính thức của một nước (2 tiếng)."
       },
       {
         "answer": "CẢM ƠN",
         "keyIndex": 1,
-        "clue": "Lời tỏ lòng biết ơn (2 tiếng)."
+        "clue": "Lời tỏ lòng tri ân (2 tiếng)."
       },
       {
         "answer": "NẾN",
-        "keyIndex": 2,
+        "keyIndex": 0,
         "clue": "Que sáp cháy cho ánh sáng (1 tiếng)."
       },
       {
-        "answer": "GA",
-        "keyIndex": 0,
-        "clue": "Trạm tàu; cũng khí đốt (1 tiếng)."
+        "answer": "TRỐNG",
+        "keyIndex": 4,
+        "clue": "Nhạc cụ gõ, mặt da căng (1 tiếng)."
       },
       {
-        "answer": "RẠN SAN HÔ",
-        "keyIndex": 5,
-        "clue": "Hệ sinh thái biển dễ tổn thương (3 tiếng)."
-      },
-      {
-        "answer": "ĐÈN LỒNG",
+        "answer": "HÀNH TINH",
         "keyIndex": 6,
-        "clue": "Đồ trang trí ánh sáng ngày Tết Trung thu (2 tiếng)."
+        "clue": "Thiên thể quay quanh một ngôi sao (2 tiếng)."
       },
       {
-        "answer": "LÀNG XÃ",
-        "keyIndex": 5,
-        "clue": "Cộng đồng nông thôn Việt (2 tiếng)."
+        "answer": "PHỞ GÀ",
+        "keyIndex": 3,
+        "clue": "Biến thể món bánh đa với thịt gia cầm (2 tiếng)."
       },
       {
-        "answer": "ĐẠI",
-        "keyIndex": 2,
-        "clue": "Lớn, to (1 tiếng)."
+        "answer": "BÃI BIỂN",
+        "keyIndex": 1,
+        "clue": "Dải cát ven khơi để nghỉ mát (2 tiếng)."
+      },
+      {
+        "answer": "BIỂN",
+        "keyIndex": 1,
+        "clue": "Khối nước mặn bao quanh đất liền (1 tiếng)."
       }
     ]
   },
@@ -2164,7 +2163,7 @@ window.CROSSWORD_PACKS = [
     "title": "Quảng Trị",
     "blurb": "9 hàng · thành cổ.",
     "keyword": "QUẢNG TRỊ",
-    "keywordClue": "Tỉnh gắn lịch sử 1972 (2 tiếng).",
+    "keywordClue": "Tỉnh miền Trung gắn dấu ấn chiến tranh (2 tiếng).",
     "rows": [
       {
         "answer": "QUÂN ĐỘI",
@@ -2174,7 +2173,7 @@ window.CROSSWORD_PACKS = [
       {
         "answer": "QUỐC GIA",
         "keyIndex": 1,
-        "clue": "Đất nước có chủ quyền (2 tiếng)."
+        "clue": "Đất có chủ quyền, chính phủ (2 tiếng)."
       },
       {
         "answer": "QUẢ",
@@ -2182,29 +2181,29 @@ window.CROSSWORD_PACKS = [
         "clue": "Phần chín của cây, thường ăn được (1 tiếng)."
       },
       {
-        "answer": "CÔNG VIÊN",
+        "answer": "ĐÔNG",
         "keyIndex": 2,
-        "clue": "Khu cây xanh công cộng trong phố (2 tiếng)."
+        "clue": "Phương mặt trời mọc (1 tiếng)."
       },
       {
-        "answer": "GHI BÀN",
+        "answer": "VÀNG",
+        "keyIndex": 3,
+        "clue": "Kim loại quý ánh kim, huy chương nhất (1 tiếng)."
+      },
+      {
+        "answer": "TÁM",
         "keyIndex": 0,
-        "clue": "Đưa bóng vào lưới đối phương (2 tiếng)."
+        "clue": "Số đếm sau bảy (1 tiếng)."
       },
       {
-        "answer": "KARATE",
-        "keyIndex": 4,
-        "clue": "Võ thuật Nhật Bản (1 từ)."
-      },
-      {
-        "answer": "RẠN SAN HÔ",
+        "answer": "RỪNG",
         "keyIndex": 0,
-        "clue": "Hệ sinh thái biển dễ tổn thương (3 tiếng)."
+        "clue": "Khu đất rộng nhiều cây lớn (1 tiếng)."
       },
       {
-        "answer": "CHỦ TỊCH",
-        "keyIndex": 4,
-        "clue": "Người đứng đầu một tổ chức (2 tiếng)."
+        "answer": "NHỊP",
+        "keyIndex": 2,
+        "clue": "Điệu theo phách trong bài ca hoặc thơ (1 tiếng)."
       }
     ]
   },
@@ -2213,7 +2212,7 @@ window.CROSSWORD_PACKS = [
     "title": "Quảng Bình",
     "blurb": "10 hàng · hang động.",
     "keyword": "QUẢNG BÌNH",
-    "keywordClue": "Tỉnh có Phong Nha (2 tiếng).",
+    "keywordClue": "Tỉnh miền Trung nhiều hang động (2 tiếng).",
     "rows": [
       {
         "answer": "QUẢ",
@@ -2223,7 +2222,7 @@ window.CROSSWORD_PACKS = [
       {
         "answer": "TỔ QUỐC",
         "keyIndex": 3,
-        "clue": "Đất nước thiêng liêng (2 tiếng)."
+        "clue": "Đất thiêng liêng của dân tộc (2 tiếng)."
       },
       {
         "answer": "GIẢI PHÓNG",
@@ -2231,34 +2230,34 @@ window.CROSSWORD_PACKS = [
         "clue": "Hành động đưa vùng đất thoát chiếm đóng (2 tiếng)."
       },
       {
-        "answer": "KINH",
+        "answer": "VÀNG",
         "keyIndex": 2,
-        "clue": "Sách kinh điển; cũng kinh đô (1 tiếng)."
+        "clue": "Kim loại quý ánh kim, huy chương nhất (1 tiếng)."
       },
       {
-        "answer": "CHÚC MỪNG",
-        "keyIndex": 7,
-        "clue": "Lời tỏ niềm vui với ai đó (2 tiếng)."
+        "answer": "ĐÔNG",
+        "keyIndex": 3,
+        "clue": "Phương mặt trời mọc (1 tiếng)."
       },
       {
-        "answer": "BẢO TÀNG",
+        "answer": "BINH",
         "keyIndex": 0,
-        "clue": "Nơi trưng bày hiện vật lịch sử (2 tiếng)."
+        "clue": "Người cầm vũ khí trong quân ngũ (1 tiếng)."
       },
       {
-        "answer": "HÒA BÌNH",
+        "answer": "BAO BÌ",
         "keyIndex": 4,
-        "clue": "Trạng thái không còn chiến tranh (2 tiếng)."
+        "clue": "Vật đóng gói hàng, dễ thành rác (2 tiếng)."
       },
       {
-        "answer": "NAM CỰC",
-        "keyIndex": 0,
-        "clue": "Cực địa lý phía Nam Trái Đất (2 tiếng)."
+        "answer": "CẢNH",
+        "keyIndex": 2,
+        "clue": "Quang đãng nhìn thấy trước mắt (1 tiếng)."
       },
       {
-        "answer": "THỊ",
-        "keyIndex": 1,
-        "clue": "Thị xã; cũng thị giác (1 tiếng)."
+        "answer": "HÀNH TINH",
+        "keyIndex": 7,
+        "clue": "Thiên thể quay quanh một ngôi sao (2 tiếng)."
       }
     ]
   },
@@ -2267,47 +2266,47 @@ window.CROSSWORD_PACKS = [
     "title": "Bắc Giang",
     "blurb": "9 hàng · đồi và vải.",
     "keyword": "BẮC GIANG",
-    "keywordClue": "Tỉnh vải thiều (2 tiếng).",
+    "keywordClue": "Vùng phía đông thủ đô nổi tiếng mùa vải (2 tiếng).",
     "rows": [
       {
-        "answer": "BA",
+        "answer": "BÚT",
         "keyIndex": 0,
-        "clue": "Số 3; cũng bố (1 tiếng)."
+        "clue": "Dụng cụ để viết chữ (1 tiếng)."
       },
       {
-        "answer": "NƯỚC MẮM",
-        "keyIndex": 5,
-        "clue": "Gia vị lên men từ cá và muối (2 tiếng)."
-      },
-      {
-        "answer": "CHIẾN DỊCH",
-        "keyIndex": 7,
-        "clue": "Cuộc hành quân lớn có mục tiêu (2 tiếng)."
-      },
-      {
-        "answer": "PHỞ GÀ",
-        "keyIndex": 3,
-        "clue": "Biến thể phở dùng thịt gà (2 tiếng)."
-      },
-      {
-        "answer": "BÃI BIỂN",
-        "keyIndex": 4,
-        "clue": "Dải cát ven biển để nghỉ mát (2 tiếng)."
-      },
-      {
-        "answer": "LA",
+        "answer": "BẮC BỘ",
         "keyIndex": 1,
-        "clue": "Ghi nốt nhạc; cũng kêu la (1 tiếng)."
+        "clue": "Vùng địa lý phía trên của Việt Nam (2 tiếng)."
       },
       {
-        "answer": "HÀ NỘI",
+        "answer": "LỊCH SỬ",
         "keyIndex": 2,
-        "clue": "Thủ đô Việt Nam (2 tiếng)."
+        "clue": "Quá khứ của dân tộc, nhân loại (2 tiếng)."
       },
       {
-        "answer": "NÔNG DÂN",
-        "keyIndex": 3,
-        "clue": "Người làm ruộng (2 tiếng)."
+        "answer": "GIÁO DỤC",
+        "keyIndex": 0,
+        "clue": "Hoạt động dạy và học ở trường (2 tiếng)."
+      },
+      {
+        "answer": "MIỀN",
+        "keyIndex": 1,
+        "clue": "Vùng địa lý lớn trên bản đồ (1 tiếng)."
+      },
+      {
+        "answer": "MIỀN NAM",
+        "keyIndex": 5,
+        "clue": "Phần lãnh thổ phía dưới của Tổ quốc (2 tiếng)."
+      },
+      {
+        "answer": "NHÀ CỬA",
+        "keyIndex": 0,
+        "clue": "Công trình để cư trú, sinh hoạt (2 tiếng)."
+      },
+      {
+        "answer": "NGƯỜI",
+        "keyIndex": 1,
+        "clue": "Sinh vật loài Homo sapiens (1 tiếng)."
       }
     ]
   },
@@ -2319,44 +2318,44 @@ window.CROSSWORD_PACKS = [
     "keywordClue": "Tỉnh đồng bằng Bắc Bộ (2 tiếng).",
     "rows": [
       {
-        "answer": "HỒI KÝ",
-        "keyIndex": 0,
-        "clue": "Tác phẩm kể lại đời mình (2 tiếng)."
+        "answer": "ĐỈNH",
+        "keyIndex": 3,
+        "clue": "Điểm cao nhất của ngọn núi (1 tiếng)."
       },
       {
-        "answer": "HẢI QUÂN",
+        "answer": "BẢN ĐỒ",
         "keyIndex": 1,
-        "clue": "Lực lượng quân sự trên biển (2 tiếng)."
+        "clue": "Tờ vẽ vị trí sông núi, đường sá (2 tiếng)."
       },
       {
-        "answer": "QUÂN ĐỘI",
-        "keyIndex": 6,
-        "clue": "Lực lượng vũ trang quốc gia (2 tiếng)."
+        "answer": "TIẾNG",
+        "keyIndex": 1,
+        "clue": "Ngôn ngữ; cũng âm thanh phát ra (1 từ)."
       },
       {
-        "answer": "DU LỊCH",
+        "answer": "DÉP",
         "keyIndex": 0,
-        "clue": "Đi thăm thú nhiều nơi để nghỉ ngơi (2 tiếng)."
+        "clue": "Đồ mang ở bàn chân khi đi (1 tiếng)."
       },
       {
-        "answer": "NGƯỜI",
+        "answer": "SƯƠNG",
+        "keyIndex": 1,
+        "clue": "Hạt nước nhỏ đọng ban sớm (1 tiếng)."
+      },
+      {
+        "answer": "LƯƠNG",
         "keyIndex": 2,
-        "clue": "Sinh vật loài người (1 tiếng)."
+        "clue": "Tiền công nhận được hàng tháng (1 tiếng)."
       },
       {
-        "answer": "ƠN",
+        "answer": "NHỊP",
         "keyIndex": 0,
-        "clue": "Công ơn (1 tiếng)."
+        "clue": "Điệu theo phách trong bài ca hoặc thơ (1 tiếng)."
       },
       {
-        "answer": "HÌNH",
-        "keyIndex": 2,
-        "clue": "Dạng bề ngoài của vật (1 tiếng)."
-      },
-      {
-        "answer": "MẶT TRĂNG",
+        "answer": "ĐẠI DƯƠNG",
         "keyIndex": 7,
-        "clue": "Vệ tinh tự nhiên của Trái Đất (2 tiếng)."
+        "clue": "Khối nước mặn mênh mông toàn cầu (2 tiếng)."
       }
     ]
   },
@@ -2365,47 +2364,47 @@ window.CROSSWORD_PACKS = [
     "title": "Thái Bình",
     "blurb": "9 hàng · đồng bằng.",
     "keyword": "THÁI BÌNH",
-    "keywordClue": "Tỉnh lúa châu thổ (2 tiếng).",
+    "keywordClue": "Tỉnh lúa châu thổ sông Hồng (2 tiếng).",
     "rows": [
       {
-        "answer": "TỔ",
+        "answer": "MẶT",
+        "keyIndex": 2,
+        "clue": "Phía trước đầu; cũng bề ngoài (1 tiếng)."
+      },
+      {
+        "answer": "HẠT",
         "keyIndex": 0,
-        "clue": "Nơi chim làm tổ; tổ chức nhỏ (1 tiếng)."
+        "clue": "Phần nhân để gieo trồng (1 tiếng)."
       },
       {
-        "answer": "HÙNG",
+        "answer": "BÁO CHÍ",
+        "keyIndex": 1,
+        "clue": "Ngành đưa tin in ấn và số (2 tiếng)."
+      },
+      {
+        "answer": "NÓI",
+        "keyIndex": 2,
+        "clue": "Phát âm thành lời để giao tiếp (1 tiếng)."
+      },
+      {
+        "answer": "BÀI HÁT",
         "keyIndex": 0,
-        "clue": "Anh hùng, hùng mạnh (1 tiếng)."
+        "clue": "Tác phẩm thanh nhạc có lời (2 tiếng)."
       },
       {
-        "answer": "ÁO DÀI",
-        "keyIndex": 0,
-        "clue": "Trang phục truyền thống Việt Nam (2 tiếng)."
+        "answer": "ÂN TÌNH",
+        "keyIndex": 3,
+        "clue": "Cảm xúc gắn bó, biết ơn lẫn nhau (2 tiếng)."
       },
       {
-        "answer": "QUÂN ĐỘI",
-        "keyIndex": 6,
-        "clue": "Lực lượng vũ trang quốc gia (2 tiếng)."
+        "answer": "TIÊN",
+        "keyIndex": 3,
+        "clue": "Nhân vật thần thoại bay trên mây (1 tiếng)."
       },
       {
-        "answer": "BẢO TÀNG",
-        "keyIndex": 0,
-        "clue": "Nơi trưng bày hiện vật lịch sử (2 tiếng)."
-      },
-      {
-        "answer": "GIA ĐÌNH",
-        "keyIndex": 4,
-        "clue": "Tập hợp người thân cùng sống (2 tiếng)."
-      },
-      {
-        "answer": "MẶT TRĂNG",
-        "keyIndex": 6,
-        "clue": "Vệ tinh tự nhiên của Trái Đất (2 tiếng)."
-      },
-      {
-        "answer": "DANH NHÂN",
-        "keyIndex": 5,
-        "clue": "Người nổi tiếng vì công lao (2 tiếng)."
+        "answer": "PHA",
+        "keyIndex": 1,
+        "clue": "Trộn lẫn các thứ vào nhau (1 tiếng)."
       }
     ]
   },
@@ -2414,47 +2413,47 @@ window.CROSSWORD_PACKS = [
     "title": "Ninh Bình",
     "blurb": "9 hàng · núi đá.",
     "keyword": "NINH BÌNH",
-    "keywordClue": "Tỉnh Tràng An (2 tiếng).",
+    "keywordClue": "Tỉnh Bắc Bộ nhiều núi đá và khu di sản (2 tiếng).",
     "rows": [
       {
-        "answer": "PENALTY",
+        "answer": "ĐÀN",
         "keyIndex": 2,
-        "clue": "Quả phạt đền 11 m (1 từ)."
+        "clue": "Nhạc cụ có dây để khảy hoặc kéo (1 tiếng)."
       },
       {
-        "answer": "THỜI GIAN",
-        "keyIndex": 5,
-        "clue": "Đại lượng đo sự trôi đi của sự việc (2 tiếng)."
+        "answer": "MẶT TRỜI",
+        "keyIndex": 6,
+        "clue": "Ngôi sao trung tâm hệ hành tinh ta (2 tiếng)."
       },
       {
-        "answer": "NƯỚC",
-        "keyIndex": 0,
-        "clue": "Chất lỏng thiết yếu; cũng quốc gia (1 tiếng)."
-      },
-      {
-        "answer": "THIÊN NHIÊN",
-        "keyIndex": 1,
-        "clue": "Thế giới tự nhiên quanh ta (2 tiếng)."
-      },
-      {
-        "answer": "BẮC BỘ",
-        "keyIndex": 0,
-        "clue": "Vùng địa lý phía Bắc Việt Nam (2 tiếng)."
-      },
-      {
-        "answer": "HÒA BÌNH",
-        "keyIndex": 4,
-        "clue": "Trạng thái không còn chiến tranh (2 tiếng)."
-      },
-      {
-        "answer": "TIẾNG",
-        "keyIndex": 3,
-        "clue": "Ngôn ngữ; âm thanh (1 tiếng)."
+        "answer": "NĂNG LƯỢNG",
+        "keyIndex": 7,
+        "clue": "Phẩm chất sinh công để chạy máy móc (2 tiếng)."
       },
       {
         "answer": "HẢI ĐẢO",
         "keyIndex": 0,
-        "clue": "Đảo nằm ngoài khơi (2 tiếng)."
+        "clue": "Đất nổi nằm ngoài khơi (2 tiếng)."
+      },
+      {
+        "answer": "KẾT BẠN",
+        "keyIndex": 3,
+        "clue": "Trở thành người thân thiết với ai (2 tiếng)."
+      },
+      {
+        "answer": "ÂN TÌNH",
+        "keyIndex": 3,
+        "clue": "Cảm xúc gắn bó, biết ơn lẫn nhau (2 tiếng)."
+      },
+      {
+        "answer": "QUÂN ĐỘI",
+        "keyIndex": 3,
+        "clue": "Lực lượng vũ trang quốc gia (2 tiếng)."
+      },
+      {
+        "answer": "THỂ THAO",
+        "keyIndex": 4,
+        "clue": "Hoạt động rèn luyện thân xác, thi đấu (2 tiếng)."
       }
     ]
   },
@@ -2463,57 +2462,57 @@ window.CROSSWORD_PACKS = [
     "title": "Thái Nguyên",
     "blurb": "10 hàng · đồi chè.",
     "keyword": "THÁI NGUYÊN",
-    "keywordClue": "Tỉnh chè Việt (2 tiếng).",
+    "keywordClue": "Tỉnh trung du nổi tiếng đồi chè (2 tiếng).",
     "rows": [
       {
-        "answer": "TIẾNG",
+        "answer": "NÉT",
+        "keyIndex": 2,
+        "clue": "Đường kẻ khi viết hoặc vẽ (1 tiếng)."
+      },
+      {
+        "answer": "HÙNG",
         "keyIndex": 0,
-        "clue": "Ngôn ngữ; âm thanh (1 tiếng)."
+        "clue": "Oai phong, mạnh mẽ như bậc dũng tướng (1 tiếng)."
       },
       {
-        "answer": "HỦ TIẾU",
-        "keyIndex": 0,
-        "clue": "Món nước miền Nam, sợi trong (2 tiếng)."
-      },
-      {
-        "answer": "BÁO CHÍ",
-        "keyIndex": 1,
-        "clue": "Ngành truyền thông in và số (2 tiếng)."
-      },
-      {
-        "answer": "GIÁO DỤC",
-        "keyIndex": 1,
-        "clue": "Hoạt động dạy và học (2 tiếng)."
-      },
-      {
-        "answer": "RẠN SAN HÔ",
-        "keyIndex": 5,
-        "clue": "Hệ sinh thái biển dễ tổn thương (3 tiếng)."
-      },
-      {
-        "answer": "KHÔNG KHÍ",
+        "answer": "HẠN HÁN",
         "keyIndex": 4,
-        "clue": "Hỗn hợp khí quanh Trái Đất (2 tiếng)."
+        "clue": "Tình trạng thiếu mưa kéo dài (2 tiếng)."
       },
       {
-        "answer": "TUỔI",
+        "answer": "GIÓ",
         "keyIndex": 1,
-        "clue": "Số năm đã sống (1 tiếng)."
+        "clue": "Không khí chuyển động (1 tiếng)."
       },
       {
-        "answer": "YÊU",
-        "keyIndex": 0,
-        "clue": "Tình cảm thương mến sâu sắc (1 tiếng)."
+        "answer": "RỪNG",
+        "keyIndex": 2,
+        "clue": "Khu đất rộng nhiều cây lớn (1 tiếng)."
       },
       {
-        "answer": "YÊN",
+        "answer": "SÔNG",
+        "keyIndex": 3,
+        "clue": "Dòng nước ngọt chảy ra biển (1 tiếng)."
+      },
+      {
+        "answer": "QUẠT",
         "keyIndex": 1,
-        "clue": "Yên ổn; yên ngựa (1 tiếng)."
+        "clue": "Đồ tạo luồng gió mát (1 tiếng)."
       },
       {
-        "answer": "NHẸ",
+        "answer": "Y TẾ",
         "keyIndex": 0,
-        "clue": "Không nặng (1 tiếng)."
+        "clue": "Ngành chăm sóc sức khỏe cộng đồng (2 tiếng)."
+      },
+      {
+        "answer": "Ê ĐÊ",
+        "keyIndex": 0,
+        "clue": "Cộng đồng thiểu số ở cao nguyên phía Nam (2 tiếng)."
+      },
+      {
+        "answer": "DÒNG SÔNG",
+        "keyIndex": 6,
+        "clue": "Luồng nước ngọt chảy dài trên đất (2 tiếng)."
       }
     ]
   },
@@ -2522,57 +2521,57 @@ window.CROSSWORD_PACKS = [
     "title": "Tuyên Quang",
     "blurb": "10 hàng · cách mạng.",
     "keyword": "TUYÊN QUANG",
-    "keywordClue": "Tỉnh Việt Bắc (2 tiếng).",
+    "keywordClue": "Tỉnh Việt Bắc gắn dấu ấn cách mạng (2 tiếng).",
     "rows": [
       {
-        "answer": "ĐẤT",
-        "keyIndex": 2,
-        "clue": "Phần bề mặt Trái Đất để canh tác (1 tiếng)."
-      },
-      {
-        "answer": "CẦU",
-        "keyIndex": 2,
-        "clue": "Công trình bắc qua sông (1 tiếng)."
-      },
-      {
-        "answer": "THỦY",
-        "keyIndex": 3,
-        "clue": "Thuộc nước (1 tiếng)."
-      },
-      {
-        "answer": "YÊU",
+        "answer": "Y TẾ",
         "keyIndex": 1,
-        "clue": "Tình cảm thương mến sâu sắc (1 tiếng)."
-      },
-      {
-        "answer": "ĐIỆN THOẠI",
-        "keyIndex": 3,
-        "clue": "Thiết bị liên lạc di động (2 tiếng)."
+        "clue": "Ngành chăm sóc sức khỏe cộng đồng (2 tiếng)."
       },
       {
         "answer": "QUẠT",
-        "keyIndex": 0,
-        "clue": "Đồ tạo gió (1 tiếng)."
-      },
-      {
-        "answer": "VUA",
         "keyIndex": 1,
-        "clue": "Người đứng đầu triều đại (1 tiếng)."
+        "clue": "Đồ tạo luồng gió mát (1 tiếng)."
       },
       {
-        "answer": "MA",
-        "keyIndex": 1,
-        "clue": "Trong truyền thuyết: hồn ma (1 tiếng)."
+        "answer": "CÂY XANH",
+        "keyIndex": 2,
+        "clue": "Thực vật đô thị giúp lọc không khí (2 tiếng)."
       },
       {
-        "answer": "NƯỚC MẮM",
+        "answer": "KIÊN GIANG",
+        "keyIndex": 2,
+        "clue": "Tỉnh cực Tây Nam, nhiều đảo (2 tiếng)."
+      },
+      {
+        "answer": "NÔNG DÂN",
         "keyIndex": 0,
-        "clue": "Gia vị lên men từ cá và muối (2 tiếng)."
+        "clue": "Người cày cấy trên đồng (2 tiếng)."
       },
       {
-        "answer": "CÔNG VIÊN",
-        "keyIndex": 3,
-        "clue": "Khu cây xanh công cộng trong phố (2 tiếng)."
+        "answer": "QUÂN",
+        "keyIndex": 0,
+        "clue": "Lực lượng vũ trang (1 tiếng)."
+      },
+      {
+        "answer": "QUÀ",
+        "keyIndex": 1,
+        "clue": "Món đem biếu, tặng ai đó (1 tiếng)."
+      },
+      {
+        "answer": "HÒA BÌNH",
+        "keyIndex": 2,
+        "clue": "Trạng thái không còn chiến tranh (2 tiếng)."
+      },
+      {
+        "answer": "PHONG CẢNH",
+        "keyIndex": 7,
+        "clue": "Quang đãng thiên nhiên đẹp mắt (2 tiếng)."
+      },
+      {
+        "answer": "SƯƠNG",
+        "keyIndex": 4,
+        "clue": "Hạt nước nhỏ đọng ban sớm (1 tiếng)."
       }
     ]
   },
@@ -2581,52 +2580,52 @@ window.CROSSWORD_PACKS = [
     "title": "SEA Games VN",
     "blurb": "9 hàng · niềm tự hào.",
     "keyword": "HUY CHƯƠNG",
-    "keywordClue": "Phần thưởng thi đấu (2 tiếng).",
+    "keywordClue": "Phần thưởng trao cho nhà vô địch (2 tiếng).",
     "rows": [
       {
-        "answer": "HÒA BÌNH",
-        "keyIndex": 6,
-        "clue": "Trạng thái không còn chiến tranh (2 tiếng)."
-      },
-      {
-        "answer": "YÊU",
-        "keyIndex": 2,
-        "clue": "Tình cảm thương mến sâu sắc (1 tiếng)."
-      },
-      {
-        "answer": "NGÀY",
+        "answer": "CÀ PHÊ",
         "keyIndex": 3,
-        "clue": "Khoảng 24 giờ (1 tiếng)."
+        "clue": "Thức uống từ hạt rang xay (2 tiếng)."
       },
       {
-        "answer": "CHÂN",
-        "keyIndex": 0,
-        "clue": "Chi dưới của người (1 tiếng)."
-      },
-      {
-        "answer": "HÙNG",
-        "keyIndex": 0,
-        "clue": "Anh hùng, hùng mạnh (1 tiếng)."
-      },
-      {
-        "answer": "ĐẤT NƯỚC",
-        "keyIndex": 4,
-        "clue": "Quốc gia, non sông gấm vóc (2 tiếng)."
-      },
-      {
-        "answer": "NƠI",
-        "keyIndex": 1,
-        "clue": "Chỗ, địa điểm (1 tiếng)."
-      },
-      {
-        "answer": "BẠN BÈ",
+        "answer": "GẤU",
         "keyIndex": 2,
-        "clue": "Những người thân thiết cùng chơi (2 tiếng)."
+        "clue": "Thú lớn, thân lông dày (1 tiếng)."
       },
       {
-        "answer": "QUỐC GIA",
-        "keyIndex": 4,
-        "clue": "Đất nước có chủ quyền (2 tiếng)."
+        "answer": "MÂY",
+        "keyIndex": 2,
+        "clue": "Đám hơi nước lơ lửng trên trời (1 tiếng)."
+      },
+      {
+        "answer": "CẦU",
+        "keyIndex": 0,
+        "clue": "Công trình bắc từ bờ này sang bờ kia (1 tiếng)."
+      },
+      {
+        "answer": "XANH",
+        "keyIndex": 3,
+        "clue": "Màu của lá non và bầu trời quang (1 tiếng)."
+      },
+      {
+        "answer": "TRƯỜNG",
+        "keyIndex": 2,
+        "clue": "Nơi dạy và học tập trung (1 tiếng)."
+      },
+      {
+        "answer": "THƠ",
+        "keyIndex": 2,
+        "clue": "Thể loại văn có vần điệu (1 tiếng)."
+      },
+      {
+        "answer": "BÓNG ĐÁ",
+        "keyIndex": 2,
+        "clue": "Môn đưa trái tròn vào lưới đối phương (2 tiếng)."
+      },
+      {
+        "answer": "GỖ",
+        "keyIndex": 0,
+        "clue": "Phần thân cây dùng làm đồ mộc (1 tiếng)."
       }
     ]
   },
@@ -2635,57 +2634,57 @@ window.CROSSWORD_PACKS = [
     "title": "Bóng chuyền",
     "blurb": "10 hàng · đồng đội.",
     "keyword": "BÓNG CHUYỀN",
-    "keywordClue": "Môn chuyền bóng qua lưới (2 tiếng).",
+    "keywordClue": "Môn đưa trái tròn qua lưới bằng tay (2 tiếng).",
     "rows": [
       {
-        "answer": "BÉ",
+        "answer": "BAN",
         "keyIndex": 0,
-        "clue": "Trẻ nhỏ (1 tiếng)."
+        "clue": "Nhóm người cùng một nhiệm vụ (1 tiếng)."
       },
       {
         "answer": "BÓNG ĐÁ",
         "keyIndex": 1,
-        "clue": "Môn thể thao đá bóng vào lưới (2 tiếng)."
+        "clue": "Môn đưa trái tròn vào lưới đối phương (2 tiếng)."
       },
       {
-        "answer": "MÁY TÍNH",
+        "answer": "CÂY XANH",
         "keyIndex": 5,
-        "clue": "Thiết bị xử lý thông tin (2 tiếng)."
+        "clue": "Thực vật đô thị giúp lọc không khí (2 tiếng)."
       },
       {
-        "answer": "SEA GAMES",
-        "keyIndex": 3,
-        "clue": "Đại hội thể thao Đông Nam Á (2 từ)."
+        "answer": "BẢO TÀNG",
+        "keyIndex": 6,
+        "clue": "Nơi trưng bày hiện vật quá khứ (2 tiếng)."
       },
       {
-        "answer": "CẦU",
+        "answer": "CHỮ",
         "keyIndex": 0,
-        "clue": "Công trình bắc qua sông (1 tiếng)."
+        "clue": "Ký hiệu viết của ngôn ngữ (1 tiếng)."
       },
       {
-        "answer": "PHÁP",
+        "answer": "GHI BÀN",
         "keyIndex": 1,
-        "clue": "Nước Pháp; cũng luật pháp (1 tiếng)."
+        "clue": "Đưa trái tròn vào lưới đối phương (2 tiếng)."
       },
       {
-        "answer": "TUỔI",
+        "answer": "DU LỊCH",
         "keyIndex": 1,
-        "clue": "Số năm đã sống (1 tiếng)."
+        "clue": "Đi thăm thú nhiều nơi để nghỉ (2 tiếng)."
       },
       {
-        "answer": "CÂY",
+        "answer": "MÁY",
         "keyIndex": 2,
-        "clue": "Thực vật thân gỗ (1 tiếng)."
+        "clue": "Thiết bị cơ khí hoặc điện (1 tiếng)."
       },
       {
-        "answer": "MIỀN NAM",
+        "answer": "MIỀN",
         "keyIndex": 2,
-        "clue": "Phần lãnh thổ phía Nam Việt Nam (2 tiếng)."
+        "clue": "Vùng địa lý lớn trên bản đồ (1 tiếng)."
       },
       {
-        "answer": "NA",
-        "keyIndex": 0,
-        "clue": "Quả na (1 tiếng)."
+        "answer": "GIA ĐÌNH",
+        "keyIndex": 5,
+        "clue": "Tập hợp người thân cùng nhà (2 tiếng)."
       }
     ]
   },
@@ -2694,47 +2693,47 @@ window.CROSSWORD_PACKS = [
     "title": "Điền kinh",
     "blurb": "9 hàng · đường track.",
     "keyword": "ĐIỀN KINH",
-    "keywordClue": "Các môn chạy nhảy ném (2 tiếng).",
+    "keywordClue": "Các nội dung chạy, nhảy, ném (2 tiếng).",
     "rows": [
       {
         "answer": "BÓNG ĐÁ",
         "keyIndex": 4,
-        "clue": "Môn thể thao đá bóng vào lưới (2 tiếng)."
+        "clue": "Môn đưa trái tròn vào lưới đối phương (2 tiếng)."
       },
       {
-        "answer": "ĐIỆN THOẠI",
-        "keyIndex": 1,
-        "clue": "Thiết bị liên lạc di động (2 tiếng)."
-      },
-      {
-        "answer": "MIỀN",
+        "answer": "NÚI RỪNG",
         "keyIndex": 2,
-        "clue": "Vùng địa lý lớn (1 tiếng)."
+        "clue": "Địa hình cao và khu cây cối rậm (2 tiếng)."
       },
       {
-        "answer": "CÂY XANH",
-        "keyIndex": 5,
-        "clue": "Thực vật giúp lọc không khí đô thị (2 tiếng)."
+        "answer": "MIỀN NAM",
+        "keyIndex": 2,
+        "clue": "Phần lãnh thổ phía dưới của Tổ quốc (2 tiếng)."
       },
       {
-        "answer": "KHÓA",
+        "answer": "CÔNG VIÊN",
+        "keyIndex": 2,
+        "clue": "Khu trồng cây chung cho mọi người trong phố (2 tiếng)."
+      },
+      {
+        "answer": "KINH",
         "keyIndex": 0,
-        "clue": "Dụng cụ khóa cửa (1 tiếng)."
+        "clue": "Sách cổ thiêng; cũng chỉ đô thành (1 tiếng)."
       },
       {
-        "answer": "HÊLI",
-        "keyIndex": 3,
-        "clue": "Khí nhẹ, phổ biến trong sao (1 tiếng)."
+        "answer": "KIM TỰ THÁP",
+        "keyIndex": 1,
+        "clue": "Công trình đá cổ hình chóp ở Ai Cập (3 tiếng)."
       },
       {
-        "answer": "XĂNG",
-        "keyIndex": 2,
-        "clue": "Nhiên liệu lỏng cho xe (1 tiếng)."
+        "answer": "THỜI GIAN",
+        "keyIndex": 7,
+        "clue": "Đại lượng đo sự trôi đi của sự việc (2 tiếng)."
       },
       {
-        "answer": "ĐỈNH",
-        "keyIndex": 3,
-        "clue": "Đỉnh cao nhất (1 tiếng)."
+        "answer": "PHỞ",
+        "keyIndex": 1,
+        "clue": "Món bánh đa chan nước dùng thịt (1 tiếng)."
       }
     ]
   },
@@ -2743,47 +2742,47 @@ window.CROSSWORD_PACKS = [
     "title": "Bơi Olympic",
     "blurb": "8 hàng · nước và tốc độ.",
     "keyword": "ĐƯỜNG BƠI",
-    "keywordClue": "Làn bơi thi đấu (2 tiếng).",
+    "keywordClue": "Làn nước dùng để thi dưới mặt nước (2 tiếng).",
     "rows": [
       {
         "answer": "XE ĐẠP",
         "keyIndex": 2,
-        "clue": "Phương tiện hai bánh đạp chân (2 tiếng)."
+        "clue": "Phương tiện hai bánh vận hành bằng chân (2 tiếng)."
       },
       {
         "answer": "TRƯỜNG HỌC",
         "keyIndex": 2,
-        "clue": "Cơ sở giáo dục (2 tiếng)."
+        "clue": "Cơ sở giáo dục phổ thông (2 tiếng)."
       },
       {
         "answer": "NGƯỜI",
         "keyIndex": 3,
-        "clue": "Sinh vật loài người (1 tiếng)."
+        "clue": "Sinh vật loài Homo sapiens (1 tiếng)."
       },
       {
-        "answer": "THIÊN VĂN",
-        "keyIndex": 7,
-        "clue": "Khoa học nghiên cứu thiên thể (2 tiếng)."
+        "answer": "RẠN SAN HÔ",
+        "keyIndex": 2,
+        "clue": "Hệ sinh thái dưới khơi dễ tổn thương (3 tiếng)."
       },
       {
-        "answer": "HOÀNG",
-        "keyIndex": 4,
-        "clue": "Thuộc vua chúa; cũng họ (1 tiếng)."
-      },
-      {
-        "answer": "BẾP",
-        "keyIndex": 0,
-        "clue": "Nơi nấu nướng trong nhà (1 tiếng)."
-      },
-      {
-        "answer": "NƠI",
+        "answer": "NGỦ",
         "keyIndex": 1,
-        "clue": "Chỗ, địa điểm (1 tiếng)."
+        "clue": "Trạng thái nghỉ với mắt nhắm (1 tiếng)."
       },
       {
-        "answer": "BIA HƠI",
-        "keyIndex": 5,
-        "clue": "Bia tươi bán theo lít (2 tiếng)."
+        "answer": "BẠN BÈ",
+        "keyIndex": 0,
+        "clue": "Những người thân thiết cùng chơi (2 tiếng)."
+      },
+      {
+        "answer": "LƯƠNG",
+        "keyIndex": 2,
+        "clue": "Tiền công nhận được hàng tháng (1 tiếng)."
+      },
+      {
+        "answer": "HÀ NỘI",
+        "keyIndex": 4,
+        "clue": "Thủ đô của Việt Nam (2 tiếng)."
       }
     ]
   },
@@ -2792,12 +2791,12 @@ window.CROSSWORD_PACKS = [
     "title": "Rừng xanh",
     "blurb": "9 hàng · bảo tồn.",
     "keyword": "RỪNG XANH",
-    "keywordClue": "Khu cây lớn còn xanh tốt (2 tiếng).",
+    "keywordClue": "Khu cây lớn còn tốt, cần giữ gìn (2 tiếng).",
     "rows": [
       {
         "answer": "BÓNG RỔ",
         "keyIndex": 4,
-        "clue": "Môn ném bóng vào rổ (2 tiếng)."
+        "clue": "Môn ném trái tròn vào vòng cao (2 tiếng)."
       },
       {
         "answer": "RỪNG",
@@ -2805,34 +2804,34 @@ window.CROSSWORD_PACKS = [
         "clue": "Khu đất rộng nhiều cây lớn (1 tiếng)."
       },
       {
-        "answer": "KHÔNG KHÍ",
+        "answer": "ĐẤT NƯỚC",
         "keyIndex": 3,
-        "clue": "Hỗn hợp khí quanh Trái Đất (2 tiếng)."
+        "clue": "Quốc gia, non sông gấm vóc (2 tiếng)."
       },
       {
         "answer": "NÔNG DÂN",
         "keyIndex": 3,
-        "clue": "Người làm ruộng (2 tiếng)."
+        "clue": "Người cày cấy trên đồng (2 tiếng)."
       },
       {
-        "answer": "LÀNG XÃ",
-        "keyIndex": 4,
-        "clue": "Cộng đồng nông thôn Việt (2 tiếng)."
+        "answer": "XƯA",
+        "keyIndex": 0,
+        "clue": "Thời đã qua từ lâu (1 tiếng)."
       },
       {
-        "answer": "CA",
-        "keyIndex": 1,
-        "clue": "Bài hát; cũng đơn vị đo (1 tiếng)."
-      },
-      {
-        "answer": "RẠN SAN HÔ",
+        "answer": "LỬA",
         "keyIndex": 2,
-        "clue": "Hệ sinh thái biển dễ tổn thương (3 tiếng)."
+        "clue": "Ngọn cháy tỏa nhiệt (1 tiếng)."
       },
       {
-        "answer": "KHOA HỌC",
+        "answer": "TRƯỜNG",
+        "keyIndex": 4,
+        "clue": "Nơi dạy và học tập trung (1 tiếng)."
+      },
+      {
+        "answer": "CHỢ",
         "keyIndex": 1,
-        "clue": "Hệ thống tri thức nghiên cứu tự nhiên (2 tiếng)."
+        "clue": "Nơi mua bán hàng hóa đông người (1 tiếng)."
       }
     ]
   },
@@ -2841,47 +2840,47 @@ window.CROSSWORD_PACKS = [
     "title": "Nước sạch",
     "blurb": "8 hàng · sức khỏe.",
     "keyword": "NƯỚC SẠCH",
-    "keywordClue": "Nước đủ tiêu chuẩn dùng (2 tiếng).",
+    "keywordClue": "Nguồn lỏng đủ tiêu chuẩn sinh hoạt (2 tiếng).",
     "rows": [
       {
-        "answer": "DÒNG SÔNG",
-        "keyIndex": 6,
-        "clue": "Luồng nước chảy dài trên đất (2 tiếng)."
-      },
-      {
-        "answer": "NGƯỜI",
+        "answer": "VÀNG",
         "keyIndex": 2,
-        "clue": "Sinh vật loài người (1 tiếng)."
+        "clue": "Kim loại quý ánh kim, huy chương nhất (1 tiếng)."
       },
       {
-        "answer": "ƯỚC",
+        "answer": "MƯA",
         "keyIndex": 1,
-        "clue": "Mong muốn (1 tiếng)."
+        "clue": "Nước từ mây rơi xuống đất (1 tiếng)."
       },
       {
-        "answer": "CUỘC SỐNG",
-        "keyIndex": 0,
-        "clue": "Đời sống hàng ngày của con người (2 tiếng)."
-      },
-      {
-        "answer": "SÁCH",
-        "keyIndex": 0,
-        "clue": "Tập giấy in chữ để đọc (1 tiếng)."
-      },
-      {
-        "answer": "QUẠT",
+        "answer": "NHỚ",
         "keyIndex": 2,
-        "clue": "Đồ tạo gió (1 tiếng)."
+        "clue": "Ghi lại trong trí óc (1 tiếng)."
       },
       {
-        "answer": "CHÚC MỪNG",
+        "answer": "CHIẾN DỊCH",
+        "keyIndex": 7,
+        "clue": "Cuộc hành quân lớn có mục tiêu (2 tiếng)."
+      },
+      {
+        "answer": "SÚT",
         "keyIndex": 0,
-        "clue": "Lời tỏ niềm vui với ai đó (2 tiếng)."
+        "clue": "Đá trái tròn bằng chân (1 tiếng)."
       },
       {
-        "answer": "DANH NHÂN",
-        "keyIndex": 3,
-        "clue": "Người nổi tiếng vì công lao (2 tiếng)."
+        "answer": "RẠP",
+        "keyIndex": 1,
+        "clue": "Nơi chiếu phim hoặc biểu diễn (1 tiếng)."
+      },
+      {
+        "answer": "VĂN HỌC",
+        "keyIndex": 5,
+        "clue": "Nghệ thuật sáng tác bằng ngôn từ (2 tiếng)."
+      },
+      {
+        "answer": "THUỐC",
+        "keyIndex": 1,
+        "clue": "Chất dùng để chữa bệnh (1 tiếng)."
       }
     ]
   },
@@ -2890,47 +2889,47 @@ window.CROSSWORD_PACKS = [
     "title": "Không khí",
     "blurb": "9 hàng · thở và sống.",
     "keyword": "KHÔNG KHÍ",
-    "keywordClue": "Hỗn hợp khí quanh Trái Đất (2 tiếng).",
+    "keywordClue": "Hỗn hợp quanh địa cầu để thở (2 tiếng).",
     "rows": [
       {
         "answer": "KIÊN GIANG",
         "keyIndex": 0,
-        "clue": "Tỉnh miền Tây Nam Bộ (2 tiếng)."
+        "clue": "Tỉnh cực Tây Nam, nhiều đảo (2 tiếng)."
       },
       {
-        "answer": "CHỦ TỊCH",
+        "answer": "CÂY XANH",
         "keyIndex": 6,
-        "clue": "Người đứng đầu một tổ chức (2 tiếng)."
+        "clue": "Thực vật đô thị giúp lọc không khí (2 tiếng)."
       },
       {
-        "answer": "KHÔNG KHÍ",
+        "answer": "CỐ ĐÔ",
+        "keyIndex": 3,
+        "clue": "Kinh thành xưa của một quốc gia (2 tiếng)."
+      },
+      {
+        "answer": "PENALTY",
         "keyIndex": 2,
-        "clue": "Hỗn hợp khí quanh Trái Đất (2 tiếng)."
+        "clue": "Quả phạt đền từ chấm 11 m (1 từ Anh)."
       },
       {
-        "answer": "TIÊN",
+        "answer": "CÔNG NGHỆ",
         "keyIndex": 3,
-        "clue": "Nhân vật thần thoại (1 tiếng)."
+        "clue": "Ứng dụng khoa học vào đời sống (2 tiếng)."
       },
       {
-        "answer": "CỘNG",
-        "keyIndex": 3,
-        "clue": "Phép tính thêm vào (1 tiếng)."
-      },
-      {
-        "answer": "KẾT",
+        "answer": "KHÍ",
         "keyIndex": 0,
-        "clue": "Phần cuối; cũng kết nối (1 tiếng)."
+        "clue": "Trạng thái vật chất không định hình (1 tiếng)."
       },
       {
-        "answer": "HẠN HÁN",
-        "keyIndex": 0,
-        "clue": "Tình trạng thiếu mưa kéo dài (2 tiếng)."
+        "answer": "PHÁP",
+        "keyIndex": 1,
+        "clue": "Quốc gia châu Âu; cũng hệ luật (1 tiếng)."
       },
       {
-        "answer": "ÍT",
-        "keyIndex": 0,
-        "clue": "Số lượng nhỏ (1 tiếng)."
+        "answer": "LÍNH",
+        "keyIndex": 1,
+        "clue": "Người trong quân ngũ (1 tiếng)."
       }
     ]
   },
@@ -2939,47 +2938,47 @@ window.CROSSWORD_PACKS = [
     "title": "Đại dương",
     "blurb": "9 hàng · sóng lớn.",
     "keyword": "ĐẠI DƯƠNG",
-    "keywordClue": "Khối nước mặn rất rộng (2 tiếng).",
+    "keywordClue": "Khối nước mặn mênh mông toàn cầu (2 tiếng).",
     "rows": [
       {
         "answer": "ĐẠI DƯƠNG",
         "keyIndex": 0,
-        "clue": "Khối nước mặn rất rộng lớn (2 tiếng)."
+        "clue": "Khối nước mặn mênh mông toàn cầu (2 tiếng)."
       },
       {
         "answer": "QUẠT",
         "keyIndex": 2,
-        "clue": "Đồ tạo gió (1 tiếng)."
+        "clue": "Đồ tạo luồng gió mát (1 tiếng)."
       },
       {
-        "answer": "CÔNG VIÊN",
-        "keyIndex": 5,
-        "clue": "Khu cây xanh công cộng trong phố (2 tiếng)."
-      },
-      {
-        "answer": "DU LỊCH",
-        "keyIndex": 0,
-        "clue": "Đi thăm thú nhiều nơi để nghỉ ngơi (2 tiếng)."
-      },
-      {
-        "answer": "NƯỚC MẮM",
-        "keyIndex": 1,
-        "clue": "Gia vị lên men từ cá và muối (2 tiếng)."
-      },
-      {
-        "answer": "HƯƠNG",
+        "answer": "HẢI ĐẢO",
         "keyIndex": 2,
-        "clue": "Mùi thơm (1 tiếng)."
+        "clue": "Đất nổi nằm ngoài khơi (2 tiếng)."
       },
       {
-        "answer": "ĐỒNG BẰNG",
-        "keyIndex": 6,
-        "clue": "Vùng đất bằng phẳng, màu mỡ (2 tiếng)."
+        "answer": "ÁO DÀI",
+        "keyIndex": 2,
+        "clue": "Trang phục truyền thống Việt, thân kéo sát người (2 tiếng)."
+      },
+      {
+        "answer": "ĐẤT NƯỚC",
+        "keyIndex": 4,
+        "clue": "Quốc gia, non sông gấm vóc (2 tiếng)."
+      },
+      {
+        "answer": "THƠ",
+        "keyIndex": 2,
+        "clue": "Thể loại văn có vần điệu (1 tiếng)."
+      },
+      {
+        "answer": "LÀNG",
+        "keyIndex": 2,
+        "clue": "Đơn vị cư trú nông thôn (1 tiếng)."
       },
       {
         "answer": "LÀNG XÃ",
         "keyIndex": 3,
-        "clue": "Cộng đồng nông thôn Việt (2 tiếng)."
+        "clue": "Cộng đồng cư dân vùng quê Việt (2 tiếng)."
       }
     ]
   },
@@ -2988,47 +2987,47 @@ window.CROSSWORD_PACKS = [
     "title": "Sông Hồng",
     "blurb": "8 hàng · phù sa.",
     "keyword": "SÔNG HỒNG",
-    "keywordClue": "Con sông lớn miền Bắc (2 tiếng).",
+    "keywordClue": "Dòng chảy lớn nuôi đồng bằng phía Bắc (2 tiếng).",
     "rows": [
       {
-        "answer": "SÂN",
-        "keyIndex": 0,
-        "clue": "Khu đất trống trước nhà hoặc thi đấu (1 tiếng)."
+        "answer": "CỬA SỔ",
+        "keyIndex": 3,
+        "clue": "Ô tường để ánh sáng vào nhà (2 tiếng)."
       },
       {
-        "answer": "SÔNG",
+        "answer": "NÔNG DÂN",
         "keyIndex": 1,
-        "clue": "Dòng nước ngọt chảy ra biển (1 tiếng)."
+        "clue": "Người cày cấy trên đồng (2 tiếng)."
       },
       {
-        "answer": "VƯỜN",
-        "keyIndex": 3,
-        "clue": "Khu đất trồng cây (1 tiếng)."
+        "answer": "NHỚ",
+        "keyIndex": 0,
+        "clue": "Ghi lại trong trí óc (1 tiếng)."
       },
       {
-        "answer": "NĂNG LƯỢNG",
-        "keyIndex": 3,
-        "clue": "Khả năng sinh công (2 tiếng)."
+        "answer": "NGÔI SAO",
+        "keyIndex": 1,
+        "clue": "Thiên thể tự phát sáng trên trời (2 tiếng)."
       },
       {
-        "answer": "CÔNG NGHỆ",
-        "keyIndex": 6,
-        "clue": "Ứng dụng khoa học vào đời sống (2 tiếng)."
+        "answer": "PHONG CẢNH",
+        "keyIndex": 8,
+        "clue": "Quang đãng thiên nhiên đẹp mắt (2 tiếng)."
       },
       {
         "answer": "ĐỒNG HỒ",
-        "keyIndex": 1,
-        "clue": "Dụng cụ đo thời gian (2 tiếng)."
+        "keyIndex": 5,
+        "clue": "Dụng cụ đo giờ phút giây (2 tiếng)."
       },
       {
-        "answer": "SÂN CỎ",
+        "answer": "TINH VÂN",
         "keyIndex": 2,
-        "clue": "Mặt sân bóng đá tự nhiên (2 tiếng)."
+        "clue": "Đám khí bụi phát sáng trên trời (2 tiếng)."
       },
       {
-        "answer": "HẾT LÒNG",
-        "keyIndex": 6,
-        "clue": "Dốc toàn bộ tâm sức (2 tiếng)."
+        "answer": "HOÀNG",
+        "keyIndex": 4,
+        "clue": "Thuộc dòng vua chúa; cũng một họ (1 tiếng)."
       }
     ]
   },
@@ -3037,47 +3036,47 @@ window.CROSSWORD_PACKS = [
     "title": "Hang động",
     "blurb": "9 hàng · thạch nhũ.",
     "keyword": "HANG ĐỘNG",
-    "keywordClue": "Khoảng rỗng trong đá vôi (2 tiếng).",
+    "keywordClue": "Khoảng rỗng trong đá vôi dưới lòng đất (2 tiếng).",
     "rows": [
       {
-        "answer": "HỌC SINH",
-        "keyIndex": 0,
-        "clue": "Người đang học ở trường phổ thông (2 tiếng)."
-      },
-      {
-        "answer": "RẠN SAN HÔ",
-        "keyIndex": 4,
-        "clue": "Hệ sinh thái biển dễ tổn thương (3 tiếng)."
-      },
-      {
-        "answer": "MÙA XUÂN",
-        "keyIndex": 6,
-        "clue": "Mùa đầu năm, hoa nở (2 tiếng)."
-      },
-      {
-        "answer": "GÀ",
-        "keyIndex": 0,
-        "clue": "Gia cầm nuôi lấy thịt, trứng (1 tiếng)."
-      },
-      {
-        "answer": "ĐẠI DƯƠNG",
-        "keyIndex": 0,
-        "clue": "Khối nước mặn rất rộng lớn (2 tiếng)."
-      },
-      {
-        "answer": "ĐỘNG VẬT",
+        "answer": "CHÚC MỪNG",
         "keyIndex": 1,
-        "clue": "Sinh vật biết di chuyển, không phải thực vật (2 tiếng)."
+        "clue": "Lời tỏ niềm vui với ai đó (2 tiếng)."
       },
       {
-        "answer": "GIẢI PHÓNG",
-        "keyIndex": 7,
-        "clue": "Hành động đưa vùng đất thoát chiếm đóng (2 tiếng)."
+        "answer": "HÒA BÌNH",
+        "keyIndex": 2,
+        "clue": "Trạng thái không còn chiến tranh (2 tiếng)."
       },
       {
-        "answer": "CÔNG NGHỆ",
-        "keyIndex": 5,
-        "clue": "Ứng dụng khoa học vào đời sống (2 tiếng)."
+        "answer": "BAN",
+        "keyIndex": 2,
+        "clue": "Nhóm người cùng một nhiệm vụ (1 tiếng)."
+      },
+      {
+        "answer": "GẤU",
+        "keyIndex": 0,
+        "clue": "Thú lớn, thân lông dày (1 tiếng)."
+      },
+      {
+        "answer": "BẢN ĐỒ",
+        "keyIndex": 3,
+        "clue": "Tờ vẽ vị trí sông núi, đường sá (2 tiếng)."
+      },
+      {
+        "answer": "NỘM",
+        "keyIndex": 1,
+        "clue": "Món rau/trái trộn chua ngọt (1 tiếng)."
+      },
+      {
+        "answer": "KIÊN GIANG",
+        "keyIndex": 3,
+        "clue": "Tỉnh cực Tây Nam, nhiều đảo (2 tiếng)."
+      },
+      {
+        "answer": "NGƯỜI",
+        "keyIndex": 1,
+        "clue": "Sinh vật loài Homo sapiens (1 tiếng)."
       }
     ]
   },
@@ -3086,47 +3085,47 @@ window.CROSSWORD_PACKS = [
     "title": "Thác nước",
     "blurb": "9 hàng · trắng xóa.",
     "keyword": "THÁC NƯỚC",
-    "keywordClue": "Dòng nước đổ từ cao xuống (2 tiếng).",
+    "keywordClue": "Dòng chảy đổ từ cao xuống trắng xóa (2 tiếng).",
     "rows": [
       {
-        "answer": "ĐỘNG VẬT",
-        "keyIndex": 6,
-        "clue": "Sinh vật biết di chuyển, không phải thực vật (2 tiếng)."
+        "answer": "TÀI",
+        "keyIndex": 0,
+        "clue": "Năng lực bẩm sinh hoặc rèn luyện (1 tiếng)."
       },
       {
-        "answer": "NHẸ",
-        "keyIndex": 1,
-        "clue": "Không nặng (1 tiếng)."
+        "answer": "ÁNH",
+        "keyIndex": 2,
+        "clue": "Tia sáng chiếu tới (1 tiếng)."
       },
       {
-        "answer": "BÓNG ĐÁ",
-        "keyIndex": 5,
-        "clue": "Môn thể thao đá bóng vào lưới (2 tiếng)."
+        "answer": "CHÁY",
+        "keyIndex": 2,
+        "clue": "Ngọn lửa đang thiêu đốt (1 tiếng)."
       },
       {
         "answer": "CỤ",
         "keyIndex": 0,
-        "clue": "Ông bà lớn tuổi (1 tiếng)."
+        "clue": "Ông bà đã rất cao tuổi (1 tiếng)."
       },
       {
-        "answer": "MÁY TÍNH",
-        "keyIndex": 5,
-        "clue": "Thiết bị xử lý thông tin (2 tiếng)."
+        "answer": "ĐIỆN THOẠI",
+        "keyIndex": 3,
+        "clue": "Máy liên lạc mang theo người (2 tiếng)."
       },
       {
-        "answer": "TRƯỜNG HỌC",
+        "answer": "NGƯỜI",
         "keyIndex": 2,
-        "clue": "Cơ sở giáo dục (2 tiếng)."
+        "clue": "Sinh vật loài Homo sapiens (1 tiếng)."
       },
       {
-        "answer": "ƯỚC",
-        "keyIndex": 1,
-        "clue": "Mong muốn (1 tiếng)."
-      },
-      {
-        "answer": "LỊCH SỬ",
+        "answer": "NHỚ",
         "keyIndex": 2,
-        "clue": "Quá khứ của dân tộc, nhân loại (2 tiếng)."
+        "clue": "Ghi lại trong trí óc (1 tiếng)."
+      },
+      {
+        "answer": "NHẠC",
+        "keyIndex": 3,
+        "clue": "Âm thanh có giai điệu (1 tiếng)."
       }
     ]
   },
@@ -3135,17 +3134,17 @@ window.CROSSWORD_PACKS = [
     "title": "Ruộng bậc",
     "blurb": "9 hàng · vàng óng.",
     "keyword": "RUỘNG BẬC",
-    "keywordClue": "Ruộng bậc thang vùng cao (2 tiếng).",
+    "keywordClue": "Thửa lúa xếp tầng ở vùng cao (2 tiếng).",
     "rows": [
       {
         "answer": "BÓNG RỔ",
         "keyIndex": 4,
-        "clue": "Môn ném bóng vào rổ (2 tiếng)."
+        "clue": "Môn ném trái tròn vào vòng cao (2 tiếng)."
       },
       {
         "answer": "ĐUA",
         "keyIndex": 1,
-        "clue": "Thi tốc độ (1 tiếng)."
+        "clue": "Cuộc thi xem ai nhanh hơn (1 tiếng)."
       },
       {
         "answer": "RỘNG",
@@ -3153,29 +3152,29 @@ window.CROSSWORD_PACKS = [
         "clue": "Có bề ngang lớn (1 tiếng)."
       },
       {
-        "answer": "HỒ CHÍ MINH",
-        "keyIndex": 7,
-        "clue": "Lãnh tụ cách mạng Việt Nam (3 tiếng)."
+        "answer": "MIỀN NAM",
+        "keyIndex": 3,
+        "clue": "Phần lãnh thổ phía dưới của Tổ quốc (2 tiếng)."
       },
       {
-        "answer": "SEA GAMES",
+        "answer": "HỒNG",
         "keyIndex": 3,
-        "clue": "Đại hội thể thao Đông Nam Á (2 từ)."
+        "clue": "Màu đỏ nhạt; cũng tên một loại quả (1 tiếng)."
       },
       {
-        "answer": "BẠN BÈ",
-        "keyIndex": 3,
-        "clue": "Những người thân thiết cùng chơi (2 tiếng)."
+        "answer": "BÀN TAY",
+        "keyIndex": 0,
+        "clue": "Phần cuối chi trên, năm ngón (2 tiếng)."
       },
       {
         "answer": "ĐỘNG VẬT",
         "keyIndex": 5,
-        "clue": "Sinh vật biết di chuyển, không phải thực vật (2 tiếng)."
+        "clue": "Loài sống biết đi, không phải cây cối (2 tiếng)."
       },
       {
-        "answer": "BÁO CHÍ",
+        "answer": "CHÚC MỪNG",
         "keyIndex": 3,
-        "clue": "Ngành truyền thông in và số (2 tiếng)."
+        "clue": "Lời tỏ niềm vui với ai đó (2 tiếng)."
       }
     ]
   },
@@ -3184,47 +3183,47 @@ window.CROSSWORD_PACKS = [
     "title": "Làng nghề",
     "blurb": "9 hàng · bàn tay.",
     "keyword": "LÀNG NGHỀ",
-    "keywordClue": "Làng chuyên một nghề thủ công (2 tiếng).",
+    "keywordClue": "Nơi cư dân chuyên một việc làm thủ công (2 tiếng).",
     "rows": [
       {
         "answer": "LÃO",
         "keyIndex": 0,
-        "clue": "Người già (1 tiếng)."
+        "clue": "Người đã cao tuổi (1 tiếng)."
       },
       {
         "answer": "BẢO TÀNG",
         "keyIndex": 4,
-        "clue": "Nơi trưng bày hiện vật lịch sử (2 tiếng)."
+        "clue": "Nơi trưng bày hiện vật quá khứ (2 tiếng)."
       },
       {
-        "answer": "NĂNG LƯỢNG",
-        "keyIndex": 0,
-        "clue": "Khả năng sinh công (2 tiếng)."
+        "answer": "DÒNG SÔNG",
+        "keyIndex": 6,
+        "clue": "Luồng nước ngọt chảy dài trên đất (2 tiếng)."
       },
       {
-        "answer": "TIẾNG",
-        "keyIndex": 4,
-        "clue": "Ngôn ngữ; âm thanh (1 tiếng)."
-      },
-      {
-        "answer": "MIỀN",
+        "answer": "HỒNG",
         "keyIndex": 3,
-        "clue": "Vùng địa lý lớn (1 tiếng)."
+        "clue": "Màu đỏ nhạt; cũng tên một loại quả (1 tiếng)."
       },
       {
-        "answer": "GIA ĐÌNH",
+        "answer": "HƯƠNG",
+        "keyIndex": 3,
+        "clue": "Mùi thơm dễ chịu (1 tiếng)."
+      },
+      {
+        "answer": "ĐÀ NẴNG",
+        "keyIndex": 5,
+        "clue": "Thành phố ven khơi miền Trung (2 tiếng)."
+      },
+      {
+        "answer": "HẸN",
         "keyIndex": 0,
-        "clue": "Tập hợp người thân cùng sống (2 tiếng)."
-      },
-      {
-        "answer": "NHỊP",
-        "keyIndex": 1,
-        "clue": "Nhịp điệu trong âm nhạc hoặc thơ (1 tiếng)."
+        "clue": "Ước trước sẽ gặp nhau (1 tiếng)."
       },
       {
         "answer": "NỀN",
         "keyIndex": 1,
-        "clue": "Phần đế, cơ sở (1 tiếng)."
+        "clue": "Phần đế bên dưới công trình (1 tiếng)."
       }
     ]
   },
@@ -3233,52 +3232,52 @@ window.CROSSWORD_PACKS = [
     "title": "Tranh Hàng Trống",
     "blurb": "10 hàng · Tết.",
     "keyword": "HÀNG TRỐNG",
-    "keywordClue": "Dòng tranh dân gian Hà Nội (2 tiếng).",
+    "keywordClue": "Tranh dân gian gắn khu phố xưa thủ đô (2 tiếng).",
     "rows": [
       {
-        "answer": "THUỐC",
+        "answer": "THỊ",
         "keyIndex": 1,
-        "clue": "Chất dùng để chữa bệnh (1 tiếng)."
+        "clue": "Tiếng Hán của mắt; cũng tên phụ nữ (1 tiếng)."
       },
       {
-        "answer": "GHI BÀN",
-        "keyIndex": 4,
-        "clue": "Đưa bóng vào lưới đối phương (2 tiếng)."
+        "answer": "ĐÀN",
+        "keyIndex": 1,
+        "clue": "Nhạc cụ có dây để khảy hoặc kéo (1 tiếng)."
       },
       {
-        "answer": "MIỀN NAM",
-        "keyIndex": 3,
-        "clue": "Phần lãnh thổ phía Nam Việt Nam (2 tiếng)."
-      },
-      {
-        "answer": "SÔNG",
-        "keyIndex": 3,
-        "clue": "Dòng nước ngọt chảy ra biển (1 tiếng)."
-      },
-      {
-        "answer": "KẾT BẠN",
+        "answer": "KINH",
         "keyIndex": 2,
-        "clue": "Trở thành bạn với ai đó (2 tiếng)."
+        "clue": "Sách cổ thiêng; cũng chỉ đô thành (1 tiếng)."
       },
       {
-        "answer": "TRƯỜNG",
+        "answer": "CÔNG VIÊN",
+        "keyIndex": 3,
+        "clue": "Khu trồng cây chung cho mọi người trong phố (2 tiếng)."
+      },
+      {
+        "answer": "ĐẤT NƯỚC",
+        "keyIndex": 2,
+        "clue": "Quốc gia, non sông gấm vóc (2 tiếng)."
+      },
+      {
+        "answer": "TRỐNG",
         "keyIndex": 1,
-        "clue": "Nơi dạy và học (1 tiếng)."
+        "clue": "Nhạc cụ gõ, mặt da căng (1 tiếng)."
       },
       {
-        "answer": "BỐ",
-        "keyIndex": 1,
-        "clue": "Người cha (1 tiếng)."
+        "answer": "PHỐ",
+        "keyIndex": 2,
+        "clue": "Con đường trong thành thị đông đúc (1 tiếng)."
       },
       {
-        "answer": "THIÊN NHIÊN",
-        "keyIndex": 4,
-        "clue": "Thế giới tự nhiên quanh ta (2 tiếng)."
+        "answer": "VĂN",
+        "keyIndex": 2,
+        "clue": "Lĩnh vực chữ nghĩa, đối lập với võ (1 tiếng)."
       },
       {
-        "answer": "NGỌC",
-        "keyIndex": 1,
-        "clue": "Đá quý (1 tiếng)."
+        "answer": "ĐỒNG BẰNG",
+        "keyIndex": 3,
+        "clue": "Vùng đất phẳng, màu mỡ phù sa (2 tiếng)."
       }
     ]
   },
@@ -3287,32 +3286,32 @@ window.CROSSWORD_PACKS = [
     "title": "Tuồng",
     "blurb": "9 hàng · mặt nạ.",
     "keyword": "HÁT TUỒNG",
-    "keywordClue": "Loại hình sân khấu cổ (2 tiếng).",
+    "keywordClue": "Loại hình sân khấu cổ có mặt nạ (2 tiếng).",
     "rows": [
       {
-        "answer": "KHÔNG KHÍ",
-        "keyIndex": 1,
-        "clue": "Hỗn hợp khí quanh Trái Đất (2 tiếng)."
-      },
-      {
-        "answer": "GIÁO DỤC",
-        "keyIndex": 2,
-        "clue": "Hoạt động dạy và học (2 tiếng)."
-      },
-      {
-        "answer": "TỔ",
+        "answer": "HẠN HÁN",
         "keyIndex": 0,
-        "clue": "Nơi chim làm tổ; tổ chức nhỏ (1 tiếng)."
+        "clue": "Tình trạng thiếu mưa kéo dài (2 tiếng)."
       },
       {
-        "answer": "ĐẤT",
-        "keyIndex": 2,
-        "clue": "Phần bề mặt Trái Đất để canh tác (1 tiếng)."
+        "answer": "KIM TỰ THÁP",
+        "keyIndex": 7,
+        "clue": "Công trình đá cổ hình chóp ở Ai Cập (3 tiếng)."
       },
       {
-        "answer": "TÀU",
+        "answer": "THỎ",
+        "keyIndex": 0,
+        "clue": "Động vật tai dài, nhảy nhanh (1 tiếng)."
+      },
+      {
+        "answer": "ÍT",
+        "keyIndex": 1,
+        "clue": "Số lượng nhỏ, không nhiều (1 tiếng)."
+      },
+      {
+        "answer": "YÊU",
         "keyIndex": 2,
-        "clue": "Phương tiện đi trên nước (1 tiếng)."
+        "clue": "Tình cảm thương mến sâu sắc (1 tiếng)."
       },
       {
         "answer": "ĐỒI",
@@ -3320,14 +3319,14 @@ window.CROSSWORD_PACKS = [
         "clue": "Gò đất cao vừa phải (1 tiếng)."
       },
       {
-        "answer": "BIỂN ĐÔNG",
-        "keyIndex": 3,
-        "clue": "Vùng biển phía Đông Việt Nam (2 tiếng)."
+        "answer": "THIÊN NHIÊN",
+        "keyIndex": 5,
+        "clue": "Thế giới hoang dã ngoài trời quanh ta (2 tiếng)."
       },
       {
-        "answer": "HOÀNG",
+        "answer": "LƯƠNG",
         "keyIndex": 4,
-        "clue": "Thuộc vua chúa; cũng họ (1 tiếng)."
+        "clue": "Tiền công nhận được hàng tháng (1 tiếng)."
       }
     ]
   },
@@ -3336,7 +3335,7 @@ window.CROSSWORD_PACKS = [
     "title": "Cồng chiêng",
     "blurb": "10 hàng · lễ hội.",
     "keyword": "CỒNG CHIÊNG",
-    "keywordClue": "Nhạc cụ Tây Nguyên (2 tiếng).",
+    "keywordClue": "Bộ nhạc cụ kim loại của cao nguyên (2 tiếng).",
     "rows": [
       {
         "answer": "ỐC",
@@ -3346,47 +3345,47 @@ window.CROSSWORD_PACKS = [
       {
         "answer": "ĐÈN LỒNG",
         "keyIndex": 4,
-        "clue": "Đồ trang trí ánh sáng ngày Tết Trung thu (2 tiếng)."
+        "clue": "Đồ trang trí sáng ngày rằm tháng 8 (2 tiếng)."
       },
       {
-        "answer": "QUÂN",
+        "answer": "PHONG CẢNH",
+        "keyIndex": 7,
+        "clue": "Quang đãng thiên nhiên đẹp mắt (2 tiếng)."
+      },
+      {
+        "answer": "HẾT LÒNG",
+        "keyIndex": 6,
+        "clue": "Dốc toàn bộ tâm sức cho việc (2 tiếng)."
+      },
+      {
+        "answer": "NGỌC",
         "keyIndex": 3,
-        "clue": "Lực lượng vũ trang (1 tiếng)."
+        "clue": "Đá quý bóng, thường lục hoặc trắng (1 tiếng)."
       },
       {
-        "answer": "HÙNG",
+        "answer": "SẠCH SẼ",
         "keyIndex": 3,
-        "clue": "Anh hùng, hùng mạnh (1 tiếng)."
-      },
-      {
-        "answer": "CÁT",
-        "keyIndex": 0,
-        "clue": "Hạt khoáng nhỏ ở bãi biển (1 tiếng)."
-      },
-      {
-        "answer": "THỊ",
-        "keyIndex": 1,
-        "clue": "Thị xã; cũng thị giác (1 tiếng)."
+        "clue": "Không bẩn, gọn gàng ngăn nắp (2 tiếng)."
       },
       {
         "answer": "KIM",
         "keyIndex": 1,
-        "clue": "Loại kim loại; cũng kim may (1 tiếng)."
+        "clue": "Chất liệu bóng dùng làm trang sức; cũng mũi may (1 tiếng)."
       },
       {
         "answer": "TIÊN",
         "keyIndex": 2,
-        "clue": "Nhân vật thần thoại (1 tiếng)."
+        "clue": "Nhân vật thần thoại bay trên mây (1 tiếng)."
       },
       {
-        "answer": "HÀNH TINH",
+        "answer": "HÀ NỘI",
         "keyIndex": 2,
-        "clue": "Thiên thể quay quanh một ngôi sao (2 tiếng)."
+        "clue": "Thủ đô của Việt Nam (2 tiếng)."
       },
       {
-        "answer": "TRƯỜNG",
-        "keyIndex": 5,
-        "clue": "Nơi dạy và học (1 tiếng)."
+        "answer": "CÔNG VIÊN",
+        "keyIndex": 3,
+        "clue": "Khu trồng cây chung cho mọi người trong phố (2 tiếng)."
       }
     ]
   },
@@ -3395,47 +3394,47 @@ window.CROSSWORD_PACKS = [
     "title": "Tết Trung thu",
     "blurb": "9 hàng · đèn và bánh.",
     "keyword": "TRUNG THU",
-    "keywordClue": "Tết thiếu nhi rằm tháng 8 (2 tiếng).",
+    "keywordClue": "Tết thiếu nhi vào rằm tháng tám (2 tiếng).",
     "rows": [
       {
-        "answer": "KARATE",
+        "answer": "TỔ QUỐC",
+        "keyIndex": 0,
+        "clue": "Đất thiêng liêng của dân tộc (2 tiếng)."
+      },
+      {
+        "answer": "MẶT TRỜI",
         "keyIndex": 4,
-        "clue": "Võ thuật Nhật Bản (1 từ)."
+        "clue": "Ngôi sao trung tâm hệ hành tinh ta (2 tiếng)."
+      },
+      {
+        "answer": "CUỘC SỐNG",
+        "keyIndex": 1,
+        "clue": "Đời thường hàng ngày của con người (2 tiếng)."
       },
       {
         "answer": "MẶT TRĂNG",
-        "keyIndex": 4,
-        "clue": "Vệ tinh tự nhiên của Trái Đất (2 tiếng)."
+        "keyIndex": 6,
+        "clue": "Vệ tinh tự nhiên của địa cầu (2 tiếng)."
       },
       {
-        "answer": "THUỐC",
-        "keyIndex": 2,
-        "clue": "Chất dùng để chữa bệnh (1 tiếng)."
-      },
-      {
-        "answer": "HẸN",
-        "keyIndex": 2,
-        "clue": "Ước hẹn gặp nhau (1 tiếng)."
-      },
-      {
-        "answer": "KHÔNG KHÍ",
-        "keyIndex": 4,
-        "clue": "Hỗn hợp khí quanh Trái Đất (2 tiếng)."
-      },
-      {
-        "answer": "TIÊN",
+        "answer": "GÀ",
         "keyIndex": 0,
-        "clue": "Nhân vật thần thoại (1 tiếng)."
+        "clue": "Gia cầm nuôi lấy thịt và trứng (1 tiếng)."
       },
       {
-        "answer": "HẢI ĐẢO",
+        "answer": "TÂM",
         "keyIndex": 0,
-        "clue": "Đảo nằm ngoài khơi (2 tiếng)."
+        "clue": "Trái tim; cũng cõi lòng (1 tiếng)."
       },
       {
-        "answer": "QUÂN ĐỘI",
+        "answer": "HẠT",
+        "keyIndex": 0,
+        "clue": "Phần nhân để gieo trồng (1 tiếng)."
+      },
+      {
+        "answer": "QUÀ",
         "keyIndex": 1,
-        "clue": "Lực lượng vũ trang quốc gia (2 tiếng)."
+        "clue": "Món đem biếu, tặng ai đó (1 tiếng)."
       }
     ]
   },
@@ -3444,52 +3443,52 @@ window.CROSSWORD_PACKS = [
     "title": "Phòng thí nghiệm",
     "blurb": "9 hàng · ống nghiệm.",
     "keyword": "THÍ NGHIỆM",
-    "keywordClue": "Thử nghiệm khoa học (2 tiếng).",
+    "keywordClue": "Phép thử để kiểm chứng khoa học (2 tiếng).",
     "rows": [
       {
-        "answer": "TÀI",
+        "answer": "TA",
         "keyIndex": 0,
-        "clue": "Năng lực, tài năng (1 tiếng)."
+        "clue": "Đại từ chỉ chúng mình (1 tiếng)."
       },
       {
-        "answer": "ÁNH",
-        "keyIndex": 2,
-        "clue": "Ánh sáng (1 tiếng)."
+        "answer": "KHÔNG KHÍ",
+        "keyIndex": 1,
+        "clue": "Hỗn hợp quanh Trái Đất để thở (2 tiếng)."
       },
       {
         "answer": "MÁY TÍNH",
         "keyIndex": 4,
-        "clue": "Thiết bị xử lý thông tin (2 tiếng)."
+        "clue": "Thiết bị xử lý thông tin số (2 tiếng)."
       },
       {
-        "answer": "NGÂN HÀ",
+        "answer": "NHẸ",
         "keyIndex": 0,
-        "clue": "Hệ sao chứa Hệ Mặt Trời (2 tiếng)."
+        "clue": "Không nặng, dễ nhấc (1 tiếng)."
       },
       {
-        "answer": "GẤU",
-        "keyIndex": 0,
-        "clue": "Động vật lớn, có lông dày (1 tiếng)."
+        "answer": "TIẾNG",
+        "keyIndex": 4,
+        "clue": "Ngôn ngữ; cũng âm thanh phát ra (1 từ)."
       },
       {
-        "answer": "HẢI ĐẢO",
-        "keyIndex": 0,
-        "clue": "Đảo nằm ngoài khơi (2 tiếng)."
-      },
-      {
-        "answer": "NÓI",
-        "keyIndex": 2,
-        "clue": "Phát ra lời nói (1 tiếng)."
-      },
-      {
-        "answer": "THƯ VIỆN",
+        "answer": "DANH NHÂN",
         "keyIndex": 5,
-        "clue": "Nơi lưu trữ và cho mượn sách (2 tiếng)."
+        "clue": "Người nổi tiếng vì công lao (2 tiếng)."
       },
       {
-        "answer": "MÓN",
-        "keyIndex": 0,
-        "clue": "Một bộ môn hoặc món ăn (1 tiếng)."
+        "answer": "HÀ NỘI",
+        "keyIndex": 4,
+        "clue": "Thủ đô của Việt Nam (2 tiếng)."
+      },
+      {
+        "answer": "DIỆP",
+        "keyIndex": 2,
+        "clue": "Lá non, cũng tên trong thực vật học (1 tiếng)."
+      },
+      {
+        "answer": "ÂM",
+        "keyIndex": 1,
+        "clue": "Tiếng phát ra từ nguồn dao động (1 tiếng)."
       }
     ]
   },
@@ -3498,37 +3497,37 @@ window.CROSSWORD_PACKS = [
     "title": "Máy chiếu",
     "blurb": "9 hàng · bài giảng.",
     "keyword": "MÁY CHIẾU",
-    "keywordClue": "Thiết bị chiếu hình lên màn (2 tiếng).",
+    "keywordClue": "Thiết bị phóng hình lên màn (2 tiếng).",
     "rows": [
       {
         "answer": "MÙA XUÂN",
         "keyIndex": 0,
-        "clue": "Mùa đầu năm, hoa nở (2 tiếng)."
+        "clue": "Khoảng đầu năm, hoa nở rộ (2 tiếng)."
       },
       {
-        "answer": "TÁO",
+        "answer": "SÁCH",
         "keyIndex": 1,
-        "clue": "Loại quả tròn, giòn (1 tiếng)."
+        "clue": "Tập giấy in chữ để đọc (1 tiếng)."
       },
       {
-        "answer": "Y TẾ",
+        "answer": "TÂY",
+        "keyIndex": 2,
+        "clue": "Phương mặt trời lặn (1 tiếng)."
+      },
+      {
+        "answer": "CA",
         "keyIndex": 0,
-        "clue": "Ngành chăm sóc sức khỏe (2 tiếng)."
+        "clue": "Khúc hát; cũng đơn vị đo thể tích (1 tiếng)."
       },
       {
-        "answer": "CỎ",
-        "keyIndex": 0,
-        "clue": "Thực vật thân thảo thấp (1 tiếng)."
-      },
-      {
-        "answer": "THỜI GIAN",
-        "keyIndex": 1,
-        "clue": "Đại lượng đo sự trôi đi của sự việc (2 tiếng)."
+        "answer": "SẠCH SẼ",
+        "keyIndex": 3,
+        "clue": "Không bẩn, gọn gàng ngăn nắp (2 tiếng)."
       },
       {
         "answer": "HỌC SINH",
         "keyIndex": 4,
-        "clue": "Người đang học ở trường phổ thông (2 tiếng)."
+        "clue": "Người đang theo lớp phổ thông (2 tiếng)."
       },
       {
         "answer": "HỦ TIẾU",
@@ -3547,52 +3546,52 @@ window.CROSSWORD_PACKS = [
     "title": "Internet học",
     "blurb": "10 hàng · màn hình.",
     "keyword": "HỌC ONLINE",
-    "keywordClue": "Học qua mạng (2 tiếng).",
+    "keywordClue": "Theo lớp qua mạng internet (2 tiếng).",
     "rows": [
       {
-        "answer": "MARATHON",
-        "keyIndex": 5,
-        "clue": "Cự ly chạy khoảng 42 km (1 từ)."
+        "answer": "HÀNH TINH",
+        "keyIndex": 7,
+        "clue": "Thiên thể quay quanh một ngôi sao (2 tiếng)."
       },
       {
-        "answer": "HỌC SINH",
+        "answer": "HỌC",
         "keyIndex": 1,
-        "clue": "Người đang học ở trường phổ thông (2 tiếng)."
+        "clue": "Tiếp thu kiến thức (1 tiếng)."
       },
       {
-        "answer": "DU LỊCH",
-        "keyIndex": 4,
-        "clue": "Đi thăm thú nhiều nơi để nghỉ ngơi (2 tiếng)."
-      },
-      {
-        "answer": "BÃO",
-        "keyIndex": 2,
-        "clue": "Hiện tượng gió mạnh kèm mưa lớn (1 tiếng)."
-      },
-      {
-        "answer": "NẾN",
-        "keyIndex": 2,
-        "clue": "Que sáp cháy cho ánh sáng (1 tiếng)."
-      },
-      {
-        "answer": "ĐÈN LỒNG",
+        "answer": "CUỘC SỐNG",
         "keyIndex": 3,
-        "clue": "Đồ trang trí ánh sáng ngày Tết Trung thu (2 tiếng)."
+        "clue": "Đời thường hàng ngày của con người (2 tiếng)."
       },
       {
-        "answer": "ĐIỆN",
+        "answer": "HOA",
         "keyIndex": 1,
-        "clue": "Năng lượng dùng cho thiết bị (1 tiếng)."
+        "clue": "Bông nở trên cây (1 tiếng)."
       },
       {
-        "answer": "NĂNG LƯỢNG",
+        "answer": "NÔNG",
         "keyIndex": 0,
-        "clue": "Khả năng sinh công (2 tiếng)."
+        "clue": "Thuộc về nghề làm ruộng (1 tiếng)."
+      },
+      {
+        "answer": "LÁ",
+        "keyIndex": 0,
+        "clue": "Bộ phận xanh trên cành (1 tiếng)."
+      },
+      {
+        "answer": "THIÊN VĂN",
+        "keyIndex": 2,
+        "clue": "Khoa học nghiên cứu tinh tú trên trời (2 tiếng)."
+      },
+      {
+        "answer": "NÚI",
+        "keyIndex": 0,
+        "clue": "Địa hình cao nhô lên trời (1 tiếng)."
       },
       {
         "answer": "SEA GAMES",
-        "keyIndex": 6,
-        "clue": "Đại hội thể thao Đông Nam Á (2 từ)."
+        "keyIndex": 1,
+        "clue": "Đại hội thể thao khu vực Đông Nam Á (2 từ Anh)."
       }
     ]
   },
@@ -3601,52 +3600,52 @@ window.CROSSWORD_PACKS = [
     "title": "Tiếng Việt",
     "blurb": "10 hàng · chữ Quốc ngữ.",
     "keyword": "TIẾNG VIỆT",
-    "keywordClue": "Ngôn ngữ Việt Nam (2 tiếng).",
+    "keywordClue": "Ngôn ngữ chính thức của đất nước hình chữ S (2 từ).",
     "rows": [
       {
         "answer": "TÁO",
         "keyIndex": 0,
-        "clue": "Loại quả tròn, giòn (1 tiếng)."
+        "clue": "Loại quả tròn, thường giòn (1 tiếng)."
       },
       {
-        "answer": "QUÂN ĐỘI",
+        "answer": "GIẢI PHÓNG",
+        "keyIndex": 1,
+        "clue": "Hành động đưa vùng đất thoát chiếm đóng (2 tiếng)."
+      },
+      {
+        "answer": "TẾT",
+        "keyIndex": 1,
+        "clue": "Dịp lễ đầu năm theo âm lịch (1 tiếng)."
+      },
+      {
+        "answer": "ÔNG",
+        "keyIndex": 1,
+        "clue": "Nam giới lớn tuổi; bên nội trong nhà (1 tiếng)."
+      },
+      {
+        "answer": "ĐÈN LỒNG",
         "keyIndex": 6,
-        "clue": "Lực lượng vũ trang quốc gia (2 tiếng)."
+        "clue": "Đồ trang trí sáng ngày rằm tháng 8 (2 tiếng)."
       },
       {
-        "answer": "HỦ TIẾU",
+        "answer": "VUA",
+        "keyIndex": 0,
+        "clue": "Người đứng đầu một triều đại (1 tiếng)."
+      },
+      {
+        "answer": "NGƯỜI",
         "keyIndex": 4,
-        "clue": "Món nước miền Nam, sợi trong (2 tiếng)."
+        "clue": "Sinh vật loài Homo sapiens (1 tiếng)."
       },
       {
-        "answer": "VĂN HỌC",
+        "answer": "ĐIỆN",
         "keyIndex": 2,
-        "clue": "Nghệ thuật dùng ngôn từ (2 tiếng)."
+        "clue": "Năng lượng chạy thiết bị, bóng sáng (1 tiếng)."
       },
       {
-        "answer": "CHÚC MỪNG",
-        "keyIndex": 7,
-        "clue": "Lời tỏ niềm vui với ai đó (2 tiếng)."
-      },
-      {
-        "answer": "VŨ TRỤ",
-        "keyIndex": 0,
-        "clue": "Toàn bộ không gian và vật chất (2 tiếng)."
-      },
-      {
-        "answer": "THIÊN VĂN",
-        "keyIndex": 2,
-        "clue": "Khoa học nghiên cứu thiên thể (2 tiếng)."
-      },
-      {
-        "answer": "ĐIỆN THOẠI",
-        "keyIndex": 2,
-        "clue": "Thiết bị liên lạc di động (2 tiếng)."
-      },
-      {
-        "answer": "THUỐC",
-        "keyIndex": 0,
-        "clue": "Chất dùng để chữa bệnh (1 tiếng)."
+        "answer": "KARATE",
+        "keyIndex": 4,
+        "clue": "Võ Nhật, đòn đá và đấm tay không (1 từ Anh)."
       }
     ]
   },
@@ -3655,47 +3654,47 @@ window.CROSSWORD_PACKS = [
     "title": "Tiếng Anh",
     "blurb": "9 hàng · giao tiếp.",
     "keyword": "TIẾNG ANH",
-    "keywordClue": "Ngôn ngữ quốc tế phổ biến (2 tiếng).",
+    "keywordClue": "Ngôn ngữ quốc tế dùng rộng rãi toàn cầu (2 từ).",
     "rows": [
       {
-        "answer": "KARATE",
-        "keyIndex": 4,
-        "clue": "Võ thuật Nhật Bản (1 từ)."
+        "answer": "QUẠT",
+        "keyIndex": 3,
+        "clue": "Đồ tạo luồng gió mát (1 tiếng)."
       },
       {
-        "answer": "NGÔI SAO",
+        "answer": "THỜI GIAN",
         "keyIndex": 3,
-        "clue": "Thiên thể tự phát sáng (2 tiếng)."
+        "clue": "Đại lượng đo sự trôi đi của sự việc (2 tiếng)."
       },
       {
         "answer": "TẾT",
         "keyIndex": 1,
-        "clue": "Ngày lễ đầu năm âm lịch (1 tiếng)."
+        "clue": "Dịp lễ đầu năm theo âm lịch (1 tiếng)."
       },
       {
-        "answer": "NỀN",
-        "keyIndex": 0,
-        "clue": "Phần đế, cơ sở (1 tiếng)."
-      },
-      {
-        "answer": "BÓNG ĐÁ",
+        "answer": "ĐẤT NƯỚC",
         "keyIndex": 3,
-        "clue": "Môn thể thao đá bóng vào lưới (2 tiếng)."
+        "clue": "Quốc gia, non sông gấm vóc (2 tiếng)."
       },
       {
-        "answer": "MA",
-        "keyIndex": 1,
-        "clue": "Trong truyền thuyết: hồn ma (1 tiếng)."
+        "answer": "CÔNG VIÊN",
+        "keyIndex": 3,
+        "clue": "Khu trồng cây chung cho mọi người trong phố (2 tiếng)."
       },
       {
-        "answer": "RỪNG",
+        "answer": "BIA",
         "keyIndex": 2,
-        "clue": "Khu đất rộng nhiều cây lớn (1 tiếng)."
+        "clue": "Đồ uống lên men từ mạch nha (1 tiếng)."
       },
       {
-        "answer": "DANH NHÂN",
-        "keyIndex": 3,
-        "clue": "Người nổi tiếng vì công lao (2 tiếng)."
+        "answer": "BẠN BÈ",
+        "keyIndex": 2,
+        "clue": "Những người thân thiết cùng chơi (2 tiếng)."
+      },
+      {
+        "answer": "HÒA BÌNH",
+        "keyIndex": 0,
+        "clue": "Trạng thái không còn chiến tranh (2 tiếng)."
       }
     ]
   },
@@ -3704,52 +3703,52 @@ window.CROSSWORD_PACKS = [
     "title": "Phòng cháy",
     "blurb": "9 hàng · thoát hiểm.",
     "keyword": "PHÒNG CHÁY",
-    "keywordClue": "Ngăn ngừa cháy nổ (2 tiếng).",
+    "keywordClue": "Việc ngăn ngừa hỏa hoạn (2 tiếng).",
     "rows": [
       {
         "answer": "ĐẸP",
         "keyIndex": 2,
-        "clue": "Có vẻ đẹp (1 tiếng)."
+        "clue": "Có vẻ làm ưa nhìn, hài lòng (1 tiếng)."
       },
       {
-        "answer": "PHỞ",
+        "answer": "THỊ",
         "keyIndex": 1,
-        "clue": "Món bánh đa + nước dùng thịt (1 tiếng)."
+        "clue": "Tiếng Hán của mắt; cũng tên phụ nữ (1 tiếng)."
       },
       {
-        "answer": "DÒNG SÔNG",
+        "answer": "HÒA BÌNH",
         "keyIndex": 1,
-        "clue": "Luồng nước chảy dài trên đất (2 tiếng)."
-      },
-      {
-        "answer": "NẾN",
-        "keyIndex": 0,
-        "clue": "Que sáp cháy cho ánh sáng (1 tiếng)."
+        "clue": "Trạng thái không còn chiến tranh (2 tiếng)."
       },
       {
         "answer": "HỒNG",
-        "keyIndex": 3,
-        "clue": "Màu đỏ nhạt; cũng tên quả (1 tiếng)."
+        "keyIndex": 2,
+        "clue": "Màu đỏ nhạt; cũng tên một loại quả (1 tiếng)."
       },
       {
-        "answer": "CƠM",
+        "answer": "GỖ",
         "keyIndex": 0,
-        "clue": "Món ăn chính từ gạo (1 tiếng)."
+        "clue": "Phần thân cây dùng làm đồ mộc (1 tiếng)."
       },
       {
-        "answer": "KHOA HỌC",
+        "answer": "CỘNG",
+        "keyIndex": 0,
+        "clue": "Phép tính ghép thêm số vào nhau (1 tiếng)."
+      },
+      {
+        "answer": "GHI BÀN",
         "keyIndex": 1,
-        "clue": "Hệ thống tri thức nghiên cứu tự nhiên (2 tiếng)."
+        "clue": "Đưa trái tròn vào lưới đối phương (2 tiếng)."
       },
       {
-        "answer": "BÀI HÁT",
-        "keyIndex": 4,
-        "clue": "Tác phẩm thanh nhạc (2 tiếng)."
+        "answer": "ĐÁ",
+        "keyIndex": 1,
+        "clue": "Khoáng vật rắn ngoài thiên nhiên (1 tiếng)."
       },
       {
-        "answer": "CHÁY",
-        "keyIndex": 3,
-        "clue": "Ngọn lửa đang thiêu đốt (1 tiếng)."
+        "answer": "YÊN",
+        "keyIndex": 0,
+        "clue": "Trạng thái ổn; cũng đồ ngồi trên ngựa (1 tiếng)."
       }
     ]
   },
@@ -3758,47 +3757,47 @@ window.CROSSWORD_PACKS = [
     "title": "Tinh thần",
     "blurb": "9 hàng · vui khỏe.",
     "keyword": "TINH THẦN",
-    "keywordClue": "Trạng thái tâm lý (2 tiếng).",
+    "keywordClue": "Trạng thái tâm lý, vui buồn (2 tiếng).",
     "rows": [
       {
-        "answer": "TÀI",
+        "answer": "TINH VÂN",
         "keyIndex": 0,
-        "clue": "Năng lực, tài năng (1 tiếng)."
+        "clue": "Đám khí bụi phát sáng trên trời (2 tiếng)."
       },
       {
-        "answer": "THIÊN NHIÊN",
-        "keyIndex": 2,
-        "clue": "Thế giới tự nhiên quanh ta (2 tiếng)."
-      },
-      {
-        "answer": "LÍNH",
-        "keyIndex": 2,
-        "clue": "Người quân nhân (1 tiếng)."
-      },
-      {
-        "answer": "THƠ",
-        "keyIndex": 1,
-        "clue": "Thể loại văn vần (1 tiếng)."
-      },
-      {
-        "answer": "MỘT",
-        "keyIndex": 2,
-        "clue": "Số 1 (1 tiếng)."
-      },
-      {
-        "answer": "NHỊP",
-        "keyIndex": 1,
-        "clue": "Nhịp điệu trong âm nhạc hoặc thơ (1 tiếng)."
-      },
-      {
-        "answer": "CẦU",
-        "keyIndex": 1,
-        "clue": "Công trình bắc qua sông (1 tiếng)."
-      },
-      {
-        "answer": "KẾT BẠN",
+        "answer": "HÀNH TINH",
         "keyIndex": 5,
-        "clue": "Trở thành bạn với ai đó (2 tiếng)."
+        "clue": "Thiên thể quay quanh một ngôi sao (2 tiếng)."
+      },
+      {
+        "answer": "NA",
+        "keyIndex": 0,
+        "clue": "Quả có vảy mắt, ruột ngọt (1 tiếng)."
+      },
+      {
+        "answer": "BÀI HÁT",
+        "keyIndex": 3,
+        "clue": "Tác phẩm thanh nhạc có lời (2 tiếng)."
+      },
+      {
+        "answer": "THỊ",
+        "keyIndex": 0,
+        "clue": "Tiếng Hán của mắt; cũng tên phụ nữ (1 tiếng)."
+      },
+      {
+        "answer": "HỌC",
+        "keyIndex": 0,
+        "clue": "Tiếp thu kiến thức (1 tiếng)."
+      },
+      {
+        "answer": "THẦY",
+        "keyIndex": 2,
+        "clue": "Người đứng lớp giảng bài (1 tiếng)."
+      },
+      {
+        "answer": "VĂN HÓA",
+        "keyIndex": 2,
+        "clue": "Toàn bộ giá trị tinh thần cộng đồng (2 tiếng)."
       }
     ]
   },
@@ -3807,47 +3806,47 @@ window.CROSSWORD_PACKS = [
     "title": "Tôn trọng",
     "blurb": "9 hàng · phép lịch sự.",
     "keyword": "TÔN TRỌNG",
-    "keywordClue": "Coi trọng người khác (2 tiếng).",
+    "keywordClue": "Coi quý người khác theo phép lịch sự (2 tiếng).",
     "rows": [
       {
-        "answer": "TÂM",
+        "answer": "TỔ",
         "keyIndex": 0,
-        "clue": "Trái tim; tâm hồn (1 tiếng)."
+        "clue": "Chỗ chim đẻ trứng; nhóm nhỏ (1 tiếng)."
       },
       {
         "answer": "KHÔNG KHÍ",
         "keyIndex": 2,
-        "clue": "Hỗn hợp khí quanh Trái Đất (2 tiếng)."
+        "clue": "Hỗn hợp quanh Trái Đất để thở (2 tiếng)."
       },
       {
-        "answer": "CÔNG NGHỆ",
+        "answer": "CẢM ƠN",
+        "keyIndex": 4,
+        "clue": "Lời tỏ lòng tri ân (2 tiếng)."
+      },
+      {
+        "answer": "HẠT",
         "keyIndex": 2,
-        "clue": "Ứng dụng khoa học vào đời sống (2 tiếng)."
+        "clue": "Phần nhân để gieo trồng (1 tiếng)."
       },
       {
         "answer": "VŨ TRỤ",
-        "keyIndex": 2,
+        "keyIndex": 3,
         "clue": "Toàn bộ không gian và vật chất (2 tiếng)."
       },
       {
-        "answer": "KARATE",
-        "keyIndex": 2,
-        "clue": "Võ thuật Nhật Bản (1 từ)."
+        "answer": "VĂN HỌC",
+        "keyIndex": 4,
+        "clue": "Nghệ thuật sáng tác bằng ngôn từ (2 tiếng)."
       },
       {
-        "answer": "NGỌC",
-        "keyIndex": 2,
-        "clue": "Đá quý (1 tiếng)."
+        "answer": "MIỀN",
+        "keyIndex": 3,
+        "clue": "Vùng địa lý lớn trên bản đồ (1 tiếng)."
       },
       {
-        "answer": "HÙNG",
-        "keyIndex": 2,
-        "clue": "Anh hùng, hùng mạnh (1 tiếng)."
-      },
-      {
-        "answer": "ĐÈN LỒNG",
-        "keyIndex": 6,
-        "clue": "Đồ trang trí ánh sáng ngày Tết Trung thu (2 tiếng)."
+        "answer": "CUỘC SỐNG",
+        "keyIndex": 7,
+        "clue": "Đời thường hàng ngày của con người (2 tiếng)."
       }
     ]
   },
@@ -3856,52 +3855,52 @@ window.CROSSWORD_PACKS = [
     "title": "Trung thực",
     "blurb": "10 hàng · đức tính.",
     "keyword": "TRUNG THỰC",
-    "keywordClue": "Nói và làm đúng sự thật (2 tiếng).",
+    "keywordClue": "Nói và làm đúng với sự thật (2 tiếng).",
     "rows": [
       {
-        "answer": "TIẾNG",
-        "keyIndex": 0,
-        "clue": "Ngôn ngữ; âm thanh (1 tiếng)."
-      },
-      {
-        "answer": "BÓNG RỔ",
-        "keyIndex": 4,
-        "clue": "Môn ném bóng vào rổ (2 tiếng)."
-      },
-      {
-        "answer": "TUỔI",
-        "keyIndex": 1,
-        "clue": "Số năm đã sống (1 tiếng)."
-      },
-      {
-        "answer": "PHONG CẢNH",
-        "keyIndex": 3,
-        "clue": "Quang cảnh thiên nhiên đẹp (2 tiếng)."
-      },
-      {
-        "answer": "BẢO TÀNG",
-        "keyIndex": 6,
-        "clue": "Nơi trưng bày hiện vật lịch sử (2 tiếng)."
-      },
-      {
-        "answer": "HẠT",
+        "answer": "KẾT BẠN",
         "keyIndex": 2,
-        "clue": "Phần nhân để gieo trồng (1 tiếng)."
+        "clue": "Trở thành người thân thiết với ai (2 tiếng)."
       },
       {
-        "answer": "HỌA",
+        "answer": "RẠN SAN HÔ",
         "keyIndex": 0,
-        "clue": "Họa tiết hoặc hội họa (1 tiếng)."
+        "clue": "Hệ sinh thái dưới khơi dễ tổn thương (3 tiếng)."
+      },
+      {
+        "answer": "VUA",
+        "keyIndex": 1,
+        "clue": "Người đứng đầu một triều đại (1 tiếng)."
+      },
+      {
+        "answer": "ÁNH",
+        "keyIndex": 1,
+        "clue": "Tia sáng chiếu tới (1 tiếng)."
+      },
+      {
+        "answer": "BIỂN ĐÔNG",
+        "keyIndex": 7,
+        "clue": "Vùng nước mặn phía mặt trời mọc của Tổ quốc (2 tiếng)."
+      },
+      {
+        "answer": "TÂM",
+        "keyIndex": 0,
+        "clue": "Trái tim; cũng cõi lòng (1 tiếng)."
+      },
+      {
+        "answer": "BÀI HÁT",
+        "keyIndex": 3,
+        "clue": "Tác phẩm thanh nhạc có lời (2 tiếng)."
       },
       {
         "answer": "KIM TỰ THÁP",
         "keyIndex": 4,
-        "clue": "Công trình đá cổ Ai Cập (3 tiếng)."
+        "clue": "Công trình đá cổ hình chóp ở Ai Cập (3 tiếng)."
       },
       {
-        "answer": "CHIM",
+        "answer": "CHÈ",
         "keyIndex": 0,
-        "clue": "Động vật có cánh biết bay (1 tiếng)."
+        "clue": "Đồ uống từ lá; cũng món ngọt (1 tiếng)."
       }
     ]
   },
@@ -3910,47 +3909,47 @@ window.CROSSWORD_PACKS = [
     "title": "Tương lai",
     "blurb": "9 hàng · hy vọng.",
     "keyword": "TƯƠNG LAI",
-    "keywordClue": "Thời gian phía trước (2 tiếng).",
+    "keywordClue": "Thời gian phía trước còn chưa tới (2 tiếng).",
     "rows": [
       {
-        "answer": "TÁM",
-        "keyIndex": 0,
-        "clue": "Số 8 (1 tiếng)."
+        "answer": "VIỆT",
+        "keyIndex": 3,
+        "clue": "Thuộc về đất nước hình chữ S (1 tiếng)."
       },
       {
-        "answer": "XƯA",
+        "answer": "NƯỚC MẮM",
         "keyIndex": 1,
-        "clue": "Thời đã qua lâu (1 tiếng)."
+        "clue": "Gia vị lên men từ cá và muối (2 tiếng)."
       },
       {
-        "answer": "ĐẠI DƯƠNG",
-        "keyIndex": 5,
-        "clue": "Khối nước mặn rất rộng lớn (2 tiếng)."
+        "answer": "LƯƠNG",
+        "keyIndex": 2,
+        "clue": "Tiền công nhận được hàng tháng (1 tiếng)."
       },
       {
-        "answer": "GIẢI PHÓNG",
-        "keyIndex": 7,
-        "clue": "Hành động đưa vùng đất thoát chiếm đóng (2 tiếng)."
+        "answer": "BINH",
+        "keyIndex": 2,
+        "clue": "Người cầm vũ khí trong quân ngũ (1 tiếng)."
       },
       {
-        "answer": "NGÃ",
-        "keyIndex": 1,
-        "clue": "Té xuống (1 tiếng)."
+        "answer": "RỘNG",
+        "keyIndex": 3,
+        "clue": "Có bề ngang lớn (1 tiếng)."
       },
       {
         "answer": "DU LỊCH",
         "keyIndex": 2,
-        "clue": "Đi thăm thú nhiều nơi để nghỉ ngơi (2 tiếng)."
+        "clue": "Đi thăm thú nhiều nơi để nghỉ (2 tiếng)."
       },
       {
-        "answer": "XANH",
-        "keyIndex": 1,
-        "clue": "Màu của lá cây (1 tiếng)."
-      },
-      {
-        "answer": "PHIM",
+        "answer": "VUA",
         "keyIndex": 2,
-        "clue": "Tác phẩm điện ảnh (1 tiếng)."
+        "clue": "Người đứng đầu một triều đại (1 tiếng)."
+      },
+      {
+        "answer": "MIỀN",
+        "keyIndex": 1,
+        "clue": "Vùng địa lý lớn trên bản đồ (1 tiếng)."
       }
     ]
   },
@@ -3959,96 +3958,106 @@ window.CROSSWORD_PACKS = [
     "title": "Hạnh phúc",
     "blurb": "9 hàng · bình yên.",
     "keyword": "HẠNH PHÚC",
-    "keywordClue": "Trạng thái vui thỏa mãn (2 tiếng).",
+    "keywordClue": "Trạng thái vui thỏa trong đời (2 tiếng).",
     "rows": [
       {
-        "answer": "KHOA HỌC",
-        "keyIndex": 4,
-        "clue": "Hệ thống tri thức nghiên cứu tự nhiên (2 tiếng)."
-      },
-      {
-        "answer": "QUẠT",
-        "keyIndex": 2,
-        "clue": "Đồ tạo gió (1 tiếng)."
-      },
-      {
-        "answer": "NHÀ",
-        "keyIndex": 0,
-        "clue": "Nơi ở của gia đình (1 tiếng)."
-      },
-      {
-        "answer": "HOA",
-        "keyIndex": 0,
-        "clue": "Bông của cây (1 tiếng)."
-      },
-      {
-        "answer": "PIN",
-        "keyIndex": 0,
-        "clue": "Nguồn điện nhỏ (1 tiếng)."
-      },
-      {
-        "answer": "XANH",
+        "answer": "LÍNH",
         "keyIndex": 3,
-        "clue": "Màu của lá cây (1 tiếng)."
+        "clue": "Người trong quân ngũ (1 tiếng)."
       },
       {
-        "answer": "NÚI RỪNG",
+        "answer": "ÂM NHẠC",
+        "keyIndex": 4,
+        "clue": "Nghệ thuật giai điệu và tiết tấu (2 tiếng)."
+      },
+      {
+        "answer": "ÔNG",
         "keyIndex": 1,
-        "clue": "Địa hình cao và khu cây cối rậm (2 tiếng)."
+        "clue": "Nam giới lớn tuổi; bên nội trong nhà (1 tiếng)."
       },
       {
-        "answer": "CHA",
+        "answer": "THÊM",
+        "keyIndex": 1,
+        "clue": "Bổ sung phần nữa vào cái đã có (1 tiếng)."
+      },
+      {
+        "answer": "CÀ PHÊ",
+        "keyIndex": 2,
+        "clue": "Thức uống từ hạt rang xay (2 tiếng)."
+      },
+      {
+        "answer": "HỌC SINH",
+        "keyIndex": 6,
+        "clue": "Người đang theo lớp phổ thông (2 tiếng)."
+      },
+      {
+        "answer": "BÚT",
+        "keyIndex": 1,
+        "clue": "Dụng cụ để viết chữ (1 tiếng)."
+      },
+      {
+        "answer": "CỎ",
         "keyIndex": 0,
-        "clue": "Người bố (1 tiếng)."
+        "clue": "Thực vật thân thảo mọc thấp (1 tiếng)."
       }
     ]
   },
   {
     "id": "bo-de-p079",
-    "title": "Ô chữ · MARATHON",
-    "blurb": "8 hàng · bộ bổ sung offline.",
-    "keyword": "MARATHON",
-    "keywordClue": "Từ khóa dọc của bộ đề này (8 chữ).",
+    "title": "Ô chữ · HỆ SINH THÁI",
+    "blurb": "10 hàng · bộ bổ sung offline.",
+    "keyword": "HỆ SINH THÁI",
+    "keywordClue": "Cộng đồng loài sống và môi trường tương tác (3 tiếng).",
     "rows": [
       {
-        "answer": "TÂM",
-        "keyIndex": 2,
-        "clue": "Trái tim; tâm hồn (1 tiếng)."
-      },
-      {
-        "answer": "MƯA",
-        "keyIndex": 2,
-        "clue": "Nước từ mây rơi xuống (1 tiếng)."
-      },
-      {
-        "answer": "RỄ",
-        "keyIndex": 0,
-        "clue": "Phần cây dưới đất (1 tiếng)."
-      },
-      {
-        "answer": "XA",
-        "keyIndex": 1,
-        "clue": "Cách xa (1 tiếng)."
-      },
-      {
-        "answer": "PENALTY",
-        "keyIndex": 5,
-        "clue": "Quả phạt đền 11 m (1 từ)."
-      },
-      {
-        "answer": "KHOA HỌC",
-        "keyIndex": 4,
-        "clue": "Hệ thống tri thức nghiên cứu tự nhiên (2 tiếng)."
-      },
-      {
-        "answer": "TOÁN",
-        "keyIndex": 1,
-        "clue": "Môn học về số (1 tiếng)."
+        "answer": "HẠN HÁN",
+        "keyIndex": 3,
+        "clue": "Tình trạng thiếu mưa kéo dài (2 tiếng)."
       },
       {
         "answer": "THƯ VIỆN",
-        "keyIndex": 6,
-        "clue": "Nơi lưu trữ và cho mượn sách (2 tiếng)."
+        "keyIndex": 5,
+        "clue": "Nơi lưu trữ và cho mượn ấn phẩm (2 tiếng)."
+      },
+      {
+        "answer": "SÂN",
+        "keyIndex": 0,
+        "clue": "Khu đất trống trước nhà hoặc thi đấu (1 tiếng)."
+      },
+      {
+        "answer": "ĐIỆN THOẠI",
+        "keyIndex": 1,
+        "clue": "Máy liên lạc mang theo người (2 tiếng)."
+      },
+      {
+        "answer": "HÀNH TINH",
+        "keyIndex": 2,
+        "clue": "Thiên thể quay quanh một ngôi sao (2 tiếng)."
+      },
+      {
+        "answer": "CHỦ TỊCH",
+        "keyIndex": 1,
+        "clue": "Người đứng đầu một tổ chức (2 tiếng)."
+      },
+      {
+        "answer": "TINH VÂN",
+        "keyIndex": 0,
+        "clue": "Đám khí bụi phát sáng trên trời (2 tiếng)."
+      },
+      {
+        "answer": "HÀ NỘI",
+        "keyIndex": 0,
+        "clue": "Thủ đô của Việt Nam (2 tiếng)."
+      },
+      {
+        "answer": "ĐÁ",
+        "keyIndex": 1,
+        "clue": "Khoáng vật rắn ngoài thiên nhiên (1 tiếng)."
+      },
+      {
+        "answer": "THIÊN NHIÊN",
+        "keyIndex": 7,
+        "clue": "Thế giới hoang dã ngoài trời quanh ta (2 tiếng)."
       }
     ]
   },
@@ -4057,47 +4066,47 @@ window.CROSSWORD_PACKS = [
     "title": "Ô chữ · BIỂN ĐÔNG",
     "blurb": "8 hàng · bộ bổ sung offline.",
     "keyword": "BIỂN ĐÔNG",
-    "keywordClue": "Từ khóa dọc của bộ đề này (8 chữ).",
+    "keywordClue": "Vùng nước mặn phía mặt trời mọc của Tổ quốc (2 tiếng).",
     "rows": [
       {
-        "answer": "BẠN BÈ",
+        "answer": "BÀ",
         "keyIndex": 0,
-        "clue": "Những người thân thiết cùng chơi (2 tiếng)."
-      },
-      {
-        "answer": "PHIM",
-        "keyIndex": 2,
-        "clue": "Tác phẩm điện ảnh (1 tiếng)."
-      },
-      {
-        "answer": "BÃI BIỂN",
-        "keyIndex": 5,
-        "clue": "Dải cát ven biển để nghỉ mát (2 tiếng)."
+        "clue": "Người phụ nữ đã lớn tuổi (1 tiếng)."
       },
       {
         "answer": "NGƯỜI",
-        "keyIndex": 0,
-        "clue": "Sinh vật loài người (1 tiếng)."
+        "keyIndex": 4,
+        "clue": "Sinh vật loài Homo sapiens (1 tiếng)."
       },
       {
-        "answer": "ĐÁ",
-        "keyIndex": 0,
-        "clue": "Khoáng vật rắn (1 tiếng)."
+        "answer": "BIỂN ĐÔNG",
+        "keyIndex": 2,
+        "clue": "Vùng nước mặn phía mặt trời mọc của Tổ quốc (2 tiếng)."
       },
       {
-        "answer": "CỐ ĐÔ",
-        "keyIndex": 3,
-        "clue": "Kinh đô xưa của một quốc gia (2 tiếng)."
+        "answer": "ÁNH",
+        "keyIndex": 1,
+        "clue": "Tia sáng chiếu tới (1 tiếng)."
+      },
+      {
+        "answer": "ĐIỆN THOẠI",
+        "keyIndex": 0,
+        "clue": "Máy liên lạc mang theo người (2 tiếng)."
       },
       {
         "answer": "ÔNG",
-        "keyIndex": 1,
-        "clue": "Người đàn ông lớn tuổi; ông nội (1 tiếng)."
+        "keyIndex": 0,
+        "clue": "Nam giới lớn tuổi; bên nội trong nhà (1 tiếng)."
       },
       {
-        "answer": "TRƯỜNG HỌC",
-        "keyIndex": 5,
-        "clue": "Cơ sở giáo dục (2 tiếng)."
+        "answer": "CẢM ƠN",
+        "keyIndex": 4,
+        "clue": "Lời tỏ lòng tri ân (2 tiếng)."
+      },
+      {
+        "answer": "ĐẠI DƯƠNG",
+        "keyIndex": 7,
+        "clue": "Khối nước mặn mênh mông toàn cầu (2 tiếng)."
       }
     ]
   },
@@ -4106,52 +4115,52 @@ window.CROSSWORD_PACKS = [
     "title": "Ô chữ · ĐIỆN THOẠI",
     "blurb": "9 hàng · bộ bổ sung offline.",
     "keyword": "ĐIỆN THOẠI",
-    "keywordClue": "Từ khóa dọc của bộ đề này (9 chữ).",
+    "keywordClue": "Máy liên lạc mang theo người (2 tiếng).",
     "rows": [
       {
         "answer": "ĐÀN",
         "keyIndex": 0,
-        "clue": "Nhạc cụ có dây (1 tiếng)."
+        "clue": "Nhạc cụ có dây để khảy hoặc kéo (1 tiếng)."
       },
       {
-        "answer": "QUÂN ĐỘI",
-        "keyIndex": 6,
-        "clue": "Lực lượng vũ trang quốc gia (2 tiếng)."
+        "answer": "GIẢI PHÓNG",
+        "keyIndex": 1,
+        "clue": "Hành động đưa vùng đất thoát chiếm đóng (2 tiếng)."
       },
       {
-        "answer": "ĐIỆN",
+        "answer": "ĐIỆN THOẠI",
         "keyIndex": 2,
-        "clue": "Năng lượng dùng cho thiết bị (1 tiếng)."
+        "clue": "Máy liên lạc mang theo người (2 tiếng)."
       },
       {
-        "answer": "BẢN ĐỒ",
+        "answer": "TIẾNG",
+        "keyIndex": 3,
+        "clue": "Ngôn ngữ; cũng âm thanh phát ra (1 từ)."
+      },
+      {
+        "answer": "KẾT BẠN",
         "keyIndex": 2,
-        "clue": "Hình vẽ địa lý các vùng đất (2 tiếng)."
+        "clue": "Trở thành người thân thiết với ai (2 tiếng)."
       },
       {
-        "answer": "TINH VÂN",
+        "answer": "HƯƠNG",
         "keyIndex": 0,
-        "clue": "Đám khí bụi phát sáng trên trời (2 tiếng)."
+        "clue": "Mùi thơm dễ chịu (1 tiếng)."
       },
       {
-        "answer": "HẸN",
-        "keyIndex": 0,
-        "clue": "Ước hẹn gặp nhau (1 tiếng)."
+        "answer": "HOÀNG",
+        "keyIndex": 1,
+        "clue": "Thuộc dòng vua chúa; cũng một họ (1 tiếng)."
       },
       {
-        "answer": "TÁO",
+        "answer": "GẠO",
+        "keyIndex": 1,
+        "clue": "Hạt lương thực để nấu thành món chính (1 tiếng)."
+      },
+      {
+        "answer": "NÚI RỪNG",
         "keyIndex": 2,
-        "clue": "Loại quả tròn, giòn (1 tiếng)."
-      },
-      {
-        "answer": "NHẠC",
-        "keyIndex": 2,
-        "clue": "Âm thanh có giai điệu (1 tiếng)."
-      },
-      {
-        "answer": "HỒ CHÍ MINH",
-        "keyIndex": 6,
-        "clue": "Lãnh tụ cách mạng Việt Nam (3 tiếng)."
+        "clue": "Địa hình cao và khu cây cối rậm (2 tiếng)."
       }
     ]
   },
@@ -4160,150 +4169,150 @@ window.CROSSWORD_PACKS = [
     "title": "Ô chữ · DÒNG SÔNG",
     "blurb": "8 hàng · bộ bổ sung offline.",
     "keyword": "DÒNG SÔNG",
-    "keywordClue": "Từ khóa dọc của bộ đề này (8 chữ).",
+    "keywordClue": "Luồng nước ngọt chảy dài trên đất (2 tiếng).",
     "rows": [
       {
         "answer": "DÉP",
         "keyIndex": 0,
-        "clue": "Đồ mang ở chân (1 tiếng)."
+        "clue": "Đồ mang ở bàn chân khi đi (1 tiếng)."
       },
       {
         "answer": "HẾT LÒNG",
         "keyIndex": 4,
-        "clue": "Dốc toàn bộ tâm sức (2 tiếng)."
+        "clue": "Dốc toàn bộ tâm sức cho việc (2 tiếng)."
       },
       {
-        "answer": "NƠI",
+        "answer": "XĂNG",
+        "keyIndex": 2,
+        "clue": "Nhiên liệu lỏng chạy xe máy, ôtô (1 tiếng)."
+      },
+      {
+        "answer": "CÔNG VIÊN",
+        "keyIndex": 3,
+        "clue": "Khu trồng cây chung cho mọi người trong phố (2 tiếng)."
+      },
+      {
+        "answer": "RẠN SAN HÔ",
+        "keyIndex": 3,
+        "clue": "Hệ sinh thái dưới khơi dễ tổn thương (3 tiếng)."
+      },
+      {
+        "answer": "KHÔNG KHÍ",
+        "keyIndex": 2,
+        "clue": "Hỗn hợp quanh Trái Đất để thở (2 tiếng)."
+      },
+      {
+        "answer": "NƯỚC MẮM",
         "keyIndex": 0,
-        "clue": "Chỗ, địa điểm (1 tiếng)."
+        "clue": "Gia vị lên men từ cá và muối (2 tiếng)."
       },
       {
-        "answer": "HỒNG",
-        "keyIndex": 3,
-        "clue": "Màu đỏ nhạt; cũng tên quả (1 tiếng)."
-      },
-      {
-        "answer": "HỌC SINH",
-        "keyIndex": 3,
-        "clue": "Người đang học ở trường phổ thông (2 tiếng)."
-      },
-      {
-        "answer": "NÔNG",
-        "keyIndex": 1,
-        "clue": "Liên quan nông nghiệp (1 tiếng)."
-      },
-      {
-        "answer": "TRƯỜNG HỌC",
-        "keyIndex": 4,
-        "clue": "Cơ sở giáo dục (2 tiếng)."
-      },
-      {
-        "answer": "KIÊN GIANG",
-        "keyIndex": 8,
-        "clue": "Tỉnh miền Tây Nam Bộ (2 tiếng)."
+        "answer": "MẶT TRĂNG",
+        "keyIndex": 7,
+        "clue": "Vệ tinh tự nhiên của địa cầu (2 tiếng)."
       }
     ]
   },
   {
     "id": "bo-de-p083",
-    "title": "Ô chữ · NĂNG LƯỢNG",
+    "title": "Ô chữ · PHONG CẢNH",
     "blurb": "9 hàng · bộ bổ sung offline.",
-    "keyword": "NĂNG LƯỢNG",
-    "keywordClue": "Từ khóa dọc của bộ đề này (9 chữ).",
+    "keyword": "PHONG CẢNH",
+    "keywordClue": "Quang đãng thiên nhiên đẹp mắt (2 tiếng).",
     "rows": [
       {
-        "answer": "NỀN",
+        "answer": "PHỐ",
         "keyIndex": 0,
-        "clue": "Phần đế, cơ sở (1 tiếng)."
+        "clue": "Con đường trong thành thị đông đúc (1 tiếng)."
       },
       {
-        "answer": "NĂM",
+        "answer": "MÁY TÍNH",
+        "keyIndex": 6,
+        "clue": "Thiết bị xử lý thông tin số (2 tiếng)."
+      },
+      {
+        "answer": "LÃO",
+        "keyIndex": 2,
+        "clue": "Người đã cao tuổi (1 tiếng)."
+      },
+      {
+        "answer": "NA",
+        "keyIndex": 0,
+        "clue": "Quả có vảy mắt, ruột ngọt (1 tiếng)."
+      },
+      {
+        "answer": "ĐÀ NẴNG",
+        "keyIndex": 5,
+        "clue": "Thành phố ven khơi miền Trung (2 tiếng)."
+      },
+      {
+        "answer": "CHIẾN DỊCH",
+        "keyIndex": 7,
+        "clue": "Cuộc hành quân lớn có mục tiêu (2 tiếng)."
+      },
+      {
+        "answer": "CẢM ƠN",
         "keyIndex": 1,
-        "clue": "Đơn vị thời gian 12 tháng (1 tiếng)."
+        "clue": "Lời tỏ lòng tri ân (2 tiếng)."
+      },
+      {
+        "answer": "RẠN SAN HÔ",
+        "keyIndex": 5,
+        "clue": "Hệ sinh thái dưới khơi dễ tổn thương (3 tiếng)."
       },
       {
         "answer": "THIÊN NHIÊN",
-        "keyIndex": 5,
-        "clue": "Thế giới tự nhiên quanh ta (2 tiếng)."
-      },
-      {
-        "answer": "LÀNG",
-        "keyIndex": 3,
-        "clue": "Đơn vị cư trú nông thôn (1 tiếng)."
-      },
-      {
-        "answer": "LÁ",
-        "keyIndex": 0,
-        "clue": "Bộ phận xanh của cây (1 tiếng)."
-      },
-      {
-        "answer": "TRƯỜNG HỌC",
-        "keyIndex": 2,
-        "clue": "Cơ sở giáo dục (2 tiếng)."
-      },
-      {
-        "answer": "CHỢ",
-        "keyIndex": 2,
-        "clue": "Nơi mua bán hàng hóa (1 tiếng)."
-      },
-      {
-        "answer": "MÙA XUÂN",
         "keyIndex": 6,
-        "clue": "Mùa đầu năm, hoa nở (2 tiếng)."
-      },
-      {
-        "answer": "HẾT LÒNG",
-        "keyIndex": 6,
-        "clue": "Dốc toàn bộ tâm sức (2 tiếng)."
+        "clue": "Thế giới hoang dã ngoài trời quanh ta (2 tiếng)."
       }
     ]
   },
   {
     "id": "bo-de-p084",
-    "title": "Ô chữ · RẠN SAN HÔ",
+    "title": "Ô chữ · SEA GAMES",
     "blurb": "8 hàng · bộ bổ sung offline.",
-    "keyword": "RẠN SAN HÔ",
-    "keywordClue": "Từ khóa dọc của bộ đề này (8 chữ).",
+    "keyword": "SEA GAMES",
+    "keywordClue": "Đại hội thể thao khu vực Đông Nam Á (2 từ Anh).",
     "rows": [
       {
-        "answer": "RẠP",
+        "answer": "LỊCH SỬ",
+        "keyIndex": 4,
+        "clue": "Quá khứ của dân tộc, nhân loại (2 tiếng)."
+      },
+      {
+        "answer": "EM",
         "keyIndex": 0,
-        "clue": "Nơi chiếu phim, hát (1 tiếng)."
+        "clue": "Người sinh sau trong anh chị (1 tiếng)."
       },
       {
-        "answer": "BẠC",
+        "answer": "NA",
         "keyIndex": 1,
-        "clue": "Kim loại quý màu trắng (1 tiếng)."
+        "clue": "Quả có vảy mắt, ruột ngọt (1 tiếng)."
       },
       {
-        "answer": "ĐÈN LỒNG",
-        "keyIndex": 2,
-        "clue": "Đồ trang trí ánh sáng ngày Tết Trung thu (2 tiếng)."
+        "answer": "GIẢI PHÓNG",
+        "keyIndex": 8,
+        "clue": "Hành động đưa vùng đất thoát chiếm đóng (2 tiếng)."
+      },
+      {
+        "answer": "HAI",
+        "keyIndex": 1,
+        "clue": "Số đếm đứng sau một (1 tiếng)."
+      },
+      {
+        "answer": "ÂM",
+        "keyIndex": 1,
+        "clue": "Tiếng phát ra từ nguồn dao động (1 tiếng)."
+      },
+      {
+        "answer": "SEA GAMES",
+        "keyIndex": 6,
+        "clue": "Đại hội thể thao khu vực Đông Nam Á (2 từ Anh)."
       },
       {
         "answer": "SỨC",
         "keyIndex": 0,
-        "clue": "Sức mạnh (1 tiếng)."
-      },
-      {
-        "answer": "HÒA BÌNH",
-        "keyIndex": 2,
-        "clue": "Trạng thái không còn chiến tranh (2 tiếng)."
-      },
-      {
-        "answer": "KINH",
-        "keyIndex": 2,
-        "clue": "Sách kinh điển; cũng kinh đô (1 tiếng)."
-      },
-      {
-        "answer": "CHỦ TỊCH",
-        "keyIndex": 1,
-        "clue": "Người đứng đầu một tổ chức (2 tiếng)."
-      },
-      {
-        "answer": "NÔNG",
-        "keyIndex": 1,
-        "clue": "Liên quan nông nghiệp (1 tiếng)."
+        "clue": "Khả năng chịu đựng của cơ thể (1 tiếng)."
       }
     ]
   },
@@ -4312,47 +4321,47 @@ window.CROSSWORD_PACKS = [
     "title": "Ô chữ · BIỂN ĐÔNG",
     "blurb": "8 hàng · bộ bổ sung offline.",
     "keyword": "BIỂN ĐÔNG",
-    "keywordClue": "Từ khóa dọc của bộ đề này (8 chữ).",
+    "keywordClue": "Vùng nước mặn phía mặt trời mọc của Tổ quốc (2 tiếng).",
     "rows": [
       {
-        "answer": "BÀ",
+        "answer": "BÁO CHÍ",
         "keyIndex": 0,
-        "clue": "Người phụ nữ lớn tuổi (1 tiếng)."
+        "clue": "Ngành đưa tin in ấn và số (2 tiếng)."
       },
       {
-        "answer": "CÔNG VIÊN",
-        "keyIndex": 5,
-        "clue": "Khu cây xanh công cộng trong phố (2 tiếng)."
-      },
-      {
-        "answer": "BIỂN",
+        "answer": "BÀI HÁT",
         "keyIndex": 2,
-        "clue": "Khối nước mặn lớn (1 tiếng)."
+        "clue": "Tác phẩm thanh nhạc có lời (2 tiếng)."
       },
       {
-        "answer": "TRƯỜNG HỌC",
-        "keyIndex": 4,
-        "clue": "Cơ sở giáo dục (2 tiếng)."
-      },
-      {
-        "answer": "ĐÀ NẴNG",
-        "keyIndex": 0,
-        "clue": "Thành phố ven biển miền Trung (2 tiếng)."
-      },
-      {
-        "answer": "CÔNG NGHỆ",
-        "keyIndex": 1,
-        "clue": "Ứng dụng khoa học vào đời sống (2 tiếng)."
-      },
-      {
-        "answer": "KẾT BẠN",
+        "answer": "BÃI BIỂN",
         "keyIndex": 5,
-        "clue": "Trở thành bạn với ai đó (2 tiếng)."
+        "clue": "Dải cát ven khơi để nghỉ mát (2 tiếng)."
       },
       {
-        "answer": "GA",
+        "answer": "NHÀ",
         "keyIndex": 0,
-        "clue": "Trạm tàu; cũng khí đốt (1 tiếng)."
+        "clue": "Nơi ở của một hộ (1 tiếng)."
+      },
+      {
+        "answer": "ĐẠI DƯƠNG",
+        "keyIndex": 0,
+        "clue": "Khối nước mặn mênh mông toàn cầu (2 tiếng)."
+      },
+      {
+        "answer": "KHÔNG KHÍ",
+        "keyIndex": 2,
+        "clue": "Hỗn hợp quanh Trái Đất để thở (2 tiếng)."
+      },
+      {
+        "answer": "HÀNH TINH",
+        "keyIndex": 6,
+        "clue": "Thiên thể quay quanh một ngôi sao (2 tiếng)."
+      },
+      {
+        "answer": "GIÁO DỤC",
+        "keyIndex": 0,
+        "clue": "Hoạt động dạy và học ở trường (2 tiếng)."
       }
     ]
   },
@@ -4361,22 +4370,22 @@ window.CROSSWORD_PACKS = [
     "title": "Ô chữ · THIÊN NHIÊN",
     "blurb": "10 hàng · bộ bổ sung offline.",
     "keyword": "THIÊN NHIÊN",
-    "keywordClue": "Từ khóa dọc của bộ đề này (10 chữ).",
+    "keywordClue": "Thế giới hoang dã ngoài trời quanh ta (2 tiếng).",
     "rows": [
       {
-        "answer": "TÁO",
+        "answer": "TRĂNG",
         "keyIndex": 0,
-        "clue": "Loại quả tròn, giòn (1 tiếng)."
+        "clue": "Vệ tinh đêm của địa cầu (1 tiếng)."
       },
       {
-        "answer": "CHIẾN DỊCH",
-        "keyIndex": 8,
-        "clue": "Cuộc hành quân lớn có mục tiêu (2 tiếng)."
+        "answer": "XANH",
+        "keyIndex": 3,
+        "clue": "Màu của lá non và bầu trời quang (1 tiếng)."
       },
       {
-        "answer": "HAI",
-        "keyIndex": 2,
-        "clue": "Số 2 (1 tiếng)."
+        "answer": "HÊLI",
+        "keyIndex": 3,
+        "clue": "Khí nhẹ, phổ biến trong lòng sao (1 tiếng)."
       },
       {
         "answer": "YÊU",
@@ -4384,83 +4393,88 @@ window.CROSSWORD_PACKS = [
         "clue": "Tình cảm thương mến sâu sắc (1 tiếng)."
       },
       {
-        "answer": "NGỌC",
-        "keyIndex": 0,
-        "clue": "Đá quý (1 tiếng)."
+        "answer": "NÔNG DÂN",
+        "keyIndex": 6,
+        "clue": "Người cày cấy trên đồng (2 tiếng)."
       },
       {
         "answer": "ĐÈN LỒNG",
-        "keyIndex": 2,
-        "clue": "Đồ trang trí ánh sáng ngày Tết Trung thu (2 tiếng)."
+        "keyIndex": 5,
+        "clue": "Đồ trang trí sáng ngày rằm tháng 8 (2 tiếng)."
       },
       {
-        "answer": "HÌNH",
-        "keyIndex": 3,
-        "clue": "Dạng bề ngoài của vật (1 tiếng)."
+        "answer": "THỂ THAO",
+        "keyIndex": 1,
+        "clue": "Hoạt động rèn luyện thân xác, thi đấu (2 tiếng)."
       },
       {
-        "answer": "HÀ NỘI",
-        "keyIndex": 4,
-        "clue": "Thủ đô Việt Nam (2 tiếng)."
+        "answer": "QUỐC GIA",
+        "keyIndex": 5,
+        "clue": "Đất có chủ quyền, chính phủ (2 tiếng)."
       },
       {
-        "answer": "CÀ PHÊ",
-        "keyIndex": 4,
-        "clue": "Thức uống từ hạt rang xay (2 tiếng)."
+        "answer": "ĐÊM",
+        "keyIndex": 1,
+        "clue": "Khoảng tối sau khi mặt trời lặn (1 tiếng)."
       },
       {
-        "answer": "KIÊN GIANG",
-        "keyIndex": 3,
-        "clue": "Tỉnh miền Tây Nam Bộ (2 tiếng)."
+        "answer": "MÁY TÍNH",
+        "keyIndex": 5,
+        "clue": "Thiết bị xử lý thông tin số (2 tiếng)."
       }
     ]
   },
   {
     "id": "bo-de-p087",
-    "title": "Ô chữ · THỜI GIAN",
-    "blurb": "8 hàng · bộ bổ sung offline.",
-    "keyword": "THỜI GIAN",
-    "keywordClue": "Từ khóa dọc của bộ đề này (8 chữ).",
+    "title": "Ô chữ · TRƯỜNG HỌC",
+    "blurb": "9 hàng · bộ bổ sung offline.",
+    "keyword": "TRƯỜNG HỌC",
+    "keywordClue": "Cơ sở giáo dục phổ thông (2 tiếng).",
     "rows": [
       {
-        "answer": "THÊM",
+        "answer": "THỊ",
         "keyIndex": 0,
-        "clue": "Bổ sung thêm (1 tiếng)."
-      },
-      {
-        "answer": "RẠN SAN HÔ",
-        "keyIndex": 6,
-        "clue": "Hệ sinh thái biển dễ tổn thương (3 tiếng)."
+        "clue": "Tiếng Hán của mắt; cũng tên phụ nữ (1 tiếng)."
       },
       {
         "answer": "MẶT TRỜI",
-        "keyIndex": 5,
-        "clue": "Ngôi sao trung tâm Hệ Mặt Trời (2 tiếng)."
-      },
-      {
-        "answer": "ĐI BỘ",
-        "keyIndex": 1,
-        "clue": "Di chuyển bằng chân (2 tiếng)."
-      },
-      {
-        "answer": "NĂNG LƯỢNG",
-        "keyIndex": 8,
-        "clue": "Khả năng sinh công (2 tiếng)."
-      },
-      {
-        "answer": "THƯ VIỆN",
         "keyIndex": 4,
-        "clue": "Nơi lưu trữ và cho mượn sách (2 tiếng)."
+        "clue": "Ngôi sao trung tâm hệ hành tinh ta (2 tiếng)."
+      },
+      {
+        "answer": "ƯỚC",
+        "keyIndex": 0,
+        "clue": "Điều mong muốn sẽ thành (1 tiếng)."
+      },
+      {
+        "answer": "VƯỜN",
+        "keyIndex": 2,
+        "clue": "Khu đất trồng cây, hoa quả (1 tiếng)."
       },
       {
         "answer": "BAN",
-        "keyIndex": 1,
-        "clue": "Nhóm người cùng nhiệm vụ (1 tiếng)."
+        "keyIndex": 2,
+        "clue": "Nhóm người cùng một nhiệm vụ (1 tiếng)."
       },
       {
-        "answer": "NÚI RỪNG",
-        "keyIndex": 5,
-        "clue": "Địa hình cao và khu cây cối rậm (2 tiếng)."
+        "answer": "TRỐNG",
+        "keyIndex": 4,
+        "clue": "Nhạc cụ gõ, mặt da căng (1 tiếng)."
+      },
+      {
+        "answer": "NHẸ",
+        "keyIndex": 1,
+        "clue": "Không nặng, dễ nhấc (1 tiếng)."
+      },
+      {
+        "answer": "HỌC SINH",
+        "keyIndex": 1,
+        "clue": "Người đang theo lớp phổ thông (2 tiếng)."
+      },
+      {
+        "answer": "SÂN CỎ",
+        "keyIndex": 3,
+        "clue": "Mặt thi đấu bóng phủ thảm thực vật (2 tiếng)."
       }
     ]
   },
@@ -4469,66 +4483,86 @@ window.CROSSWORD_PACKS = [
     "title": "Ô chữ · SEA GAMES",
     "blurb": "8 hàng · bộ bổ sung offline.",
     "keyword": "SEA GAMES",
-    "keywordClue": "Từ khóa dọc của bộ đề này (8 chữ).",
+    "keywordClue": "Đại hội thể thao khu vực Đông Nam Á (2 từ Anh).",
     "rows": [
       {
-        "answer": "SÁCH",
-        "keyIndex": 0,
-        "clue": "Tập giấy in chữ để đọc (1 tiếng)."
-      },
-      {
-        "answer": "PENALTY",
-        "keyIndex": 1,
-        "clue": "Quả phạt đền 11 m (1 từ)."
-      },
-      {
-        "answer": "ĐUA",
+        "answer": "HỆ SINH THÁI",
         "keyIndex": 2,
-        "clue": "Thi tốc độ (1 tiếng)."
+        "clue": "Cộng đồng loài sống và môi trường tương tác (3 tiếng)."
       },
       {
-        "answer": "ĐÈN LỒNG",
-        "keyIndex": 6,
-        "clue": "Đồ trang trí ánh sáng ngày Tết Trung thu (2 tiếng)."
+        "answer": "TENNIS",
+        "keyIndex": 1,
+        "clue": "Môn vợt quốc tế, sân chia hai nửa (1 từ Anh)."
       },
       {
-        "answer": "KHOA HỌC",
-        "keyIndex": 3,
-        "clue": "Hệ thống tri thức nghiên cứu tự nhiên (2 tiếng)."
+        "answer": "TA",
+        "keyIndex": 1,
+        "clue": "Đại từ chỉ chúng mình (1 tiếng)."
       },
       {
-        "answer": "HỒ CHÍ MINH",
-        "keyIndex": 5,
-        "clue": "Lãnh tụ cách mạng Việt Nam (3 tiếng)."
+        "answer": "GIA ĐÌNH",
+        "keyIndex": 0,
+        "clue": "Tập hợp người thân cùng nhà (2 tiếng)."
+      },
+      {
+        "answer": "XƯA",
+        "keyIndex": 2,
+        "clue": "Thời đã qua từ lâu (1 tiếng)."
+      },
+      {
+        "answer": "MÁY",
+        "keyIndex": 0,
+        "clue": "Thiết bị cơ khí hoặc điện (1 tiếng)."
       },
       {
         "answer": "KEO",
         "keyIndex": 1,
-        "clue": "Chất dính (1 tiếng)."
+        "clue": "Chất dính để gắn vật lại (1 tiếng)."
       },
       {
-        "answer": "SẠCH SẼ",
-        "keyIndex": 4,
-        "clue": "Không bẩn, gọn gàng (2 tiếng)."
+        "answer": "SÂN CỎ",
+        "keyIndex": 0,
+        "clue": "Mặt thi đấu bóng phủ thảm thực vật (2 tiếng)."
       }
     ]
   },
   {
     "id": "bo-de-p089",
-    "title": "Ô chữ · DÒNG SÔNG",
+    "title": "Ô chữ · ĐẠI DƯƠNG",
     "blurb": "8 hàng · bộ bổ sung offline.",
-    "keyword": "DÒNG SÔNG",
-    "keywordClue": "Từ khóa dọc của bộ đề này (8 chữ).",
+    "keyword": "ĐẠI DƯƠNG",
+    "keywordClue": "Khối nước mặn mênh mông toàn cầu (2 tiếng).",
     "rows": [
       {
-        "answer": "DIỆP",
+        "answer": "ĐỘNG VẬT",
         "keyIndex": 0,
-        "clue": "Lá cây (trong từ lá diệp) (1 tiếng)."
+        "clue": "Loài sống biết đi, không phải cây cối (2 tiếng)."
       },
       {
-        "answer": "DÒNG SÔNG",
+        "answer": "NHẠC",
+        "keyIndex": 2,
+        "clue": "Âm thanh có giai điệu (1 tiếng)."
+      },
+      {
+        "answer": "BIỂN ĐÔNG",
         "keyIndex": 1,
-        "clue": "Luồng nước chảy dài trên đất (2 tiếng)."
+        "clue": "Vùng nước mặn phía mặt trời mọc của Tổ quốc (2 tiếng)."
+      },
+      {
+        "answer": "DÂN TỘC",
+        "keyIndex": 0,
+        "clue": "Cộng đồng cùng nguồn gốc văn hóa (2 tiếng)."
+      },
+      {
+        "answer": "NƯỚC MẮM",
+        "keyIndex": 1,
+        "clue": "Gia vị lên men từ cá và muối (2 tiếng)."
+      },
+      {
+        "answer": "CẢM ƠN",
+        "keyIndex": 3,
+        "clue": "Lời tỏ lòng tri ân (2 tiếng)."
       },
       {
         "answer": "ĐÔNG",
@@ -4536,29 +4570,9 @@ window.CROSSWORD_PACKS = [
         "clue": "Phương mặt trời mọc (1 tiếng)."
       },
       {
-        "answer": "BIỂN ĐÔNG",
-        "keyIndex": 7,
-        "clue": "Vùng biển phía Đông Việt Nam (2 tiếng)."
-      },
-      {
-        "answer": "SÚT",
-        "keyIndex": 0,
-        "clue": "Đá bóng bằng chân (1 tiếng)."
-      },
-      {
-        "answer": "RẠN SAN HÔ",
-        "keyIndex": 7,
-        "clue": "Hệ sinh thái biển dễ tổn thương (3 tiếng)."
-      },
-      {
-        "answer": "NGƯỜI",
-        "keyIndex": 0,
-        "clue": "Sinh vật loài người (1 tiếng)."
-      },
-      {
-        "answer": "LÀNG XÃ",
-        "keyIndex": 3,
-        "clue": "Cộng đồng nông thôn Việt (2 tiếng)."
+        "answer": "NÚI RỪNG",
+        "keyIndex": 6,
+        "clue": "Địa hình cao và khu cây cối rậm (2 tiếng)."
       }
     ]
   },
@@ -4567,155 +4581,150 @@ window.CROSSWORD_PACKS = [
     "title": "Ô chữ · THIÊN VĂN",
     "blurb": "8 hàng · bộ bổ sung offline.",
     "keyword": "THIÊN VĂN",
-    "keywordClue": "Từ khóa dọc của bộ đề này (8 chữ).",
+    "keywordClue": "Khoa học nghiên cứu tinh tú trên trời (2 tiếng).",
     "rows": [
       {
-        "answer": "TỔ QUỐC",
+        "answer": "THỦY",
         "keyIndex": 0,
-        "clue": "Đất nước thiêng liêng (2 tiếng)."
+        "clue": "Thuộc về nước trong từ Hán Việt (1 tiếng)."
       },
       {
-        "answer": "HẠN HÁN",
+        "answer": "HỆ SINH THÁI",
         "keyIndex": 0,
-        "clue": "Tình trạng thiếu mưa kéo dài (2 tiếng)."
+        "clue": "Cộng đồng loài sống và môi trường tương tác (3 tiếng)."
       },
       {
         "answer": "KIM TỰ THÁP",
         "keyIndex": 1,
-        "clue": "Công trình đá cổ Ai Cập (3 tiếng)."
+        "clue": "Công trình đá cổ hình chóp ở Ai Cập (3 tiếng)."
+      },
+      {
+        "answer": "HÊLI",
+        "keyIndex": 1,
+        "clue": "Khí nhẹ, phổ biến trong lòng sao (1 tiếng)."
+      },
+      {
+        "answer": "NÚI",
+        "keyIndex": 0,
+        "clue": "Địa hình cao nhô lên trời (1 tiếng)."
+      },
+      {
+        "answer": "VĂN",
+        "keyIndex": 0,
+        "clue": "Lĩnh vực chữ nghĩa, đối lập với võ (1 tiếng)."
       },
       {
         "answer": "THIÊN VĂN",
-        "keyIndex": 3,
-        "clue": "Khoa học nghiên cứu thiên thể (2 tiếng)."
-      },
-      {
-        "answer": "HÙNG",
-        "keyIndex": 2,
-        "clue": "Anh hùng, hùng mạnh (1 tiếng)."
-      },
-      {
-        "answer": "CÔNG VIÊN",
-        "keyIndex": 4,
-        "clue": "Khu cây xanh công cộng trong phố (2 tiếng)."
-      },
-      {
-        "answer": "XĂNG",
-        "keyIndex": 1,
-        "clue": "Nhiên liệu lỏng cho xe (1 tiếng)."
-      },
-      {
-        "answer": "DÒNG SÔNG",
         "keyIndex": 6,
-        "clue": "Luồng nước chảy dài trên đất (2 tiếng)."
+        "clue": "Khoa học nghiên cứu tinh tú trên trời (2 tiếng)."
+      },
+      {
+        "answer": "NÔNG",
+        "keyIndex": 2,
+        "clue": "Thuộc về nghề làm ruộng (1 tiếng)."
       }
     ]
   },
   {
     "id": "bo-de-p091",
-    "title": "Ô chữ · GIẢI PHÓNG",
-    "blurb": "9 hàng · bộ bổ sung offline.",
-    "keyword": "GIẢI PHÓNG",
-    "keywordClue": "Từ khóa dọc của bộ đề này (9 chữ).",
+    "title": "Ô chữ · HÀNH TINH",
+    "blurb": "8 hàng · bộ bổ sung offline.",
+    "keyword": "HÀNH TINH",
+    "keywordClue": "Thiên thể quay quanh một ngôi sao (2 tiếng).",
     "rows": [
       {
-        "answer": "GHI BÀN",
-        "keyIndex": 0,
-        "clue": "Đưa bóng vào lưới đối phương (2 tiếng)."
+        "answer": "KHOA HỌC",
+        "keyIndex": 1,
+        "clue": "Hệ thống tri thức nghiên cứu tự nhiên (2 tiếng)."
       },
       {
-        "answer": "NGƯỜI",
+        "answer": "BÀI HÁT",
+        "keyIndex": 1,
+        "clue": "Tác phẩm thanh nhạc có lời (2 tiếng)."
+      },
+      {
+        "answer": "CÔNG NGHỆ",
         "keyIndex": 4,
-        "clue": "Sinh vật loài người (1 tiếng)."
+        "clue": "Ứng dụng khoa học vào đời sống (2 tiếng)."
       },
       {
-        "answer": "BẢN ĐỒ",
-        "keyIndex": 1,
-        "clue": "Hình vẽ địa lý các vùng đất (2 tiếng)."
+        "answer": "HỆ SINH THÁI",
+        "keyIndex": 7,
+        "clue": "Cộng đồng loài sống và môi trường tương tác (3 tiếng)."
       },
       {
-        "answer": "GIÓ",
-        "keyIndex": 1,
-        "clue": "Không khí chuyển động (1 tiếng)."
-      },
-      {
-        "answer": "PHỞ GÀ",
-        "keyIndex": 0,
-        "clue": "Biến thể phở dùng thịt gà (2 tiếng)."
-      },
-      {
-        "answer": "CHIM",
-        "keyIndex": 1,
-        "clue": "Động vật có cánh biết bay (1 tiếng)."
-      },
-      {
-        "answer": "KHÓA",
+        "answer": "ÂN TÌNH",
         "keyIndex": 2,
-        "clue": "Dụng cụ khóa cửa (1 tiếng)."
+        "clue": "Cảm xúc gắn bó, biết ơn lẫn nhau (2 tiếng)."
       },
       {
-        "answer": "NƯỚC",
-        "keyIndex": 0,
-        "clue": "Chất lỏng thiết yếu; cũng quốc gia (1 tiếng)."
+        "answer": "LỢI",
+        "keyIndex": 2,
+        "clue": "Điều mang lại ích cho ai (1 tiếng)."
       },
       {
-        "answer": "GỖ",
-        "keyIndex": 0,
-        "clue": "Phần thân cây dùng làm đồ (1 tiếng)."
+        "answer": "BẢO TÀNG",
+        "keyIndex": 5,
+        "clue": "Nơi trưng bày hiện vật quá khứ (2 tiếng)."
+      },
+      {
+        "answer": "CHỦ TỊCH",
+        "keyIndex": 1,
+        "clue": "Người đứng đầu một tổ chức (2 tiếng)."
       }
     ]
   },
   {
     "id": "bo-de-p092",
-    "title": "Ô chữ · TRƯỜNG HỌC",
+    "title": "Ô chữ · KIM TỰ THÁP",
     "blurb": "9 hàng · bộ bổ sung offline.",
-    "keyword": "TRƯỜNG HỌC",
-    "keywordClue": "Từ khóa dọc của bộ đề này (9 chữ).",
+    "keyword": "KIM TỰ THÁP",
+    "keywordClue": "Công trình đá cổ hình chóp ở Ai Cập (3 tiếng).",
     "rows": [
       {
-        "answer": "TẾT",
-        "keyIndex": 2,
-        "clue": "Ngày lễ đầu năm âm lịch (1 tiếng)."
+        "answer": "KIM TỰ THÁP",
+        "keyIndex": 0,
+        "clue": "Công trình đá cổ hình chóp ở Ai Cập (3 tiếng)."
       },
       {
-        "answer": "BÓNG RỔ",
+        "answer": "MIỀN NAM",
+        "keyIndex": 1,
+        "clue": "Phần lãnh thổ phía dưới của Tổ quốc (2 tiếng)."
+      },
+      {
+        "answer": "MÁT",
+        "keyIndex": 0,
+        "clue": "Dịu lạnh, không oi bức (1 tiếng)."
+      },
+      {
+        "answer": "TỐT",
+        "keyIndex": 0,
+        "clue": "Hay, đáng khen, lành (1 tiếng)."
+      },
+      {
+        "answer": "TỰ DO",
+        "keyIndex": 1,
+        "clue": "Quyền sống không bị áp bức (2 tiếng)."
+      },
+      {
+        "answer": "TUỔI",
+        "keyIndex": 0,
+        "clue": "Số năm một người đã sống (1 tiếng)."
+      },
+      {
+        "answer": "THỂ THAO",
         "keyIndex": 4,
-        "clue": "Môn ném bóng vào rổ (2 tiếng)."
+        "clue": "Hoạt động rèn luyện thân xác, thi đấu (2 tiếng)."
       },
       {
-        "answer": "NĂNG LƯỢNG",
-        "keyIndex": 5,
-        "clue": "Khả năng sinh công (2 tiếng)."
+        "answer": "TÁM",
+        "keyIndex": 1,
+        "clue": "Số đếm sau bảy (1 tiếng)."
       },
       {
-        "answer": "NGƯỜI",
-        "keyIndex": 3,
-        "clue": "Sinh vật loài người (1 tiếng)."
-      },
-      {
-        "answer": "HÒA BÌNH",
-        "keyIndex": 5,
-        "clue": "Trạng thái không còn chiến tranh (2 tiếng)."
-      },
-      {
-        "answer": "CÔNG NGHỆ",
-        "keyIndex": 5,
-        "clue": "Ứng dụng khoa học vào đời sống (2 tiếng)."
-      },
-      {
-        "answer": "SÁCH",
-        "keyIndex": 3,
-        "clue": "Tập giấy in chữ để đọc (1 tiếng)."
-      },
-      {
-        "answer": "KHOA HỌC",
-        "keyIndex": 5,
-        "clue": "Hệ thống tri thức nghiên cứu tự nhiên (2 tiếng)."
-      },
-      {
-        "answer": "NAM CỰC",
-        "keyIndex": 5,
-        "clue": "Cực địa lý phía Nam Trái Đất (2 tiếng)."
+        "answer": "PHONG CẢNH",
+        "keyIndex": 0,
+        "clue": "Quang đãng thiên nhiên đẹp mắt (2 tiếng)."
       }
     ]
   },
@@ -4724,96 +4733,101 @@ window.CROSSWORD_PACKS = [
     "title": "Ô chữ · BIỂN ĐÔNG",
     "blurb": "8 hàng · bộ bổ sung offline.",
     "keyword": "BIỂN ĐÔNG",
-    "keywordClue": "Từ khóa dọc của bộ đề này (8 chữ).",
+    "keywordClue": "Vùng nước mặn phía mặt trời mọc của Tổ quốc (2 tiếng).",
     "rows": [
       {
-        "answer": "BA",
+        "answer": "BÓNG ĐÁ",
         "keyIndex": 0,
-        "clue": "Số 3; cũng bố (1 tiếng)."
+        "clue": "Môn đưa trái tròn vào lưới đối phương (2 tiếng)."
       },
       {
-        "answer": "HỦ TIẾU",
-        "keyIndex": 3,
-        "clue": "Món nước miền Nam, sợi trong (2 tiếng)."
+        "answer": "TINH VÂN",
+        "keyIndex": 1,
+        "clue": "Đám khí bụi phát sáng trên trời (2 tiếng)."
       },
       {
         "answer": "THỂ THAO",
         "keyIndex": 2,
-        "clue": "Hoạt động rèn luyện thể chất (2 tiếng)."
+        "clue": "Hoạt động rèn luyện thân xác, thi đấu (2 tiếng)."
       },
       {
-        "answer": "NHÀ",
+        "answer": "ĐOÀN",
+        "keyIndex": 3,
+        "clue": "Nhóm người cùng chung mục đích (1 tiếng)."
+      },
+      {
+        "answer": "ĐÀN",
         "keyIndex": 0,
-        "clue": "Nơi ở của gia đình (1 tiếng)."
+        "clue": "Nhạc cụ có dây để khảy hoặc kéo (1 tiếng)."
       },
       {
-        "answer": "ĐÈN LỒNG",
-        "keyIndex": 0,
-        "clue": "Đồ trang trí ánh sáng ngày Tết Trung thu (2 tiếng)."
+        "answer": "RẠN SAN HÔ",
+        "keyIndex": 7,
+        "clue": "Hệ sinh thái dưới khơi dễ tổn thương (3 tiếng)."
       },
       {
-        "answer": "KHÔNG KHÍ",
-        "keyIndex": 2,
-        "clue": "Hỗn hợp khí quanh Trái Đất (2 tiếng)."
+        "answer": "PHONG CẢNH",
+        "keyIndex": 7,
+        "clue": "Quang đãng thiên nhiên đẹp mắt (2 tiếng)."
       },
       {
-        "answer": "ÔNG",
-        "keyIndex": 1,
-        "clue": "Người đàn ông lớn tuổi; ông nội (1 tiếng)."
-      },
-      {
-        "answer": "GHI BÀN",
-        "keyIndex": 0,
-        "clue": "Đưa bóng vào lưới đối phương (2 tiếng)."
+        "answer": "VÀNG",
+        "keyIndex": 3,
+        "clue": "Kim loại quý ánh kim, huy chương nhất (1 tiếng)."
       }
     ]
   },
   {
     "id": "bo-de-p094",
-    "title": "Ô chữ · KHÔNG KHÍ",
-    "blurb": "8 hàng · bộ bổ sung offline.",
-    "keyword": "KHÔNG KHÍ",
-    "keywordClue": "Từ khóa dọc của bộ đề này (8 chữ).",
+    "title": "Ô chữ · KIÊN GIANG",
+    "blurb": "9 hàng · bộ bổ sung offline.",
+    "keyword": "KIÊN GIANG",
+    "keywordClue": "Tỉnh cực Tây Nam, nhiều đảo (2 tiếng).",
     "rows": [
       {
         "answer": "KHÓA",
         "keyIndex": 0,
-        "clue": "Dụng cụ khóa cửa (1 tiếng)."
+        "clue": "Dụng cụ chặn cửa, cần chìa (1 tiếng)."
       },
       {
-        "answer": "THỜI GIAN",
+        "answer": "GIẢI PHÓNG",
         "keyIndex": 1,
-        "clue": "Đại lượng đo sự trôi đi của sự việc (2 tiếng)."
+        "clue": "Hành động đưa vùng đất thoát chiếm đóng (2 tiếng)."
       },
       {
-        "answer": "NÔNG",
-        "keyIndex": 1,
-        "clue": "Liên quan nông nghiệp (1 tiếng)."
+        "answer": "THIÊN NHIÊN",
+        "keyIndex": 8,
+        "clue": "Thế giới hoang dã ngoài trời quanh ta (2 tiếng)."
       },
       {
-        "answer": "MIỀN",
+        "answer": "BIỂN ĐÔNG",
+        "keyIndex": 6,
+        "clue": "Vùng nước mặn phía mặt trời mọc của Tổ quốc (2 tiếng)."
+      },
+      {
+        "answer": "SEA GAMES",
         "keyIndex": 3,
-        "clue": "Vùng địa lý lớn (1 tiếng)."
+        "clue": "Đại hội thể thao khu vực Đông Nam Á (2 từ Anh)."
       },
       {
-        "answer": "ĐỒNG BẰNG",
-        "keyIndex": 3,
-        "clue": "Vùng đất bằng phẳng, màu mỡ (2 tiếng)."
+        "answer": "BÃI BIỂN",
+        "keyIndex": 4,
+        "clue": "Dải cát ven khơi để nghỉ mát (2 tiếng)."
       },
       {
-        "answer": "KHÔNG KHÍ",
+        "answer": "HỌA",
+        "keyIndex": 2,
+        "clue": "Nghệ thuật dùng cọ và màu (1 tiếng)."
+      },
+      {
+        "answer": "NGÀY",
         "keyIndex": 0,
-        "clue": "Hỗn hợp khí quanh Trái Đất (2 tiếng)."
+        "clue": "Khoảng chừng 24 giờ (1 tiếng)."
       },
       {
-        "answer": "HÌNH",
-        "keyIndex": 0,
-        "clue": "Dạng bề ngoài của vật (1 tiếng)."
-      },
-      {
-        "answer": "MÍA",
-        "keyIndex": 1,
-        "clue": "Cây lấy nước ngọt (1 tiếng)."
+        "answer": "QUỐC GIA",
+        "keyIndex": 4,
+        "clue": "Đất có chủ quyền, chính phủ (2 tiếng)."
       }
     ]
   },
@@ -4822,307 +4836,317 @@ window.CROSSWORD_PACKS = [
     "title": "Ô chữ · CHÚC MỪNG",
     "blurb": "8 hàng · bộ bổ sung offline.",
     "keyword": "CHÚC MỪNG",
-    "keywordClue": "Từ khóa dọc của bộ đề này (8 chữ).",
+    "keywordClue": "Lời tỏ niềm vui với ai đó (2 tiếng).",
     "rows": [
       {
         "answer": "CỤ",
         "keyIndex": 0,
-        "clue": "Ông bà lớn tuổi (1 tiếng)."
+        "clue": "Ông bà đã rất cao tuổi (1 tiếng)."
       },
       {
-        "answer": "HỌA",
+        "answer": "THU",
+        "keyIndex": 1,
+        "clue": "Khoảng năm lá vàng rơi (1 tiếng)."
+      },
+      {
+        "answer": "NÚI RỪNG",
+        "keyIndex": 1,
+        "clue": "Địa hình cao và khu cây cối rậm (2 tiếng)."
+      },
+      {
+        "answer": "CÁT",
         "keyIndex": 0,
-        "clue": "Họa tiết hoặc hội họa (1 tiếng)."
+        "clue": "Hạt khoáng nhỏ ở bãi ven khơi (1 tiếng)."
       },
       {
-        "answer": "SÚT",
+        "answer": "HỒ CHÍ MINH",
+        "keyIndex": 5,
+        "clue": "Lãnh tụ cách mạng Việt Nam (3 tiếng)."
+      },
+      {
+        "answer": "CHÚC MỪNG",
+        "keyIndex": 5,
+        "clue": "Lời tỏ niềm vui với ai đó (2 tiếng)."
+      },
+      {
+        "answer": "HỌC SINH",
+        "keyIndex": 5,
+        "clue": "Người đang theo lớp phổ thông (2 tiếng)."
+      },
+      {
+        "answer": "NGỦ",
         "keyIndex": 1,
-        "clue": "Đá bóng bằng chân (1 tiếng)."
-      },
-      {
-        "answer": "ƯỚC",
-        "keyIndex": 2,
-        "clue": "Mong muốn (1 tiếng)."
-      },
-      {
-        "answer": "NAM CỰC",
-        "keyIndex": 2,
-        "clue": "Cực địa lý phía Nam Trái Đất (2 tiếng)."
-      },
-      {
-        "answer": "RỪNG",
-        "keyIndex": 1,
-        "clue": "Khu đất rộng nhiều cây lớn (1 tiếng)."
-      },
-      {
-        "answer": "ÂM NHẠC",
-        "keyIndex": 2,
-        "clue": "Nghệ thuật giai điệu và nhịp (2 tiếng)."
-      },
-      {
-        "answer": "NĂNG LƯỢNG",
-        "keyIndex": 3,
-        "clue": "Khả năng sinh công (2 tiếng)."
+        "clue": "Trạng thái nghỉ với mắt nhắm (1 tiếng)."
       }
     ]
   },
   {
     "id": "bo-de-p096",
-    "title": "Ô chữ · TRƯỜNG HỌC",
+    "title": "Ô chữ · KIM TỰ THÁP",
     "blurb": "9 hàng · bộ bổ sung offline.",
-    "keyword": "TRƯỜNG HỌC",
-    "keywordClue": "Từ khóa dọc của bộ đề này (9 chữ).",
+    "keyword": "KIM TỰ THÁP",
+    "keywordClue": "Công trình đá cổ hình chóp ở Ai Cập (3 tiếng).",
     "rows": [
       {
-        "answer": "TÁM",
+        "answer": "KIM",
         "keyIndex": 0,
-        "clue": "Số 8 (1 tiếng)."
+        "clue": "Chất liệu bóng dùng làm trang sức; cũng mũi may (1 tiếng)."
       },
       {
-        "answer": "MẶT TRỜI",
+        "answer": "THIÊN VĂN",
+        "keyIndex": 2,
+        "clue": "Khoa học nghiên cứu tinh tú trên trời (2 tiếng)."
+      },
+      {
+        "answer": "MÙA XUÂN",
+        "keyIndex": 0,
+        "clue": "Khoảng đầu năm, hoa nở rộ (2 tiếng)."
+      },
+      {
+        "answer": "TRĂNG",
+        "keyIndex": 0,
+        "clue": "Vệ tinh đêm của địa cầu (1 tiếng)."
+      },
+      {
+        "answer": "NAM CỰC",
         "keyIndex": 4,
-        "clue": "Ngôi sao trung tâm Hệ Mặt Trời (2 tiếng)."
+        "clue": "Phía cuối Trái Đất (2 tiếng)."
       },
       {
-        "answer": "NĂNG LƯỢNG",
-        "keyIndex": 5,
-        "clue": "Khả năng sinh công (2 tiếng)."
+        "answer": "BÀN TAY",
+        "keyIndex": 3,
+        "clue": "Phần cuối chi trên, năm ngón (2 tiếng)."
       },
       {
-        "answer": "THỜI GIAN",
-        "keyIndex": 2,
-        "clue": "Đại lượng đo sự trôi đi của sự việc (2 tiếng)."
+        "answer": "HƯƠNG",
+        "keyIndex": 0,
+        "clue": "Mùi thơm dễ chịu (1 tiếng)."
       },
       {
-        "answer": "SEN",
-        "keyIndex": 2,
-        "clue": "Hoa sen (1 tiếng)."
-      },
-      {
-        "answer": "NGÔI SAO",
+        "answer": "TÁO",
         "keyIndex": 1,
-        "clue": "Thiên thể tự phát sáng (2 tiếng)."
+        "clue": "Loại quả tròn, thường giòn (1 tiếng)."
       },
       {
-        "answer": "PHỞ",
-        "keyIndex": 1,
-        "clue": "Món bánh đa + nước dùng thịt (1 tiếng)."
-      },
-      {
-        "answer": "KHOA HỌC",
-        "keyIndex": 5,
-        "clue": "Hệ thống tri thức nghiên cứu tự nhiên (2 tiếng)."
-      },
-      {
-        "answer": "VĂN HỌC",
-        "keyIndex": 5,
-        "clue": "Nghệ thuật dùng ngôn từ (2 tiếng)."
+        "answer": "CÀ PHÊ",
+        "keyIndex": 2,
+        "clue": "Thức uống từ hạt rang xay (2 tiếng)."
       }
     ]
   },
   {
     "id": "bo-de-p097",
-    "title": "Ô chữ · MARATHON",
-    "blurb": "8 hàng · bộ bổ sung offline.",
-    "keyword": "MARATHON",
-    "keywordClue": "Từ khóa dọc của bộ đề này (8 chữ).",
+    "title": "Ô chữ · HỆ SINH THÁI",
+    "blurb": "10 hàng · bộ bổ sung offline.",
+    "keyword": "HỆ SINH THÁI",
+    "keywordClue": "Cộng đồng loài sống và môi trường tương tác (3 tiếng).",
     "rows": [
       {
-        "answer": "MỘT",
+        "answer": "LÍNH",
+        "keyIndex": 3,
+        "clue": "Người trong quân ngũ (1 tiếng)."
+      },
+      {
+        "answer": "THƯ VIỆN",
+        "keyIndex": 5,
+        "clue": "Nơi lưu trữ và cho mượn ấn phẩm (2 tiếng)."
+      },
+      {
+        "answer": "SỢ",
         "keyIndex": 0,
-        "clue": "Số 1 (1 tiếng)."
+        "clue": "Cảm giác e ngại trước nguy hiểm (1 tiếng)."
+      },
+      {
+        "answer": "MIỀN",
+        "keyIndex": 1,
+        "clue": "Vùng địa lý lớn trên bản đồ (1 tiếng)."
+      },
+      {
+        "answer": "BÃI BIỂN",
+        "keyIndex": 6,
+        "clue": "Dải cát ven khơi để nghỉ mát (2 tiếng)."
       },
       {
         "answer": "MARATHON",
-        "keyIndex": 1,
-        "clue": "Cự ly chạy khoảng 42 km (1 từ)."
+        "keyIndex": 5,
+        "clue": "Cự ly chạy đường dài khoảng 42 km (1 từ Anh)."
       },
       {
-        "answer": "RA",
+        "answer": "THỦY",
         "keyIndex": 0,
-        "clue": "Đi ra ngoài (1 tiếng)."
+        "clue": "Thuộc về nước trong từ Hán Việt (1 tiếng)."
       },
       {
-        "answer": "QUỐC GIA",
-        "keyIndex": 6,
-        "clue": "Đất nước có chủ quyền (2 tiếng)."
-      },
-      {
-        "answer": "TẾT",
-        "keyIndex": 2,
-        "clue": "Ngày lễ đầu năm âm lịch (1 tiếng)."
-      },
-      {
-        "answer": "KHÔNG KHÍ",
+        "answer": "THIÊN VĂN",
         "keyIndex": 1,
-        "clue": "Hỗn hợp khí quanh Trái Đất (2 tiếng)."
+        "clue": "Khoa học nghiên cứu tinh tú trên trời (2 tiếng)."
       },
       {
-        "answer": "LÃO",
-        "keyIndex": 2,
-        "clue": "Người già (1 tiếng)."
+        "answer": "ÁNH",
+        "keyIndex": 0,
+        "clue": "Tia sáng chiếu tới (1 tiếng)."
       },
       {
-        "answer": "LÊN",
+        "answer": "HẢI ĐẢO",
         "keyIndex": 2,
-        "clue": "Di chuyển lên cao (1 tiếng)."
+        "clue": "Đất nổi nằm ngoài khơi (2 tiếng)."
       }
     ]
   },
   {
     "id": "bo-de-p098",
-    "title": "Ô chữ · RẠN SAN HÔ",
+    "title": "Ô chữ · SEA GAMES",
     "blurb": "8 hàng · bộ bổ sung offline.",
-    "keyword": "RẠN SAN HÔ",
-    "keywordClue": "Từ khóa dọc của bộ đề này (8 chữ).",
+    "keyword": "SEA GAMES",
+    "keywordClue": "Đại hội thể thao khu vực Đông Nam Á (2 từ Anh).",
     "rows": [
       {
-        "answer": "RẠN SAN HÔ",
+        "answer": "SỢ",
         "keyIndex": 0,
-        "clue": "Hệ sinh thái biển dễ tổn thương (3 tiếng)."
+        "clue": "Cảm giác e ngại trước nguy hiểm (1 tiếng)."
       },
       {
-        "answer": "SẠCH SẼ",
+        "answer": "SEN",
         "keyIndex": 1,
-        "clue": "Không bẩn, gọn gàng (2 tiếng)."
+        "clue": "Loài hoa mọc trong đầm (1 tiếng)."
       },
       {
-        "answer": "MIỀN NAM",
+        "answer": "KHOA HỌC",
         "keyIndex": 3,
-        "clue": "Phần lãnh thổ phía Nam Việt Nam (2 tiếng)."
+        "clue": "Hệ thống tri thức nghiên cứu tự nhiên (2 tiếng)."
       },
       {
-        "answer": "SEA GAMES",
+        "answer": "LÀNG",
+        "keyIndex": 3,
+        "clue": "Đơn vị cư trú nông thôn (1 tiếng)."
+      },
+      {
+        "answer": "THỂ THAO",
+        "keyIndex": 5,
+        "clue": "Hoạt động rèn luyện thân xác, thi đấu (2 tiếng)."
+      },
+      {
+        "answer": "LÀM",
+        "keyIndex": 2,
+        "clue": "Thực hiện một công việc (1 tiếng)."
+      },
+      {
+        "answer": "TENNIS",
+        "keyIndex": 1,
+        "clue": "Môn vợt quốc tế, sân chia hai nửa (1 từ Anh)."
+      },
+      {
+        "answer": "SƯƠNG",
         "keyIndex": 0,
-        "clue": "Đại hội thể thao Đông Nam Á (2 từ)."
-      },
-      {
-        "answer": "VA",
-        "keyIndex": 1,
-        "clue": "Chạm vào (1 tiếng)."
-      },
-      {
-        "answer": "ÔNG",
-        "keyIndex": 1,
-        "clue": "Người đàn ông lớn tuổi; ông nội (1 tiếng)."
-      },
-      {
-        "answer": "CHA",
-        "keyIndex": 1,
-        "clue": "Người bố (1 tiếng)."
-      },
-      {
-        "answer": "CÔNG VIÊN",
-        "keyIndex": 1,
-        "clue": "Khu cây xanh công cộng trong phố (2 tiếng)."
+        "clue": "Hạt nước nhỏ đọng ban sớm (1 tiếng)."
       }
     ]
   },
   {
     "id": "bo-de-p099",
-    "title": "Ô chữ · TRƯỜNG HỌC",
+    "title": "Ô chữ · KIM TỰ THÁP",
     "blurb": "9 hàng · bộ bổ sung offline.",
-    "keyword": "TRƯỜNG HỌC",
-    "keywordClue": "Từ khóa dọc của bộ đề này (9 chữ).",
+    "keyword": "KIM TỰ THÁP",
+    "keywordClue": "Công trình đá cổ hình chóp ở Ai Cập (3 tiếng).",
     "rows": [
       {
-        "answer": "TỔ",
+        "answer": "KIM",
         "keyIndex": 0,
-        "clue": "Nơi chim làm tổ; tổ chức nhỏ (1 tiếng)."
+        "clue": "Chất liệu bóng dùng làm trang sức; cũng mũi may (1 tiếng)."
       },
       {
-        "answer": "TRƯỜNG HỌC",
-        "keyIndex": 1,
-        "clue": "Cơ sở giáo dục (2 tiếng)."
-      },
-      {
-        "answer": "ƯỚC",
-        "keyIndex": 0,
-        "clue": "Mong muốn (1 tiếng)."
-      },
-      {
-        "answer": "THỜI GIAN",
+        "answer": "TÀI",
         "keyIndex": 2,
-        "clue": "Đại lượng đo sự trôi đi của sự việc (2 tiếng)."
+        "clue": "Năng lực bẩm sinh hoặc rèn luyện (1 tiếng)."
       },
       {
-        "answer": "ÁNH",
-        "keyIndex": 1,
-        "clue": "Ánh sáng (1 tiếng)."
+        "answer": "CHÚC MỪNG",
+        "keyIndex": 4,
+        "clue": "Lời tỏ niềm vui với ai đó (2 tiếng)."
       },
       {
-        "answer": "NGÔI SAO",
-        "keyIndex": 1,
-        "clue": "Thiên thể tự phát sáng (2 tiếng)."
-      },
-      {
-        "answer": "CHÁY",
-        "keyIndex": 1,
-        "clue": "Ngọn lửa đang thiêu đốt (1 tiếng)."
-      },
-      {
-        "answer": "KHOA HỌC",
-        "keyIndex": 5,
-        "clue": "Hệ thống tri thức nghiên cứu tự nhiên (2 tiếng)."
-      },
-      {
-        "answer": "CỘNG",
+        "answer": "THU",
         "keyIndex": 0,
-        "clue": "Phép tính thêm vào (1 tiếng)."
+        "clue": "Khoảng năm lá vàng rơi (1 tiếng)."
+      },
+      {
+        "answer": "NAM CỰC",
+        "keyIndex": 4,
+        "clue": "Phía cuối Trái Đất (2 tiếng)."
+      },
+      {
+        "answer": "ĐIỆN THOẠI",
+        "keyIndex": 4,
+        "clue": "Máy liên lạc mang theo người (2 tiếng)."
+      },
+      {
+        "answer": "CHỮ",
+        "keyIndex": 1,
+        "clue": "Ký hiệu viết của ngôn ngữ (1 tiếng)."
+      },
+      {
+        "answer": "ĐÁ",
+        "keyIndex": 1,
+        "clue": "Khoáng vật rắn ngoài thiên nhiên (1 tiếng)."
+      },
+      {
+        "answer": "ĐẸP",
+        "keyIndex": 2,
+        "clue": "Có vẻ làm ưa nhìn, hài lòng (1 tiếng)."
       }
     ]
   },
   {
     "id": "bo-de-p100",
-    "title": "Ô chữ · TRƯỜNG HỌC",
+    "title": "Ô chữ · KIM TỰ THÁP",
     "blurb": "9 hàng · bộ bổ sung offline.",
-    "keyword": "TRƯỜNG HỌC",
-    "keywordClue": "Từ khóa dọc của bộ đề này (9 chữ).",
+    "keyword": "KIM TỰ THÁP",
+    "keywordClue": "Công trình đá cổ hình chóp ở Ai Cập (3 tiếng).",
     "rows": [
       {
-        "answer": "MARATHON",
-        "keyIndex": 4,
-        "clue": "Cự ly chạy khoảng 42 km (1 từ)."
-      },
-      {
-        "answer": "MẶT TRĂNG",
-        "keyIndex": 4,
-        "clue": "Vệ tinh tự nhiên của Trái Đất (2 tiếng)."
-      },
-      {
-        "answer": "NƯỚC MẮM",
-        "keyIndex": 1,
-        "clue": "Gia vị lên men từ cá và muối (2 tiếng)."
-      },
-      {
-        "answer": "MẶT TRỜI",
-        "keyIndex": 5,
-        "clue": "Ngôi sao trung tâm Hệ Mặt Trời (2 tiếng)."
-      },
-      {
-        "answer": "NÚI",
+        "answer": "KINH",
         "keyIndex": 0,
-        "clue": "Địa hình cao lớn (1 tiếng)."
+        "clue": "Sách cổ thiêng; cũng chỉ đô thành (1 tiếng)."
       },
       {
-        "answer": "NGỌC",
+        "answer": "TINH VÂN",
         "keyIndex": 1,
-        "clue": "Đá quý (1 tiếng)."
+        "clue": "Đám khí bụi phát sáng trên trời (2 tiếng)."
       },
       {
-        "answer": "GHI BÀN",
-        "keyIndex": 1,
-        "clue": "Đưa bóng vào lưới đối phương (2 tiếng)."
+        "answer": "MÂY",
+        "keyIndex": 0,
+        "clue": "Đám hơi nước lơ lửng trên trời (1 tiếng)."
       },
       {
-        "answer": "TRƯỜNG HỌC",
-        "keyIndex": 7,
-        "clue": "Cơ sở giáo dục (2 tiếng)."
-      },
-      {
-        "answer": "BẮC",
+        "answer": "ĐẤT",
         "keyIndex": 2,
-        "clue": "Phương hướng đối diện Nam (1 tiếng)."
+        "clue": "Phần bề mặt để canh tác, xây dựng (1 tiếng)."
+      },
+      {
+        "answer": "KIM TỰ THÁP",
+        "keyIndex": 4,
+        "clue": "Công trình đá cổ hình chóp ở Ai Cập (3 tiếng)."
+      },
+      {
+        "answer": "THIÊN VĂN",
+        "keyIndex": 0,
+        "clue": "Khoa học nghiên cứu tinh tú trên trời (2 tiếng)."
+      },
+      {
+        "answer": "ĐỈNH",
+        "keyIndex": 3,
+        "clue": "Điểm cao nhất của ngọn núi (1 tiếng)."
+      },
+      {
+        "answer": "ĐÁ",
+        "keyIndex": 1,
+        "clue": "Khoáng vật rắn ngoài thiên nhiên (1 tiếng)."
+      },
+      {
+        "answer": "ĐẸP",
+        "keyIndex": 2,
+        "clue": "Có vẻ làm ưa nhìn, hài lòng (1 tiếng)."
       }
     ]
   },
@@ -5131,37 +5155,37 @@ window.CROSSWORD_PACKS = [
     "title": "Ô chữ · CHIẾN DỊCH",
     "blurb": "9 hàng · bộ bổ sung offline.",
     "keyword": "CHIẾN DỊCH",
-    "keywordClue": "Từ khóa dọc của bộ đề này (9 chữ).",
+    "keywordClue": "Cuộc hành quân lớn có mục tiêu (2 tiếng).",
     "rows": [
       {
         "answer": "CHỢ",
         "keyIndex": 0,
-        "clue": "Nơi mua bán hàng hóa (1 tiếng)."
+        "clue": "Nơi mua bán hàng hóa đông người (1 tiếng)."
       },
       {
-        "answer": "NGÂN HÀ",
-        "keyIndex": 4,
-        "clue": "Hệ sao chứa Hệ Mặt Trời (2 tiếng)."
+        "answer": "HỘI",
+        "keyIndex": 0,
+        "clue": "Cuộc tụ họp nhiều người (1 tiếng)."
       },
       {
-        "answer": "HÊLI",
-        "keyIndex": 3,
-        "clue": "Khí nhẹ, phổ biến trong sao (1 tiếng)."
+        "answer": "GHI BÀN",
+        "keyIndex": 2,
+        "clue": "Đưa trái tròn vào lưới đối phương (2 tiếng)."
       },
       {
-        "answer": "HẾT",
+        "answer": "BẾP",
         "keyIndex": 1,
-        "clue": "Không còn nữa (1 tiếng)."
+        "clue": "Chỗ nấu nướng trong nhà (1 tiếng)."
       },
       {
-        "answer": "NGÃ",
-        "keyIndex": 0,
-        "clue": "Té xuống (1 tiếng)."
+        "answer": "LƯƠNG",
+        "keyIndex": 3,
+        "clue": "Tiền công nhận được hàng tháng (1 tiếng)."
       },
       {
-        "answer": "DANH NHÂN",
+        "answer": "DÂY",
         "keyIndex": 0,
-        "clue": "Người nổi tiếng vì công lao (2 tiếng)."
+        "clue": "Sợi dài dùng để buộc, nối (1 tiếng)."
       },
       {
         "answer": "CHỦ TỊCH",
@@ -5169,68 +5193,63 @@ window.CROSSWORD_PACKS = [
         "clue": "Người đứng đầu một tổ chức (2 tiếng)."
       },
       {
-        "answer": "NƯỚC",
-        "keyIndex": 3,
-        "clue": "Chất lỏng thiết yếu; cũng quốc gia (1 tiếng)."
+        "answer": "CHÂN",
+        "keyIndex": 0,
+        "clue": "Chi dưới dùng để đi đứng (1 tiếng)."
       },
       {
-        "answer": "THẦY",
+        "answer": "THƯ VIỆN",
         "keyIndex": 1,
-        "clue": "Người dạy học (1 tiếng)."
+        "clue": "Nơi lưu trữ và cho mượn ấn phẩm (2 tiếng)."
       }
     ]
   },
   {
     "id": "bo-de-p102",
-    "title": "Ô chữ · KIÊN GIANG",
-    "blurb": "9 hàng · bộ bổ sung offline.",
-    "keyword": "KIÊN GIANG",
-    "keywordClue": "Từ khóa dọc của bộ đề này (9 chữ).",
+    "title": "Ô chữ · MẶT TRĂNG",
+    "blurb": "8 hàng · bộ bổ sung offline.",
+    "keyword": "MẶT TRĂNG",
+    "keywordClue": "Vệ tinh tự nhiên của địa cầu (2 tiếng).",
     "rows": [
       {
-        "answer": "KIM",
+        "answer": "MIỀN NAM",
         "keyIndex": 0,
-        "clue": "Loại kim loại; cũng kim may (1 tiếng)."
+        "clue": "Phần lãnh thổ phía dưới của Tổ quốc (2 tiếng)."
       },
       {
-        "answer": "LỢI",
+        "answer": "MẶT TRỜI",
+        "keyIndex": 1,
+        "clue": "Ngôi sao trung tâm hệ hành tinh ta (2 tiếng)."
+      },
+      {
+        "answer": "MẶT TRĂNG",
         "keyIndex": 2,
-        "clue": "Ích lợi (1 tiếng)."
+        "clue": "Vệ tinh tự nhiên của địa cầu (2 tiếng)."
       },
       {
-        "answer": "THÊM",
+        "answer": "THẦY",
+        "keyIndex": 0,
+        "clue": "Người đứng lớp giảng bài (1 tiếng)."
+      },
+      {
+        "answer": "KARATE",
         "keyIndex": 2,
-        "clue": "Bổ sung thêm (1 tiếng)."
+        "clue": "Võ Nhật, đòn đá và đấm tay không (1 từ Anh)."
       },
       {
-        "answer": "BẢN ĐỒ",
+        "answer": "VĂN",
+        "keyIndex": 1,
+        "clue": "Lĩnh vực chữ nghĩa, đối lập với võ (1 tiếng)."
+      },
+      {
+        "answer": "XĂNG",
         "keyIndex": 2,
-        "clue": "Hình vẽ địa lý các vùng đất (2 tiếng)."
+        "clue": "Nhiên liệu lỏng chạy xe máy, ôtô (1 tiếng)."
       },
       {
-        "answer": "NÔNG",
+        "answer": "ĐỘNG VẬT",
         "keyIndex": 3,
-        "clue": "Liên quan nông nghiệp (1 tiếng)."
-      },
-      {
-        "answer": "THỜI GIAN",
-        "keyIndex": 5,
-        "clue": "Đại lượng đo sự trôi đi của sự việc (2 tiếng)."
-      },
-      {
-        "answer": "NGÔI SAO",
-        "keyIndex": 5,
-        "clue": "Thiên thể tự phát sáng (2 tiếng)."
-      },
-      {
-        "answer": "LƯƠNG",
-        "keyIndex": 3,
-        "clue": "Tiền công nhận được (1 tiếng)."
-      },
-      {
-        "answer": "GIẢI PHÓNG",
-        "keyIndex": 8,
-        "clue": "Hành động đưa vùng đất thoát chiếm đóng (2 tiếng)."
+        "clue": "Loài sống biết đi, không phải cây cối (2 tiếng)."
       }
     ]
   },
@@ -5239,150 +5258,145 @@ window.CROSSWORD_PACKS = [
     "title": "Ô chữ · ĐẠI DƯƠNG",
     "blurb": "8 hàng · bộ bổ sung offline.",
     "keyword": "ĐẠI DƯƠNG",
-    "keywordClue": "Từ khóa dọc của bộ đề này (8 chữ).",
+    "keywordClue": "Khối nước mặn mênh mông toàn cầu (2 tiếng).",
     "rows": [
       {
         "answer": "ĐẠI",
         "keyIndex": 0,
-        "clue": "Lớn, to (1 tiếng)."
+        "clue": "Tính từ chỉ quy mô lớn, to (1 tiếng)."
       },
       {
         "answer": "RẠN SAN HÔ",
         "keyIndex": 1,
-        "clue": "Hệ sinh thái biển dễ tổn thương (3 tiếng)."
+        "clue": "Hệ sinh thái dưới khơi dễ tổn thương (3 tiếng)."
       },
       {
-        "answer": "THỜI GIAN",
-        "keyIndex": 5,
-        "clue": "Đại lượng đo sự trôi đi của sự việc (2 tiếng)."
+        "answer": "HỆ SINH THÁI",
+        "keyIndex": 9,
+        "clue": "Cộng đồng loài sống và môi trường tương tác (3 tiếng)."
       },
       {
-        "answer": "CHIẾN DỊCH",
-        "keyIndex": 5,
-        "clue": "Cuộc hành quân lớn có mục tiêu (2 tiếng)."
+        "answer": "ĐẠI DƯƠNG",
+        "keyIndex": 3,
+        "clue": "Khối nước mặn mênh mông toàn cầu (2 tiếng)."
       },
       {
-        "answer": "ĐẤT NƯỚC",
-        "keyIndex": 4,
-        "clue": "Quốc gia, non sông gấm vóc (2 tiếng)."
+        "answer": "VƯỜN",
+        "keyIndex": 1,
+        "clue": "Khu đất trồng cây, hoa quả (1 tiếng)."
       },
       {
-        "answer": "LƯƠNG",
+        "answer": "SƯƠNG",
         "keyIndex": 2,
-        "clue": "Tiền công nhận được (1 tiếng)."
+        "clue": "Hạt nước nhỏ đọng ban sớm (1 tiếng)."
       },
       {
-        "answer": "VĂN HÓA",
-        "keyIndex": 2,
-        "clue": "Toàn bộ giá trị tinh thần của cộng đồng (2 tiếng)."
+        "answer": "DANH NHÂN",
+        "keyIndex": 7,
+        "clue": "Người nổi tiếng vì công lao (2 tiếng)."
       },
       {
-        "answer": "KHÔNG KHÍ",
-        "keyIndex": 4,
-        "clue": "Hỗn hợp khí quanh Trái Đất (2 tiếng)."
+        "answer": "SÔNG",
+        "keyIndex": 3,
+        "clue": "Dòng nước ngọt chảy ra biển (1 tiếng)."
       }
     ]
   },
   {
     "id": "bo-de-p104",
-    "title": "Ô chữ · DÒNG SÔNG",
+    "title": "Ô chữ · ĐẠI DƯƠNG",
     "blurb": "8 hàng · bộ bổ sung offline.",
-    "keyword": "DÒNG SÔNG",
-    "keywordClue": "Từ khóa dọc của bộ đề này (8 chữ).",
+    "keyword": "ĐẠI DƯƠNG",
+    "keywordClue": "Khối nước mặn mênh mông toàn cầu (2 tiếng).",
     "rows": [
       {
-        "answer": "DIỆP",
+        "answer": "ĐẠI DƯƠNG",
         "keyIndex": 0,
-        "clue": "Lá cây (trong từ lá diệp) (1 tiếng)."
+        "clue": "Khối nước mặn mênh mông toàn cầu (2 tiếng)."
+      },
+      {
+        "answer": "QUẠT",
+        "keyIndex": 2,
+        "clue": "Đồ tạo luồng gió mát (1 tiếng)."
+      },
+      {
+        "answer": "TINH VÂN",
+        "keyIndex": 1,
+        "clue": "Đám khí bụi phát sáng trên trời (2 tiếng)."
       },
       {
         "answer": "DÒNG SÔNG",
+        "keyIndex": 0,
+        "clue": "Luồng nước ngọt chảy dài trên đất (2 tiếng)."
+      },
+      {
+        "answer": "XƯA",
         "keyIndex": 1,
-        "clue": "Luồng nước chảy dài trên đất (2 tiếng)."
+        "clue": "Thời đã qua từ lâu (1 tiếng)."
       },
       {
-        "answer": "LƯƠNG",
+        "answer": "CẢM ƠN",
         "keyIndex": 3,
-        "clue": "Tiền công nhận được (1 tiếng)."
+        "clue": "Lời tỏ lòng tri ân (2 tiếng)."
       },
       {
-        "answer": "LÀNG",
-        "keyIndex": 3,
-        "clue": "Đơn vị cư trú nông thôn (1 tiếng)."
-      },
-      {
-        "answer": "CUỘC SỐNG",
-        "keyIndex": 4,
-        "clue": "Đời sống hàng ngày của con người (2 tiếng)."
-      },
-      {
-        "answer": "CÔNG VIÊN",
+        "answer": "ÂN TÌNH",
         "keyIndex": 1,
-        "clue": "Khu cây xanh công cộng trong phố (2 tiếng)."
+        "clue": "Cảm xúc gắn bó, biết ơn lẫn nhau (2 tiếng)."
       },
       {
-        "answer": "TRỐNG",
-        "keyIndex": 3,
-        "clue": "Nhạc cụ gõ (1 tiếng)."
-      },
-      {
-        "answer": "TRƯỜNG",
+        "answer": "TRƯỜNG HỌC",
         "keyIndex": 5,
-        "clue": "Nơi dạy và học (1 tiếng)."
+        "clue": "Cơ sở giáo dục phổ thông (2 tiếng)."
       }
     ]
   },
   {
     "id": "bo-de-p105",
-    "title": "Ô chữ · CHIẾN DỊCH",
-    "blurb": "9 hàng · bộ bổ sung offline.",
-    "keyword": "CHIẾN DỊCH",
-    "keywordClue": "Từ khóa dọc của bộ đề này (9 chữ).",
+    "title": "Ô chữ · CHÚC MỪNG",
+    "blurb": "8 hàng · bộ bổ sung offline.",
+    "keyword": "CHÚC MỪNG",
+    "keywordClue": "Lời tỏ niềm vui với ai đó (2 tiếng).",
     "rows": [
       {
         "answer": "PHONG CẢNH",
         "keyIndex": 5,
-        "clue": "Quang cảnh thiên nhiên đẹp (2 tiếng)."
+        "clue": "Quang đãng thiên nhiên đẹp mắt (2 tiếng)."
       },
       {
-        "answer": "THIÊN VĂN",
-        "keyIndex": 1,
-        "clue": "Khoa học nghiên cứu thiên thể (2 tiếng)."
-      },
-      {
-        "answer": "LỢI",
-        "keyIndex": 2,
-        "clue": "Ích lợi (1 tiếng)."
-      },
-      {
-        "answer": "KẾT",
-        "keyIndex": 1,
-        "clue": "Phần cuối; cũng kết nối (1 tiếng)."
-      },
-      {
-        "answer": "BIỂN",
+        "answer": "VĂN HỌC",
         "keyIndex": 3,
-        "clue": "Khối nước mặn lớn (1 tiếng)."
+        "clue": "Nghệ thuật sáng tác bằng ngôn từ (2 tiếng)."
       },
       {
-        "answer": "DA",
-        "keyIndex": 0,
-        "clue": "Lớp ngoài cơ thể (1 tiếng)."
-      },
-      {
-        "answer": "VỊ",
+        "answer": "NÚI RỪNG",
         "keyIndex": 1,
-        "clue": "Mùi vị; cũng ngôi vị (1 tiếng)."
+        "clue": "Địa hình cao và khu cây cối rậm (2 tiếng)."
       },
       {
-        "answer": "ÂM NHẠC",
-        "keyIndex": 5,
-        "clue": "Nghệ thuật giai điệu và nhịp (2 tiếng)."
-      },
-      {
-        "answer": "HÙNG",
+        "answer": "CẦU",
         "keyIndex": 0,
-        "clue": "Anh hùng, hùng mạnh (1 tiếng)."
+        "clue": "Công trình bắc từ bờ này sang bờ kia (1 tiếng)."
+      },
+      {
+        "answer": "ÂM",
+        "keyIndex": 1,
+        "clue": "Tiếng phát ra từ nguồn dao động (1 tiếng)."
+      },
+      {
+        "answer": "RỪNG",
+        "keyIndex": 1,
+        "clue": "Khu đất rộng nhiều cây lớn (1 tiếng)."
+      },
+      {
+        "answer": "XĂNG",
+        "keyIndex": 2,
+        "clue": "Nhiên liệu lỏng chạy xe máy, ôtô (1 tiếng)."
+      },
+      {
+        "answer": "TIẾNG",
+        "keyIndex": 4,
+        "clue": "Ngôn ngữ; cũng âm thanh phát ra (1 từ)."
       }
     ]
   },
@@ -5391,101 +5405,96 @@ window.CROSSWORD_PACKS = [
     "title": "Ô chữ · DANH NHÂN",
     "blurb": "8 hàng · bộ bổ sung offline.",
     "keyword": "DANH NHÂN",
-    "keywordClue": "Từ khóa dọc của bộ đề này (8 chữ).",
+    "keywordClue": "Người nổi tiếng vì công lao (2 tiếng).",
     "rows": [
       {
         "answer": "DÂN TỘC",
         "keyIndex": 0,
-        "clue": "Cộng đồng người cùng nguồn gốc văn hóa (2 tiếng)."
+        "clue": "Cộng đồng cùng nguồn gốc văn hóa (2 tiếng)."
       },
       {
-        "answer": "QUỐC GIA",
-        "keyIndex": 6,
-        "clue": "Đất nước có chủ quyền (2 tiếng)."
+        "answer": "NHÀ CỬA",
+        "keyIndex": 5,
+        "clue": "Công trình để cư trú, sinh hoạt (2 tiếng)."
       },
       {
-        "answer": "TIÊN",
-        "keyIndex": 3,
-        "clue": "Nhân vật thần thoại (1 tiếng)."
-      },
-      {
-        "answer": "HỒ CHÍ MINH",
-        "keyIndex": 8,
-        "clue": "Lãnh tụ cách mạng Việt Nam (3 tiếng)."
-      },
-      {
-        "answer": "SÔNG",
-        "keyIndex": 2,
-        "clue": "Dòng nước ngọt chảy ra biển (1 tiếng)."
-      },
-      {
-        "answer": "HÊLI",
+        "answer": "NÚI RỪNG",
         "keyIndex": 0,
-        "clue": "Khí nhẹ, phổ biến trong sao (1 tiếng)."
+        "clue": "Địa hình cao và khu cây cối rậm (2 tiếng)."
       },
       {
-        "answer": "TINH VÂN",
-        "keyIndex": 5,
-        "clue": "Đám khí bụi phát sáng trên trời (2 tiếng)."
+        "answer": "HẾT LÒNG",
+        "keyIndex": 0,
+        "clue": "Dốc toàn bộ tâm sức cho việc (2 tiếng)."
       },
       {
-        "answer": "ĐÈN LỒNG",
+        "answer": "TIẾNG",
+        "keyIndex": 3,
+        "clue": "Ngôn ngữ; cũng âm thanh phát ra (1 từ)."
+      },
+      {
+        "answer": "DU LỊCH",
         "keyIndex": 5,
-        "clue": "Đồ trang trí ánh sáng ngày Tết Trung thu (2 tiếng)."
+        "clue": "Đi thăm thú nhiều nơi để nghỉ (2 tiếng)."
+      },
+      {
+        "answer": "CÂY XANH",
+        "keyIndex": 1,
+        "clue": "Thực vật đô thị giúp lọc không khí (2 tiếng)."
+      },
+      {
+        "answer": "CHIẾN DỊCH",
+        "keyIndex": 4,
+        "clue": "Cuộc hành quân lớn có mục tiêu (2 tiếng)."
       }
     ]
   },
   {
     "id": "bo-de-p107",
-    "title": "Ô chữ · HỒ CHÍ MINH",
-    "blurb": "9 hàng · bộ bổ sung offline.",
-    "keyword": "HỒ CHÍ MINH",
-    "keywordClue": "Từ khóa dọc của bộ đề này (9 chữ).",
+    "title": "Ô chữ · KHÔNG KHÍ",
+    "blurb": "8 hàng · bộ bổ sung offline.",
+    "keyword": "KHÔNG KHÍ",
+    "keywordClue": "Hỗn hợp quanh Trái Đất để thở (2 tiếng).",
     "rows": [
       {
-        "answer": "CHIẾN DỊCH",
-        "keyIndex": 8,
-        "clue": "Cuộc hành quân lớn có mục tiêu (2 tiếng)."
+        "answer": "KARATE",
+        "keyIndex": 0,
+        "clue": "Võ Nhật, đòn đá và đấm tay không (1 từ Anh)."
       },
       {
-        "answer": "HỒI KÝ",
+        "answer": "KHOA HỌC",
+        "keyIndex": 4,
+        "clue": "Hệ thống tri thức nghiên cứu tự nhiên (2 tiếng)."
+      },
+      {
+        "answer": "KHÔNG KHÍ",
+        "keyIndex": 2,
+        "clue": "Hỗn hợp quanh Trái Đất để thở (2 tiếng)."
+      },
+      {
+        "answer": "VĂN HỌC",
+        "keyIndex": 2,
+        "clue": "Nghệ thuật sáng tác bằng ngôn từ (2 tiếng)."
+      },
+      {
+        "answer": "ĐÈN LỒNG",
+        "keyIndex": 6,
+        "clue": "Đồ trang trí sáng ngày rằm tháng 8 (2 tiếng)."
+      },
+      {
+        "answer": "KHÓA",
+        "keyIndex": 0,
+        "clue": "Dụng cụ chặn cửa, cần chìa (1 tiếng)."
+      },
+      {
+        "answer": "CHÈ",
         "keyIndex": 1,
-        "clue": "Tác phẩm kể lại đời mình (2 tiếng)."
+        "clue": "Đồ uống từ lá; cũng món ngọt (1 tiếng)."
       },
       {
-        "answer": "ƯỚC",
-        "keyIndex": 2,
-        "clue": "Mong muốn (1 tiếng)."
-      },
-      {
-        "answer": "HỒ",
-        "keyIndex": 0,
-        "clue": "Ao nước lớn tự nhiên hoặc nhân tạo (1 tiếng)."
-      },
-      {
-        "answer": "ÍT",
-        "keyIndex": 0,
-        "clue": "Số lượng nhỏ (1 tiếng)."
-      },
-      {
-        "answer": "TÂM",
-        "keyIndex": 2,
-        "clue": "Trái tim; tâm hồn (1 tiếng)."
-      },
-      {
-        "answer": "THIÊN VĂN",
-        "keyIndex": 2,
-        "clue": "Khoa học nghiên cứu thiên thể (2 tiếng)."
-      },
-      {
-        "answer": "ĐỘNG VẬT",
-        "keyIndex": 2,
-        "clue": "Sinh vật biết di chuyển, không phải thực vật (2 tiếng)."
-      },
-      {
-        "answer": "KINH",
-        "keyIndex": 3,
-        "clue": "Sách kinh điển; cũng kinh đô (1 tiếng)."
+        "answer": "MÁY TÍNH",
+        "keyIndex": 4,
+        "clue": "Thiết bị xử lý thông tin số (2 tiếng)."
       }
     ]
   },
@@ -5494,47 +5503,47 @@ window.CROSSWORD_PACKS = [
     "title": "Ô chữ · ĐỒNG BẰNG",
     "blurb": "8 hàng · bộ bổ sung offline.",
     "keyword": "ĐỒNG BẰNG",
-    "keywordClue": "Từ khóa dọc của bộ đề này (8 chữ).",
+    "keywordClue": "Vùng đất phẳng, màu mỡ phù sa (2 tiếng).",
     "rows": [
       {
         "answer": "TRÁI ĐẤT",
         "keyIndex": 4,
-        "clue": "Hành tinh chúng ta đang sống (2 tiếng)."
+        "clue": "Hành tinh chúng ta đang ở (2 tiếng)."
       },
       {
         "answer": "HỒNG",
         "keyIndex": 1,
-        "clue": "Màu đỏ nhạt; cũng tên quả (1 tiếng)."
+        "clue": "Màu đỏ nhạt; cũng tên một loại quả (1 tiếng)."
       },
       {
-        "answer": "CẢNH",
+        "answer": "ĐÀ NẴNG",
         "keyIndex": 2,
-        "clue": "Quang cảnh nhìn thấy (1 tiếng)."
+        "clue": "Thành phố ven khơi miền Trung (2 tiếng)."
       },
       {
-        "answer": "KHÔNG KHÍ",
-        "keyIndex": 4,
-        "clue": "Hỗn hợp khí quanh Trái Đất (2 tiếng)."
+        "answer": "NĂNG LƯỢNG",
+        "keyIndex": 8,
+        "clue": "Phẩm chất sinh công để chạy máy móc (2 tiếng)."
       },
       {
-        "answer": "BÁO CHÍ",
+        "answer": "BIA HƠI",
         "keyIndex": 0,
-        "clue": "Ngành truyền thông in và số (2 tiếng)."
+        "clue": "Đồ uống tươi bán theo lít vỉa hè (2 tiếng)."
       },
       {
         "answer": "ĐỒNG BẰNG",
         "keyIndex": 5,
-        "clue": "Vùng đất bằng phẳng, màu mỡ (2 tiếng)."
+        "clue": "Vùng đất phẳng, màu mỡ phù sa (2 tiếng)."
       },
       {
-        "answer": "SÂN CỎ",
-        "keyIndex": 2,
-        "clue": "Mặt sân bóng đá tự nhiên (2 tiếng)."
+        "answer": "MIỀN",
+        "keyIndex": 3,
+        "clue": "Vùng địa lý lớn trên bản đồ (1 tiếng)."
       },
       {
-        "answer": "GIẢI PHÓNG",
-        "keyIndex": 0,
-        "clue": "Hành động đưa vùng đất thoát chiếm đóng (2 tiếng)."
+        "answer": "BIỂN ĐÔNG",
+        "keyIndex": 7,
+        "clue": "Vùng nước mặn phía mặt trời mọc của Tổ quốc (2 tiếng)."
       }
     ]
   },
@@ -5543,96 +5552,101 @@ window.CROSSWORD_PACKS = [
     "title": "Ô chữ · DANH NHÂN",
     "blurb": "8 hàng · bộ bổ sung offline.",
     "keyword": "DANH NHÂN",
-    "keywordClue": "Từ khóa dọc của bộ đề này (8 chữ).",
+    "keywordClue": "Người nổi tiếng vì công lao (2 tiếng).",
     "rows": [
       {
         "answer": "NÔNG DÂN",
         "keyIndex": 4,
-        "clue": "Người làm ruộng (2 tiếng)."
+        "clue": "Người cày cấy trên đồng (2 tiếng)."
       },
       {
-        "answer": "MAO",
+        "answer": "DA",
         "keyIndex": 1,
-        "clue": "Lông nhỏ (1 tiếng)."
+        "clue": "Lớp ngoài bao bọc cơ thể (1 tiếng)."
       },
       {
-        "answer": "ĐỒNG BẰNG",
-        "keyIndex": 2,
-        "clue": "Vùng đất bằng phẳng, màu mỡ (2 tiếng)."
-      },
-      {
-        "answer": "PHÉP",
-        "keyIndex": 1,
-        "clue": "Quyền được làm (1 tiếng)."
-      },
-      {
-        "answer": "XĂNG",
-        "keyIndex": 2,
-        "clue": "Nhiên liệu lỏng cho xe (1 tiếng)."
-      },
-      {
-        "answer": "THƯ VIỆN",
-        "keyIndex": 1,
-        "clue": "Nơi lưu trữ và cho mượn sách (2 tiếng)."
-      },
-      {
-        "answer": "ÂM NHẠC",
+        "answer": "NGÀY",
         "keyIndex": 0,
-        "clue": "Nghệ thuật giai điệu và nhịp (2 tiếng)."
+        "clue": "Khoảng chừng 24 giờ (1 tiếng)."
       },
       {
-        "answer": "VĂN HÓA",
+        "answer": "CHÈ",
+        "keyIndex": 1,
+        "clue": "Đồ uống từ lá; cũng món ngọt (1 tiếng)."
+      },
+      {
+        "answer": "ĐẠI DƯƠNG",
+        "keyIndex": 6,
+        "clue": "Khối nước mặn mênh mông toàn cầu (2 tiếng)."
+      },
+      {
+        "answer": "ẢNH",
         "keyIndex": 2,
-        "clue": "Toàn bộ giá trị tinh thần của cộng đồng (2 tiếng)."
+        "clue": "Bức hình ghi lại khoảnh khắc (1 tiếng)."
+      },
+      {
+        "answer": "MÙA XUÂN",
+        "keyIndex": 5,
+        "clue": "Khoảng đầu năm, hoa nở rộ (2 tiếng)."
+      },
+      {
+        "answer": "TRƯỜNG",
+        "keyIndex": 4,
+        "clue": "Nơi dạy và học tập trung (1 tiếng)."
       }
     ]
   },
   {
     "id": "bo-de-p110",
-    "title": "Ô chữ · ĐỒNG BẰNG",
-    "blurb": "8 hàng · bộ bổ sung offline.",
-    "keyword": "ĐỒNG BẰNG",
-    "keywordClue": "Từ khóa dọc của bộ đề này (8 chữ).",
+    "title": "Ô chữ · GIẢI PHÓNG",
+    "blurb": "9 hàng · bộ bổ sung offline.",
+    "keyword": "GIẢI PHÓNG",
+    "keywordClue": "Hành động đưa vùng đất thoát chiếm đóng (2 tiếng).",
     "rows": [
       {
-        "answer": "ĐẤT NƯỚC",
-        "keyIndex": 0,
-        "clue": "Quốc gia, non sông gấm vóc (2 tiếng)."
+        "answer": "HÙNG",
+        "keyIndex": 3,
+        "clue": "Oai phong, mạnh mẽ như bậc dũng tướng (1 tiếng)."
       },
       {
-        "answer": "ĐỒNG HỒ",
+        "answer": "BIA HƠI",
         "keyIndex": 1,
-        "clue": "Dụng cụ đo thời gian (2 tiếng)."
+        "clue": "Đồ uống tươi bán theo lít vỉa hè (2 tiếng)."
       },
       {
-        "answer": "THIÊN NHIÊN",
-        "keyIndex": 4,
-        "clue": "Thế giới tự nhiên quanh ta (2 tiếng)."
+        "answer": "PHONG CẢNH",
+        "keyIndex": 6,
+        "clue": "Quang đãng thiên nhiên đẹp mắt (2 tiếng)."
       },
       {
-        "answer": "GẤU",
-        "keyIndex": 0,
-        "clue": "Động vật lớn, có lông dày (1 tiếng)."
+        "answer": "TIẾNG",
+        "keyIndex": 1,
+        "clue": "Ngôn ngữ; cũng âm thanh phát ra (1 từ)."
       },
       {
-        "answer": "BÃI BIỂN",
-        "keyIndex": 0,
-        "clue": "Dải cát ven biển để nghỉ mát (2 tiếng)."
-      },
-      {
-        "answer": "ĐỒNG BẰNG",
-        "keyIndex": 5,
-        "clue": "Vùng đất bằng phẳng, màu mỡ (2 tiếng)."
+        "answer": "ÉP",
+        "keyIndex": 1,
+        "clue": "Dùng lực để nén chặt lại (1 tiếng)."
       },
       {
         "answer": "THƯ VIỆN",
-        "keyIndex": 6,
-        "clue": "Nơi lưu trữ và cho mượn sách (2 tiếng)."
+        "keyIndex": 1,
+        "clue": "Nơi lưu trữ và cho mượn ấn phẩm (2 tiếng)."
       },
       {
-        "answer": "HƯƠNG",
-        "keyIndex": 4,
-        "clue": "Mùi thơm (1 tiếng)."
+        "answer": "NÓI",
+        "keyIndex": 1,
+        "clue": "Phát âm thành lời để giao tiếp (1 tiếng)."
+      },
+      {
+        "answer": "CẢNH",
+        "keyIndex": 2,
+        "clue": "Quang đãng nhìn thấy trước mắt (1 tiếng)."
+      },
+      {
+        "answer": "GIẢI PHÓNG",
+        "keyIndex": 0,
+        "clue": "Hành động đưa vùng đất thoát chiếm đóng (2 tiếng)."
       }
     ]
   },
@@ -5641,199 +5655,199 @@ window.CROSSWORD_PACKS = [
     "title": "Ô chữ · BIỂN ĐÔNG",
     "blurb": "8 hàng · bộ bổ sung offline.",
     "keyword": "BIỂN ĐÔNG",
-    "keywordClue": "Từ khóa dọc của bộ đề này (8 chữ).",
+    "keywordClue": "Vùng nước mặn phía mặt trời mọc của Tổ quốc (2 tiếng).",
     "rows": [
       {
-        "answer": "BAN",
-        "keyIndex": 0,
-        "clue": "Nhóm người cùng nhiệm vụ (1 tiếng)."
+        "answer": "ĐỒNG BẰNG",
+        "keyIndex": 4,
+        "clue": "Vùng đất phẳng, màu mỡ phù sa (2 tiếng)."
       },
       {
-        "answer": "KIM",
+        "answer": "MIỀN",
         "keyIndex": 1,
-        "clue": "Loại kim loại; cũng kim may (1 tiếng)."
+        "clue": "Vùng địa lý lớn trên bản đồ (1 tiếng)."
       },
       {
-        "answer": "THỂ THAO",
+        "answer": "BIỂN ĐÔNG",
         "keyIndex": 2,
-        "clue": "Hoạt động rèn luyện thể chất (2 tiếng)."
+        "clue": "Vùng nước mặn phía mặt trời mọc của Tổ quốc (2 tiếng)."
+      },
+      {
+        "answer": "VĂN HỌC",
+        "keyIndex": 2,
+        "clue": "Nghệ thuật sáng tác bằng ngôn từ (2 tiếng)."
       },
       {
         "answer": "ĐIỆN THOẠI",
-        "keyIndex": 3,
-        "clue": "Thiết bị liên lạc di động (2 tiếng)."
-      },
-      {
-        "answer": "HẢI ĐẢO",
-        "keyIndex": 3,
-        "clue": "Đảo nằm ngoài khơi (2 tiếng)."
-      },
-      {
-        "answer": "DÒNG SÔNG",
-        "keyIndex": 5,
-        "clue": "Luồng nước chảy dài trên đất (2 tiếng)."
-      },
-      {
-        "answer": "NĂM",
         "keyIndex": 0,
-        "clue": "Đơn vị thời gian 12 tháng (1 tiếng)."
+        "clue": "Máy liên lạc mang theo người (2 tiếng)."
       },
       {
-        "answer": "ĐÀ NẴNG",
-        "keyIndex": 5,
-        "clue": "Thành phố ven biển miền Trung (2 tiếng)."
+        "answer": "SÔNG",
+        "keyIndex": 1,
+        "clue": "Dòng nước ngọt chảy ra biển (1 tiếng)."
+      },
+      {
+        "answer": "CÔNG VIÊN",
+        "keyIndex": 2,
+        "clue": "Khu trồng cây chung cho mọi người trong phố (2 tiếng)."
+      },
+      {
+        "answer": "HỒNG",
+        "keyIndex": 3,
+        "clue": "Màu đỏ nhạt; cũng tên một loại quả (1 tiếng)."
       }
     ]
   },
   {
     "id": "bo-de-p112",
-    "title": "Ô chữ · PHONG CẢNH",
-    "blurb": "9 hàng · bộ bổ sung offline.",
-    "keyword": "PHONG CẢNH",
-    "keywordClue": "Từ khóa dọc của bộ đề này (9 chữ).",
+    "title": "Ô chữ · RẠN SAN HÔ",
+    "blurb": "8 hàng · bộ bổ sung offline.",
+    "keyword": "RẠN SAN HÔ",
+    "keywordClue": "Hệ sinh thái dưới khơi dễ tổn thương (3 tiếng).",
     "rows": [
       {
-        "answer": "PHIM",
+        "answer": "RỪNG",
         "keyIndex": 0,
-        "clue": "Tác phẩm điện ảnh (1 tiếng)."
+        "clue": "Khu đất rộng nhiều cây lớn (1 tiếng)."
       },
       {
-        "answer": "HÙNG",
-        "keyIndex": 0,
-        "clue": "Anh hùng, hùng mạnh (1 tiếng)."
+        "answer": "KẾT BẠN",
+        "keyIndex": 4,
+        "clue": "Trở thành người thân thiết với ai (2 tiếng)."
       },
       {
-        "answer": "HẢI ĐẢO",
-        "keyIndex": 5,
-        "clue": "Đảo nằm ngoài khơi (2 tiếng)."
-      },
-      {
-        "answer": "LƯƠNG",
+        "answer": "KHÔNG KHÍ",
         "keyIndex": 3,
-        "clue": "Tiền công nhận được (1 tiếng)."
+        "clue": "Hỗn hợp quanh Trái Đất để thở (2 tiếng)."
       },
       {
-        "answer": "NGỌC",
-        "keyIndex": 1,
-        "clue": "Đá quý (1 tiếng)."
-      },
-      {
-        "answer": "NAM CỰC",
-        "keyIndex": 5,
-        "clue": "Cực địa lý phía Nam Trái Đất (2 tiếng)."
-      },
-      {
-        "answer": "CẢNH",
-        "keyIndex": 1,
-        "clue": "Quang cảnh nhìn thấy (1 tiếng)."
-      },
-      {
-        "answer": "AN",
-        "keyIndex": 1,
-        "clue": "Yên ổn (1 tiếng)."
-      },
-      {
-        "answer": "HƯƠNG",
+        "answer": "SƯƠNG",
         "keyIndex": 0,
-        "clue": "Mùi thơm (1 tiếng)."
+        "clue": "Hạt nước nhỏ đọng ban sớm (1 tiếng)."
+      },
+      {
+        "answer": "KHÓA",
+        "keyIndex": 3,
+        "clue": "Dụng cụ chặn cửa, cần chìa (1 tiếng)."
+      },
+      {
+        "answer": "NAM",
+        "keyIndex": 0,
+        "clue": "Phương đối diện hướng Bắc (1 tiếng)."
+      },
+      {
+        "answer": "TRƯỜNG HỌC",
+        "keyIndex": 6,
+        "clue": "Cơ sở giáo dục phổ thông (2 tiếng)."
+      },
+      {
+        "answer": "RẠN SAN HÔ",
+        "keyIndex": 7,
+        "clue": "Hệ sinh thái dưới khơi dễ tổn thương (3 tiếng)."
       }
     ]
   },
   {
     "id": "bo-de-p113",
-    "title": "Ô chữ · DANH NHÂN",
+    "title": "Ô chữ · DÒNG SÔNG",
     "blurb": "8 hàng · bộ bổ sung offline.",
-    "keyword": "DANH NHÂN",
-    "keywordClue": "Từ khóa dọc của bộ đề này (8 chữ).",
+    "keyword": "DÒNG SÔNG",
+    "keywordClue": "Luồng nước ngọt chảy dài trên đất (2 tiếng).",
     "rows": [
       {
         "answer": "DÉP",
         "keyIndex": 0,
-        "clue": "Đồ mang ở chân (1 tiếng)."
+        "clue": "Đồ mang ở bàn chân khi đi (1 tiếng)."
       },
       {
-        "answer": "DA",
+        "answer": "DÒNG SÔNG",
         "keyIndex": 1,
-        "clue": "Lớp ngoài cơ thể (1 tiếng)."
+        "clue": "Luồng nước ngọt chảy dài trên đất (2 tiếng)."
       },
       {
-        "answer": "GIẢI PHÓNG",
-        "keyIndex": 7,
-        "clue": "Hành động đưa vùng đất thoát chiếm đóng (2 tiếng)."
-      },
-      {
-        "answer": "BINH",
-        "keyIndex": 3,
-        "clue": "Người lính (1 tiếng)."
-      },
-      {
-        "answer": "ÁNH",
-        "keyIndex": 1,
-        "clue": "Ánh sáng (1 tiếng)."
-      },
-      {
-        "answer": "THIÊN VĂN",
-        "keyIndex": 1,
-        "clue": "Khoa học nghiên cứu thiên thể (2 tiếng)."
-      },
-      {
-        "answer": "CÂY",
-        "keyIndex": 1,
-        "clue": "Thực vật thân gỗ (1 tiếng)."
-      },
-      {
-        "answer": "MÓN",
+        "answer": "HÀ NỘI",
         "keyIndex": 2,
-        "clue": "Một bộ môn hoặc món ăn (1 tiếng)."
+        "clue": "Thủ đô của Việt Nam (2 tiếng)."
+      },
+      {
+        "answer": "LÀNG",
+        "keyIndex": 3,
+        "clue": "Đơn vị cư trú nông thôn (1 tiếng)."
+      },
+      {
+        "answer": "CỬA SỔ",
+        "keyIndex": 3,
+        "clue": "Ô tường để ánh sáng vào nhà (2 tiếng)."
+      },
+      {
+        "answer": "KHÔNG KHÍ",
+        "keyIndex": 2,
+        "clue": "Hỗn hợp quanh Trái Đất để thở (2 tiếng)."
+      },
+      {
+        "answer": "HÀNH TINH",
+        "keyIndex": 2,
+        "clue": "Thiên thể quay quanh một ngôi sao (2 tiếng)."
+      },
+      {
+        "answer": "LƯƠNG",
+        "keyIndex": 4,
+        "clue": "Tiền công nhận được hàng tháng (1 tiếng)."
       }
     ]
   },
   {
     "id": "bo-de-p114",
-    "title": "Ô chữ · MẶT TRĂNG",
-    "blurb": "8 hàng · bộ bổ sung offline.",
-    "keyword": "MẶT TRĂNG",
-    "keywordClue": "Từ khóa dọc của bộ đề này (8 chữ).",
+    "title": "Ô chữ · NĂNG LƯỢNG",
+    "blurb": "9 hàng · bộ bổ sung offline.",
+    "keyword": "NĂNG LƯỢNG",
+    "keywordClue": "Phẩm chất sinh công để chạy máy móc (2 tiếng).",
     "rows": [
       {
         "answer": "MÁY TÍNH",
-        "keyIndex": 0,
-        "clue": "Thiết bị xử lý thông tin (2 tiếng)."
+        "keyIndex": 5,
+        "clue": "Thiết bị xử lý thông tin số (2 tiếng)."
       },
       {
-        "answer": "MẶT",
+        "answer": "VĂN",
         "keyIndex": 1,
-        "clue": "Phía trước đầu; cũng bề mặt (1 tiếng)."
+        "clue": "Lĩnh vực chữ nghĩa, đối lập với võ (1 tiếng)."
       },
       {
-        "answer": "TỔ QUỐC",
-        "keyIndex": 0,
-        "clue": "Đất nước thiêng liêng (2 tiếng)."
-      },
-      {
-        "answer": "THỜI GIAN",
-        "keyIndex": 0,
-        "clue": "Đại lượng đo sự trôi đi của sự việc (2 tiếng)."
-      },
-      {
-        "answer": "MẶT TRỜI",
+        "answer": "ÂN TÌNH",
         "keyIndex": 4,
-        "clue": "Ngôi sao trung tâm Hệ Mặt Trời (2 tiếng)."
+        "clue": "Cảm xúc gắn bó, biết ơn lẫn nhau (2 tiếng)."
       },
       {
-        "answer": "XĂNG",
-        "keyIndex": 1,
-        "clue": "Nhiên liệu lỏng cho xe (1 tiếng)."
-      },
-      {
-        "answer": "NGÂN HÀ",
+        "answer": "GA",
         "keyIndex": 0,
-        "clue": "Hệ sao chứa Hệ Mặt Trời (2 tiếng)."
+        "clue": "Nơi tàu dừng; cũng nhiên liệu đốt (1 tiếng)."
       },
       {
-        "answer": "SÔNG",
-        "keyIndex": 3,
-        "clue": "Dòng nước ngọt chảy ra biển (1 tiếng)."
+        "answer": "LƯƠNG",
+        "keyIndex": 0,
+        "clue": "Tiền công nhận được hàng tháng (1 tiếng)."
+      },
+      {
+        "answer": "XƯA",
+        "keyIndex": 1,
+        "clue": "Thời đã qua từ lâu (1 tiếng)."
+      },
+      {
+        "answer": "LỢI",
+        "keyIndex": 1,
+        "clue": "Điều mang lại ích cho ai (1 tiếng)."
+      },
+      {
+        "answer": "BÓNG RỔ",
+        "keyIndex": 2,
+        "clue": "Môn ném trái tròn vào vòng cao (2 tiếng)."
+      },
+      {
+        "answer": "GIẢI PHÓNG",
+        "keyIndex": 0,
+        "clue": "Hành động đưa vùng đất thoát chiếm đóng (2 tiếng)."
       }
     ]
   },
@@ -5842,106 +5856,96 @@ window.CROSSWORD_PACKS = [
     "title": "Ô chữ · CHÚC MỪNG",
     "blurb": "8 hàng · bộ bổ sung offline.",
     "keyword": "CHÚC MỪNG",
-    "keywordClue": "Từ khóa dọc của bộ đề này (8 chữ).",
+    "keywordClue": "Lời tỏ niềm vui với ai đó (2 tiếng).",
     "rows": [
       {
         "answer": "CỘNG",
         "keyIndex": 0,
-        "clue": "Phép tính thêm vào (1 tiếng)."
+        "clue": "Phép tính ghép thêm số vào nhau (1 tiếng)."
       },
       {
-        "answer": "THU",
+        "answer": "NHẠC",
         "keyIndex": 1,
-        "clue": "Mùa thu (1 tiếng)."
+        "clue": "Âm thanh có giai điệu (1 tiếng)."
       },
       {
-        "answer": "SÚT",
+        "answer": "NÚI",
         "keyIndex": 1,
-        "clue": "Đá bóng bằng chân (1 tiếng)."
+        "clue": "Địa hình cao nhô lên trời (1 tiếng)."
       },
       {
-        "answer": "CỐ ĐÔ",
-        "keyIndex": 0,
-        "clue": "Kinh đô xưa của một quốc gia (2 tiếng)."
-      },
-      {
-        "answer": "NĂM",
-        "keyIndex": 2,
-        "clue": "Đơn vị thời gian 12 tháng (1 tiếng)."
-      },
-      {
-        "answer": "RỪNG",
-        "keyIndex": 1,
-        "clue": "Khu đất rộng nhiều cây lớn (1 tiếng)."
-      },
-      {
-        "answer": "NƠI",
-        "keyIndex": 0,
-        "clue": "Chỗ, địa điểm (1 tiếng)."
-      },
-      {
-        "answer": "CÔNG NGHỆ",
+        "answer": "VĂN HỌC",
         "keyIndex": 5,
-        "clue": "Ứng dụng khoa học vào đời sống (2 tiếng)."
+        "clue": "Nghệ thuật sáng tác bằng ngôn từ (2 tiếng)."
+      },
+      {
+        "answer": "MIỀN NAM",
+        "keyIndex": 0,
+        "clue": "Phần lãnh thổ phía dưới của Tổ quốc (2 tiếng)."
+      },
+      {
+        "answer": "NÚI RỪNG",
+        "keyIndex": 4,
+        "clue": "Địa hình cao và khu cây cối rậm (2 tiếng)."
+      },
+      {
+        "answer": "CÔNG VIÊN",
+        "keyIndex": 2,
+        "clue": "Khu trồng cây chung cho mọi người trong phố (2 tiếng)."
+      },
+      {
+        "answer": "HƯƠNG",
+        "keyIndex": 4,
+        "clue": "Mùi thơm dễ chịu (1 tiếng)."
       }
     ]
   },
   {
     "id": "bo-de-p116",
-    "title": "Ô chữ · THIÊN NHIÊN",
-    "blurb": "10 hàng · bộ bổ sung offline.",
-    "keyword": "THIÊN NHIÊN",
-    "keywordClue": "Từ khóa dọc của bộ đề này (10 chữ).",
+    "title": "Ô chữ · THIÊN VĂN",
+    "blurb": "8 hàng · bộ bổ sung offline.",
+    "keyword": "THIÊN VĂN",
+    "keywordClue": "Khoa học nghiên cứu tinh tú trên trời (2 tiếng).",
     "rows": [
       {
-        "answer": "TUỔI",
-        "keyIndex": 0,
-        "clue": "Số năm đã sống (1 tiếng)."
-      },
-      {
-        "answer": "PHONG CẢNH",
-        "keyIndex": 8,
-        "clue": "Quang cảnh thiên nhiên đẹp (2 tiếng)."
-      },
-      {
-        "answer": "PHIM",
+        "answer": "NÉT",
         "keyIndex": 2,
-        "clue": "Tác phẩm điện ảnh (1 tiếng)."
+        "clue": "Đường kẻ khi viết hoặc vẽ (1 tiếng)."
       },
       {
-        "answer": "QUÊ",
-        "keyIndex": 2,
-        "clue": "Nơi chôn nhau cắt rốn (1 tiếng)."
+        "answer": "HỌC SINH",
+        "keyIndex": 6,
+        "clue": "Người đang theo lớp phổ thông (2 tiếng)."
       },
       {
-        "answer": "ĐÀN",
-        "keyIndex": 2,
-        "clue": "Nhạc cụ có dây (1 tiếng)."
-      },
-      {
-        "answer": "ĐỒNG HỒ",
-        "keyIndex": 2,
-        "clue": "Dụng cụ đo thời gian (2 tiếng)."
-      },
-      {
-        "answer": "VĂN HỌC",
-        "keyIndex": 3,
-        "clue": "Nghệ thuật dùng ngôn từ (2 tiếng)."
-      },
-      {
-        "answer": "HÀ NỘI",
+        "answer": "ÁO DÀI",
         "keyIndex": 4,
-        "clue": "Thủ đô Việt Nam (2 tiếng)."
+        "clue": "Trang phục truyền thống Việt, thân kéo sát người (2 tiếng)."
       },
       {
-        "answer": "Ê ĐÊ",
-        "keyIndex": 0,
-        "clue": "Dân tộc thiểu số ở Tây Nguyên (2 tiếng)."
+        "answer": "ĐÊM",
+        "keyIndex": 1,
+        "clue": "Khoảng tối sau khi mặt trời lặn (1 tiếng)."
       },
       {
-        "answer": "KIÊN GIANG",
+        "answer": "SƯƠNG",
         "keyIndex": 3,
-        "clue": "Tỉnh miền Tây Nam Bộ (2 tiếng)."
+        "clue": "Hạt nước nhỏ đọng ban sớm (1 tiếng)."
+      },
+      {
+        "answer": "VÀNG",
+        "keyIndex": 0,
+        "clue": "Kim loại quý ánh kim, huy chương nhất (1 tiếng)."
+      },
+      {
+        "answer": "NĂNG LƯỢNG",
+        "keyIndex": 1,
+        "clue": "Phẩm chất sinh công để chạy máy móc (2 tiếng)."
+      },
+      {
+        "answer": "HẢI QUÂN",
+        "keyIndex": 6,
+        "clue": "Lực lượng vũ trang tác chiến trên mặt nước mặn (2 tiếng)."
       }
     ]
   },
@@ -5950,12 +5954,12 @@ window.CROSSWORD_PACKS = [
     "title": "Ô chữ · ĐỒNG BẰNG",
     "blurb": "8 hàng · bộ bổ sung offline.",
     "keyword": "ĐỒNG BẰNG",
-    "keywordClue": "Từ khóa dọc của bộ đề này (8 chữ).",
+    "keywordClue": "Vùng đất phẳng, màu mỡ phù sa (2 tiếng).",
     "rows": [
       {
         "answer": "ĐỘNG VẬT",
         "keyIndex": 0,
-        "clue": "Sinh vật biết di chuyển, không phải thực vật (2 tiếng)."
+        "clue": "Loài sống biết đi, không phải cây cối (2 tiếng)."
       },
       {
         "answer": "HỒ",
@@ -5963,34 +5967,34 @@ window.CROSSWORD_PACKS = [
         "clue": "Ao nước lớn tự nhiên hoặc nhân tạo (1 tiếng)."
       },
       {
-        "answer": "LÀNG",
-        "keyIndex": 2,
-        "clue": "Đơn vị cư trú nông thôn (1 tiếng)."
+        "answer": "XUÂN",
+        "keyIndex": 3,
+        "clue": "Khoảng đầu năm khí hậu ấm dần (1 tiếng)."
       },
       {
-        "answer": "CÔNG NGHỆ",
-        "keyIndex": 5,
-        "clue": "Ứng dụng khoa học vào đời sống (2 tiếng)."
+        "answer": "GIẢI PHÓNG",
+        "keyIndex": 8,
+        "clue": "Hành động đưa vùng đất thoát chiếm đóng (2 tiếng)."
       },
       {
-        "answer": "BÀN TAY",
+        "answer": "BÉO",
         "keyIndex": 0,
-        "clue": "Phần cuối chi trên của người (2 tiếng)."
+        "clue": "Có nhiều mỡ trên cơ thể (1 tiếng)."
       },
       {
         "answer": "ĐỒNG BẰNG",
         "keyIndex": 5,
-        "clue": "Vùng đất bằng phẳng, màu mỡ (2 tiếng)."
+        "clue": "Vùng đất phẳng, màu mỡ phù sa (2 tiếng)."
       },
       {
-        "answer": "THIÊN NHIÊN",
-        "keyIndex": 4,
-        "clue": "Thế giới tự nhiên quanh ta (2 tiếng)."
+        "answer": "KIÊN GIANG",
+        "keyIndex": 3,
+        "clue": "Tỉnh cực Tây Nam, nhiều đảo (2 tiếng)."
       },
       {
-        "answer": "NGỦ",
-        "keyIndex": 1,
-        "clue": "Trạng thái nghỉ ban đêm (1 tiếng)."
+        "answer": "MẶT TRĂNG",
+        "keyIndex": 7,
+        "clue": "Vệ tinh tự nhiên của địa cầu (2 tiếng)."
       }
     ]
   },
@@ -5999,199 +6003,204 @@ window.CROSSWORD_PACKS = [
     "title": "Ô chữ · CÔNG NGHỆ",
     "blurb": "8 hàng · bộ bổ sung offline.",
     "keyword": "CÔNG NGHỆ",
-    "keywordClue": "Từ khóa dọc của bộ đề này (8 chữ).",
+    "keywordClue": "Ứng dụng khoa học vào đời sống (2 tiếng).",
     "rows": [
       {
         "answer": "NGỌC",
         "keyIndex": 3,
-        "clue": "Đá quý (1 tiếng)."
+        "clue": "Đá quý bóng, thường lục hoặc trắng (1 tiếng)."
       },
       {
         "answer": "NÔNG",
         "keyIndex": 1,
-        "clue": "Liên quan nông nghiệp (1 tiếng)."
+        "clue": "Thuộc về nghề làm ruộng (1 tiếng)."
       },
       {
-        "answer": "CẢNH",
+        "answer": "HẠN HÁN",
         "keyIndex": 2,
-        "clue": "Quang cảnh nhìn thấy (1 tiếng)."
+        "clue": "Tình trạng thiếu mưa kéo dài (2 tiếng)."
       },
       {
-        "answer": "ĐỘNG VẬT",
+        "answer": "ĐỒNG HỒ",
         "keyIndex": 3,
-        "clue": "Sinh vật biết di chuyển, không phải thực vật (2 tiếng)."
+        "clue": "Dụng cụ đo giờ phút giây (2 tiếng)."
       },
       {
-        "answer": "VƯỜN",
-        "keyIndex": 3,
-        "clue": "Khu đất trồng cây (1 tiếng)."
-      },
-      {
-        "answer": "GỐC",
-        "keyIndex": 0,
-        "clue": "Phần rễ hoặc nguồn gốc (1 tiếng)."
-      },
-      {
-        "answer": "GHI BÀN",
+        "answer": "ẢNH",
         "keyIndex": 1,
-        "clue": "Đưa bóng vào lưới đối phương (2 tiếng)."
+        "clue": "Bức hình ghi lại khoảnh khắc (1 tiếng)."
       },
       {
-        "answer": "DIỆP",
-        "keyIndex": 2,
-        "clue": "Lá cây (trong từ lá diệp) (1 tiếng)."
+        "answer": "HƯƠNG",
+        "keyIndex": 4,
+        "clue": "Mùi thơm dễ chịu (1 tiếng)."
+      },
+      {
+        "answer": "HÀNH TINH",
+        "keyIndex": 7,
+        "clue": "Thiên thể quay quanh một ngôi sao (2 tiếng)."
+      },
+      {
+        "answer": "CÔNG NGHỆ",
+        "keyIndex": 7,
+        "clue": "Ứng dụng khoa học vào đời sống (2 tiếng)."
       }
     ]
   },
   {
     "id": "bo-de-p119",
-    "title": "Ô chữ · THỜI GIAN",
-    "blurb": "8 hàng · bộ bổ sung offline.",
-    "keyword": "THỜI GIAN",
-    "keywordClue": "Từ khóa dọc của bộ đề này (8 chữ).",
+    "title": "Ô chữ · TRƯỜNG HỌC",
+    "blurb": "9 hàng · bộ bổ sung offline.",
+    "keyword": "TRƯỜNG HỌC",
+    "keywordClue": "Cơ sở giáo dục phổ thông (2 tiếng).",
     "rows": [
       {
-        "answer": "ĐẤT NƯỚC",
-        "keyIndex": 2,
-        "clue": "Quốc gia, non sông gấm vóc (2 tiếng)."
-      },
-      {
-        "answer": "PHÉP",
-        "keyIndex": 1,
-        "clue": "Quyền được làm (1 tiếng)."
-      },
-      {
-        "answer": "NGƯỜI",
-        "keyIndex": 3,
-        "clue": "Sinh vật loài người (1 tiếng)."
-      },
-      {
-        "answer": "HỒI KÝ",
-        "keyIndex": 2,
-        "clue": "Tác phẩm kể lại đời mình (2 tiếng)."
-      },
-      {
-        "answer": "GÀ",
-        "keyIndex": 0,
-        "clue": "Gia cầm nuôi lấy thịt, trứng (1 tiếng)."
-      },
-      {
-        "answer": "QUỐC GIA",
+        "answer": "PENALTY",
         "keyIndex": 5,
-        "clue": "Đất nước có chủ quyền (2 tiếng)."
-      },
-      {
-        "answer": "AO",
-        "keyIndex": 0,
-        "clue": "Hố nước nhỏ nuôi cá (1 tiếng)."
+        "clue": "Quả phạt đền từ chấm 11 m (1 từ Anh)."
       },
       {
         "answer": "RỘNG",
-        "keyIndex": 2,
+        "keyIndex": 0,
         "clue": "Có bề ngang lớn (1 tiếng)."
+      },
+      {
+        "answer": "TRƯỜNG",
+        "keyIndex": 2,
+        "clue": "Nơi dạy và học tập trung (1 tiếng)."
+      },
+      {
+        "answer": "VƯỜN",
+        "keyIndex": 2,
+        "clue": "Khu đất trồng cây, hoa quả (1 tiếng)."
+      },
+      {
+        "answer": "XUÂN",
+        "keyIndex": 3,
+        "clue": "Khoảng đầu năm khí hậu ấm dần (1 tiếng)."
+      },
+      {
+        "answer": "NÔNG DÂN",
+        "keyIndex": 3,
+        "clue": "Người cày cấy trên đồng (2 tiếng)."
+      },
+      {
+        "answer": "HÁT",
+        "keyIndex": 0,
+        "clue": "Phát ra lời có giai điệu (1 tiếng)."
+      },
+      {
+        "answer": "NGỌC",
+        "keyIndex": 2,
+        "clue": "Đá quý bóng, thường lục hoặc trắng (1 tiếng)."
+      },
+      {
+        "answer": "NHẠC",
+        "keyIndex": 3,
+        "clue": "Âm thanh có giai điệu (1 tiếng)."
       }
     ]
   },
   {
     "id": "bo-de-p120",
-    "title": "Ô chữ · HÀNH TINH",
-    "blurb": "8 hàng · bộ bổ sung offline.",
-    "keyword": "HÀNH TINH",
-    "keywordClue": "Từ khóa dọc của bộ đề này (8 chữ).",
+    "title": "Ô chữ · HỒ CHÍ MINH",
+    "blurb": "9 hàng · bộ bổ sung offline.",
+    "keyword": "HỒ CHÍ MINH",
+    "keywordClue": "Lãnh tụ cách mạng Việt Nam (3 tiếng).",
     "rows": [
       {
-        "answer": "NHÀ",
+        "answer": "KHOA HỌC",
         "keyIndex": 1,
-        "clue": "Nơi ở của gia đình (1 tiếng)."
+        "clue": "Hệ thống tri thức nghiên cứu tự nhiên (2 tiếng)."
       },
       {
-        "answer": "NHÀ CỬA",
-        "keyIndex": 2,
-        "clue": "Công trình để ở (2 tiếng)."
-      },
-      {
-        "answer": "THƯ VIỆN",
-        "keyIndex": 6,
-        "clue": "Nơi lưu trữ và cho mượn sách (2 tiếng)."
-      },
-      {
-        "answer": "THỎ",
+        "answer": "HỒ CHÍ MINH",
         "keyIndex": 1,
-        "clue": "Động vật tai dài (1 tiếng)."
+        "clue": "Lãnh tụ cách mạng Việt Nam (3 tiếng)."
       },
       {
-        "answer": "TA",
+        "answer": "CHỢ",
         "keyIndex": 0,
-        "clue": "Chúng ta (1 tiếng)."
+        "clue": "Nơi mua bán hàng hóa đông người (1 tiếng)."
       },
       {
-        "answer": "ĐI BỘ",
+        "answer": "NHẠC",
         "keyIndex": 1,
-        "clue": "Di chuyển bằng chân (2 tiếng)."
+        "clue": "Âm thanh có giai điệu (1 tiếng)."
       },
       {
-        "answer": "BẢN ĐỒ",
-        "keyIndex": 2,
-        "clue": "Hình vẽ địa lý các vùng đất (2 tiếng)."
+        "answer": "ÍCH",
+        "keyIndex": 0,
+        "clue": "Lợi mang lại cho ai đó (1 tiếng)."
       },
       {
-        "answer": "MÁY TÍNH",
-        "keyIndex": 6,
-        "clue": "Thiết bị xử lý thông tin (2 tiếng)."
+        "answer": "MÍA",
+        "keyIndex": 0,
+        "clue": "Cây thân thẳng lấy nước ngọt (1 tiếng)."
+      },
+      {
+        "answer": "ĐIỆN THOẠI",
+        "keyIndex": 8,
+        "clue": "Máy liên lạc mang theo người (2 tiếng)."
+      },
+      {
+        "answer": "CẢM ƠN",
+        "keyIndex": 4,
+        "clue": "Lời tỏ lòng tri ân (2 tiếng)."
+      },
+      {
+        "answer": "HỦ TIẾU",
+        "keyIndex": 0,
+        "clue": "Món nước miền Nam, sợi trong (2 tiếng)."
       }
     ]
   },
   {
     "id": "bo-de-p121",
-    "title": "Ô chữ · KIM TỰ THÁP",
-    "blurb": "9 hàng · bộ bổ sung offline.",
-    "keyword": "KIM TỰ THÁP",
-    "keywordClue": "Từ khóa dọc của bộ đề này (9 chữ).",
+    "title": "Ô chữ · MARATHON",
+    "blurb": "8 hàng · bộ bổ sung offline.",
+    "keyword": "MARATHON",
+    "keywordClue": "Cự ly chạy đường dài khoảng 42 km (1 từ Anh).",
     "rows": [
       {
-        "answer": "KHÔNG KHÍ",
-        "keyIndex": 5,
-        "clue": "Hỗn hợp khí quanh Trái Đất (2 tiếng)."
-      },
-      {
-        "answer": "GIÁO DỤC",
-        "keyIndex": 1,
-        "clue": "Hoạt động dạy và học (2 tiếng)."
-      },
-      {
-        "answer": "NƯỚC MẮM",
-        "keyIndex": 4,
-        "clue": "Gia vị lên men từ cá và muối (2 tiếng)."
-      },
-      {
-        "answer": "THƯ VIỆN",
+        "answer": "MÁT",
         "keyIndex": 0,
-        "clue": "Nơi lưu trữ và cho mượn sách (2 tiếng)."
+        "clue": "Dịu lạnh, không oi bức (1 tiếng)."
       },
       {
-        "answer": "KIM TỰ THÁP",
-        "keyIndex": 4,
-        "clue": "Công trình đá cổ Ai Cập (3 tiếng)."
+        "answer": "NAM",
+        "keyIndex": 1,
+        "clue": "Phương đối diện hướng Bắc (1 tiếng)."
       },
       {
-        "answer": "THỂ THAO",
+        "answer": "TRƯỜNG HỌC",
+        "keyIndex": 1,
+        "clue": "Cơ sở giáo dục phổ thông (2 tiếng)."
+      },
+      {
+        "answer": "PENALTY",
         "keyIndex": 3,
-        "clue": "Hoạt động rèn luyện thể chất (2 tiếng)."
+        "clue": "Quả phạt đền từ chấm 11 m (1 từ Anh)."
       },
       {
-        "answer": "HỒ",
+        "answer": "THỜI GIAN",
         "keyIndex": 0,
-        "clue": "Ao nước lớn tự nhiên hoặc nhân tạo (1 tiếng)."
+        "clue": "Đại lượng đo sự trôi đi của sự việc (2 tiếng)."
       },
       {
-        "answer": "MÁY TÍNH",
-        "keyIndex": 1,
-        "clue": "Thiết bị xử lý thông tin (2 tiếng)."
+        "answer": "CÔNG NGHỆ",
+        "keyIndex": 6,
+        "clue": "Ứng dụng khoa học vào đời sống (2 tiếng)."
       },
       {
-        "answer": "PHỞ",
-        "keyIndex": 0,
-        "clue": "Món bánh đa + nước dùng thịt (1 tiếng)."
+        "answer": "NGÔI SAO",
+        "keyIndex": 6,
+        "clue": "Thiên thể tự phát sáng trên trời (2 tiếng)."
+      },
+      {
+        "answer": "HẸN",
+        "keyIndex": 2,
+        "clue": "Ước trước sẽ gặp nhau (1 tiếng)."
       }
     ]
   },
@@ -6200,7 +6209,7 @@ window.CROSSWORD_PACKS = [
     "title": "Ô chữ · CHÚC MỪNG",
     "blurb": "8 hàng · bộ bổ sung offline.",
     "keyword": "CHÚC MỪNG",
-    "keywordClue": "Từ khóa dọc của bộ đề này (8 chữ).",
+    "keywordClue": "Lời tỏ niềm vui với ai đó (2 tiếng).",
     "rows": [
       {
         "answer": "NƯỚC",
@@ -6208,24 +6217,24 @@ window.CROSSWORD_PACKS = [
         "clue": "Chất lỏng thiết yếu; cũng quốc gia (1 tiếng)."
       },
       {
-        "answer": "HAI",
+        "answer": "HẢI ĐẢO",
         "keyIndex": 0,
-        "clue": "Số 2 (1 tiếng)."
+        "clue": "Đất nổi nằm ngoài khơi (2 tiếng)."
       },
       {
-        "answer": "BÚT",
+        "answer": "SÚT",
         "keyIndex": 1,
-        "clue": "Dụng cụ viết (1 tiếng)."
+        "clue": "Đá trái tròn bằng chân (1 tiếng)."
       },
       {
-        "answer": "CÀ PHÊ",
+        "answer": "CÔNG VIÊN",
         "keyIndex": 0,
-        "clue": "Thức uống từ hạt rang xay (2 tiếng)."
+        "clue": "Khu trồng cây chung cho mọi người trong phố (2 tiếng)."
       },
       {
-        "answer": "TÁM",
-        "keyIndex": 2,
-        "clue": "Số 8 (1 tiếng)."
+        "answer": "MIỀN NAM",
+        "keyIndex": 0,
+        "clue": "Phần lãnh thổ phía dưới của Tổ quốc (2 tiếng)."
       },
       {
         "answer": "RỪNG",
@@ -6233,112 +6242,112 @@ window.CROSSWORD_PACKS = [
         "clue": "Khu đất rộng nhiều cây lớn (1 tiếng)."
       },
       {
-        "answer": "NẾN",
-        "keyIndex": 2,
-        "clue": "Que sáp cháy cho ánh sáng (1 tiếng)."
+        "answer": "QUÂN ĐỘI",
+        "keyIndex": 3,
+        "clue": "Lực lượng vũ trang quốc gia (2 tiếng)."
       },
       {
-        "answer": "NÔNG",
+        "answer": "XĂNG",
         "keyIndex": 3,
-        "clue": "Liên quan nông nghiệp (1 tiếng)."
+        "clue": "Nhiên liệu lỏng chạy xe máy, ôtô (1 tiếng)."
       }
     ]
   },
   {
     "id": "bo-de-p123",
-    "title": "Ô chữ · RẠN SAN HÔ",
+    "title": "Ô chữ · SEA GAMES",
     "blurb": "8 hàng · bộ bổ sung offline.",
-    "keyword": "RẠN SAN HÔ",
-    "keywordClue": "Từ khóa dọc của bộ đề này (8 chữ).",
+    "keyword": "SEA GAMES",
+    "keywordClue": "Đại hội thể thao khu vực Đông Nam Á (2 từ Anh).",
     "rows": [
       {
-        "answer": "TRĂNG",
-        "keyIndex": 1,
-        "clue": "Vệ tinh của Trái Đất (1 tiếng)."
-      },
-      {
-        "answer": "ĐIỆN THOẠI",
+        "answer": "SEA GAMES",
         "keyIndex": 7,
-        "clue": "Thiết bị liên lạc di động (2 tiếng)."
+        "clue": "Đại hội thể thao khu vực Đông Nam Á (2 từ Anh)."
       },
       {
-        "answer": "THIÊN VĂN",
-        "keyIndex": 7,
-        "clue": "Khoa học nghiên cứu thiên thể (2 tiếng)."
-      },
-      {
-        "answer": "SÚT",
-        "keyIndex": 0,
-        "clue": "Đá bóng bằng chân (1 tiếng)."
-      },
-      {
-        "answer": "MÍA",
-        "keyIndex": 2,
-        "clue": "Cây lấy nước ngọt (1 tiếng)."
-      },
-      {
-        "answer": "NGƯỜI",
-        "keyIndex": 0,
-        "clue": "Sinh vật loài người (1 tiếng)."
-      },
-      {
-        "answer": "NHẠC",
+        "answer": "XE",
         "keyIndex": 1,
-        "clue": "Âm thanh có giai điệu (1 tiếng)."
+        "clue": "Phương tiện giao thông có bánh (1 tiếng)."
       },
       {
-        "answer": "KHÔNG KHÍ",
+        "answer": "PHA",
         "keyIndex": 2,
-        "clue": "Hỗn hợp khí quanh Trái Đất (2 tiếng)."
+        "clue": "Trộn lẫn các thứ vào nhau (1 tiếng)."
+      },
+      {
+        "answer": "VÀNG",
+        "keyIndex": 3,
+        "clue": "Kim loại quý ánh kim, huy chương nhất (1 tiếng)."
+      },
+      {
+        "answer": "BIA",
+        "keyIndex": 2,
+        "clue": "Đồ uống lên men từ mạch nha (1 tiếng)."
+      },
+      {
+        "answer": "MẶT",
+        "keyIndex": 0,
+        "clue": "Phía trước đầu; cũng bề ngoài (1 tiếng)."
+      },
+      {
+        "answer": "KEO",
+        "keyIndex": 1,
+        "clue": "Chất dính để gắn vật lại (1 tiếng)."
+      },
+      {
+        "answer": "NGÔI SAO",
+        "keyIndex": 4,
+        "clue": "Thiên thể tự phát sáng trên trời (2 tiếng)."
       }
     ]
   },
   {
     "id": "bo-de-p124",
-    "title": "Ô chữ · RẠN SAN HÔ",
+    "title": "Ô chữ · SEA GAMES",
     "blurb": "8 hàng · bộ bổ sung offline.",
-    "keyword": "RẠN SAN HÔ",
-    "keywordClue": "Từ khóa dọc của bộ đề này (8 chữ).",
+    "keyword": "SEA GAMES",
+    "keywordClue": "Đại hội thể thao khu vực Đông Nam Á (2 từ Anh).",
     "rows": [
       {
-        "answer": "MẶT TRĂNG",
-        "keyIndex": 4,
-        "clue": "Vệ tinh tự nhiên của Trái Đất (2 tiếng)."
+        "answer": "SÂN CỎ",
+        "keyIndex": 0,
+        "clue": "Mặt thi đấu bóng phủ thảm thực vật (2 tiếng)."
       },
       {
-        "answer": "GẠO",
-        "keyIndex": 1,
-        "clue": "Hạt lương thực làm nên cơm (1 tiếng)."
-      },
-      {
-        "answer": "ĐỈNH",
-        "keyIndex": 2,
-        "clue": "Đỉnh cao nhất (1 tiếng)."
+        "answer": "EM",
+        "keyIndex": 0,
+        "clue": "Người sinh sau trong anh chị (1 tiếng)."
       },
       {
         "answer": "RẠN SAN HÔ",
-        "keyIndex": 3,
-        "clue": "Hệ sinh thái biển dễ tổn thương (3 tiếng)."
-      },
-      {
-        "answer": "KIÊN GIANG",
-        "keyIndex": 6,
-        "clue": "Tỉnh miền Tây Nam Bộ (2 tiếng)."
-      },
-      {
-        "answer": "MIỀN NAM",
-        "keyIndex": 3,
-        "clue": "Phần lãnh thổ phía Nam Việt Nam (2 tiếng)."
-      },
-      {
-        "answer": "ĐỒNG HỒ",
         "keyIndex": 4,
-        "clue": "Dụng cụ đo thời gian (2 tiếng)."
+        "clue": "Hệ sinh thái dưới khơi dễ tổn thương (3 tiếng)."
       },
       {
-        "answer": "CÔNG VIÊN",
+        "answer": "ĐÔNG",
+        "keyIndex": 3,
+        "clue": "Phương mặt trời mọc (1 tiếng)."
+      },
+      {
+        "answer": "VUA",
+        "keyIndex": 2,
+        "clue": "Người đứng đầu một triều đại (1 tiếng)."
+      },
+      {
+        "answer": "MŨ",
+        "keyIndex": 0,
+        "clue": "Đồ đội lên đầu (1 tiếng)."
+      },
+      {
+        "answer": "XE",
         "keyIndex": 1,
-        "clue": "Khu cây xanh công cộng trong phố (2 tiếng)."
+        "clue": "Phương tiện giao thông có bánh (1 tiếng)."
+      },
+      {
+        "answer": "TENNIS",
+        "keyIndex": 5,
+        "clue": "Môn vợt quốc tế, sân chia hai nửa (1 từ Anh)."
       }
     ]
   },
@@ -6347,111 +6356,101 @@ window.CROSSWORD_PACKS = [
     "title": "Ô chữ · HỒ CHÍ MINH",
     "blurb": "9 hàng · bộ bổ sung offline.",
     "keyword": "HỒ CHÍ MINH",
-    "keywordClue": "Từ khóa dọc của bộ đề này (9 chữ).",
+    "keywordClue": "Lãnh tụ cách mạng Việt Nam (3 tiếng).",
     "rows": [
       {
-        "answer": "CHIẾN DỊCH",
-        "keyIndex": 8,
-        "clue": "Cuộc hành quân lớn có mục tiêu (2 tiếng)."
-      },
-      {
-        "answer": "ĐỒI",
+        "answer": "CHỮ",
         "keyIndex": 1,
-        "clue": "Gò đất cao vừa phải (1 tiếng)."
+        "clue": "Ký hiệu viết của ngôn ngữ (1 tiếng)."
       },
       {
-        "answer": "HỌC",
-        "keyIndex": 2,
-        "clue": "Tiếp thu kiến thức (1 tiếng)."
-      },
-      {
-        "answer": "DANH NHÂN",
-        "keyIndex": 3,
-        "clue": "Người nổi tiếng vì công lao (2 tiếng)."
-      },
-      {
-        "answer": "LÍNH",
+        "answer": "ĐỒNG HỒ",
         "keyIndex": 1,
-        "clue": "Người quân nhân (1 tiếng)."
+        "clue": "Dụng cụ đo giờ phút giây (2 tiếng)."
       },
       {
-        "answer": "MÈO",
+        "answer": "CHÁY",
         "keyIndex": 0,
-        "clue": "Thú nuôi bắt chuột (1 tiếng)."
+        "clue": "Ngọn lửa đang thiêu đốt (1 tiếng)."
       },
       {
-        "answer": "NÚI",
-        "keyIndex": 2,
-        "clue": "Địa hình cao lớn (1 tiếng)."
+        "answer": "MARATHON",
+        "keyIndex": 5,
+        "clue": "Cự ly chạy đường dài khoảng 42 km (1 từ Anh)."
       },
       {
-        "answer": "ĐỈNH",
-        "keyIndex": 2,
-        "clue": "Đỉnh cao nhất (1 tiếng)."
-      },
-      {
-        "answer": "KHOA HỌC",
+        "answer": "HỒ CHÍ MINH",
         "keyIndex": 4,
-        "clue": "Hệ thống tri thức nghiên cứu tự nhiên (2 tiếng)."
+        "clue": "Lãnh tụ cách mạng Việt Nam (3 tiếng)."
+      },
+      {
+        "answer": "MAO",
+        "keyIndex": 0,
+        "clue": "Lông tơ nhỏ trên da hoặc lá (1 tiếng)."
+      },
+      {
+        "answer": "BIỂN",
+        "keyIndex": 1,
+        "clue": "Khối nước mặn bao quanh đất liền (1 tiếng)."
+      },
+      {
+        "answer": "CỘNG",
+        "keyIndex": 2,
+        "clue": "Phép tính ghép thêm số vào nhau (1 tiếng)."
+      },
+      {
+        "answer": "CHỢ",
+        "keyIndex": 1,
+        "clue": "Nơi mua bán hàng hóa đông người (1 tiếng)."
       }
     ]
   },
   {
     "id": "bo-de-p126",
-    "title": "Ô chữ · THIÊN NHIÊN",
-    "blurb": "10 hàng · bộ bổ sung offline.",
-    "keyword": "THIÊN NHIÊN",
-    "keywordClue": "Từ khóa dọc của bộ đề này (10 chữ).",
+    "title": "Ô chữ · THIÊN VĂN",
+    "blurb": "8 hàng · bộ bổ sung offline.",
+    "keyword": "THIÊN VĂN",
+    "keywordClue": "Khoa học nghiên cứu tinh tú trên trời (2 tiếng).",
     "rows": [
       {
-        "answer": "KIM TỰ THÁP",
-        "keyIndex": 3,
-        "clue": "Công trình đá cổ Ai Cập (3 tiếng)."
-      },
-      {
-        "answer": "HỌC SINH",
-        "keyIndex": 6,
-        "clue": "Người đang học ở trường phổ thông (2 tiếng)."
-      },
-      {
-        "answer": "NGƯỜI",
-        "keyIndex": 4,
-        "clue": "Sinh vật loài người (1 tiếng)."
-      },
-      {
-        "answer": "TIÊN",
+        "answer": "HẾT",
         "keyIndex": 2,
-        "clue": "Nhân vật thần thoại (1 tiếng)."
+        "clue": "Không còn nữa (1 tiếng)."
       },
       {
         "answer": "CHÚC MỪNG",
-        "keyIndex": 6,
+        "keyIndex": 1,
         "clue": "Lời tỏ niềm vui với ai đó (2 tiếng)."
       },
       {
-        "answer": "MIỀN",
+        "answer": "BINH",
+        "keyIndex": 1,
+        "clue": "Người cầm vũ khí trong quân ngũ (1 tiếng)."
+      },
+      {
+        "answer": "THIÊN NHIÊN",
         "keyIndex": 3,
-        "clue": "Vùng địa lý lớn (1 tiếng)."
+        "clue": "Thế giới hoang dã ngoài trời quanh ta (2 tiếng)."
       },
       {
-        "answer": "CHIẾN DỊCH",
-        "keyIndex": 1,
-        "clue": "Cuộc hành quân lớn có mục tiêu (2 tiếng)."
-      },
-      {
-        "answer": "CHIM",
+        "answer": "BAN",
         "keyIndex": 2,
-        "clue": "Động vật có cánh biết bay (1 tiếng)."
+        "clue": "Nhóm người cùng một nhiệm vụ (1 tiếng)."
       },
       {
-        "answer": "HÊLI",
-        "keyIndex": 1,
-        "clue": "Khí nhẹ, phổ biến trong sao (1 tiếng)."
+        "answer": "VẼ",
+        "keyIndex": 0,
+        "clue": "Tạo hình bằng màu và nét (1 tiếng)."
       },
       {
-        "answer": "THỜI GIAN",
-        "keyIndex": 7,
-        "clue": "Đại lượng đo sự trôi đi của sự việc (2 tiếng)."
+        "answer": "TRĂNG",
+        "keyIndex": 2,
+        "clue": "Vệ tinh đêm của địa cầu (1 tiếng)."
+      },
+      {
+        "answer": "VĂN",
+        "keyIndex": 2,
+        "clue": "Lĩnh vực chữ nghĩa, đối lập với võ (1 tiếng)."
       }
     ]
   },
@@ -6460,47 +6459,47 @@ window.CROSSWORD_PACKS = [
     "title": "Ô chữ · DANH NHÂN",
     "blurb": "8 hàng · bộ bổ sung offline.",
     "keyword": "DANH NHÂN",
-    "keywordClue": "Từ khóa dọc của bộ đề này (8 chữ).",
+    "keywordClue": "Người nổi tiếng vì công lao (2 tiếng).",
     "rows": [
       {
         "answer": "GIÁO DỤC",
         "keyIndex": 4,
-        "clue": "Hoạt động dạy và học (2 tiếng)."
+        "clue": "Hoạt động dạy và học ở trường (2 tiếng)."
       },
       {
-        "answer": "VUA",
+        "answer": "BÀN TAY",
+        "keyIndex": 4,
+        "clue": "Phần cuối chi trên, năm ngón (2 tiếng)."
+      },
+      {
+        "answer": "BAN",
         "keyIndex": 2,
-        "clue": "Người đứng đầu triều đại (1 tiếng)."
+        "clue": "Nhóm người cùng một nhiệm vụ (1 tiếng)."
       },
       {
-        "answer": "THIÊN NHIÊN",
-        "keyIndex": 5,
-        "clue": "Thế giới tự nhiên quanh ta (2 tiếng)."
+        "answer": "HOÀNG",
+        "keyIndex": 0,
+        "clue": "Thuộc dòng vua chúa; cũng một họ (1 tiếng)."
       },
       {
-        "answer": "BÀI HÁT",
-        "keyIndex": 3,
-        "clue": "Tác phẩm thanh nhạc (2 tiếng)."
-      },
-      {
-        "answer": "RẠN SAN HÔ",
-        "keyIndex": 5,
-        "clue": "Hệ sinh thái biển dễ tổn thương (3 tiếng)."
-      },
-      {
-        "answer": "THỜI GIAN",
+        "answer": "AN",
         "keyIndex": 1,
-        "clue": "Đại lượng đo sự trôi đi của sự việc (2 tiếng)."
+        "clue": "Trạng thái yên ổn, không loạn (1 tiếng)."
       },
       {
-        "answer": "SÂN CỎ",
-        "keyIndex": 1,
-        "clue": "Mặt sân bóng đá tự nhiên (2 tiếng)."
+        "answer": "BÁO CHÍ",
+        "keyIndex": 4,
+        "clue": "Ngành đưa tin in ấn và số (2 tiếng)."
       },
       {
-        "answer": "NÔNG",
+        "answer": "QUÂN",
         "keyIndex": 2,
-        "clue": "Liên quan nông nghiệp (1 tiếng)."
+        "clue": "Lực lượng vũ trang (1 tiếng)."
+      },
+      {
+        "answer": "MÙA XUÂN",
+        "keyIndex": 6,
+        "clue": "Khoảng đầu năm, hoa nở rộ (2 tiếng)."
       }
     ]
   },
@@ -6509,7 +6508,7 @@ window.CROSSWORD_PACKS = [
     "title": "Ô chữ · CHIẾN DỊCH",
     "blurb": "9 hàng · bộ bổ sung offline.",
     "keyword": "CHIẾN DỊCH",
-    "keywordClue": "Từ khóa dọc của bộ đề này (9 chữ).",
+    "keywordClue": "Cuộc hành quân lớn có mục tiêu (2 tiếng).",
     "rows": [
       {
         "answer": "CHỮ",
@@ -6517,44 +6516,44 @@ window.CROSSWORD_PACKS = [
         "clue": "Ký hiệu viết của ngôn ngữ (1 tiếng)."
       },
       {
-        "answer": "CHÂN",
-        "keyIndex": 1,
-        "clue": "Chi dưới của người (1 tiếng)."
-      },
-      {
-        "answer": "ĐẠI",
-        "keyIndex": 2,
-        "clue": "Lớn, to (1 tiếng)."
-      },
-      {
-        "answer": "BẾP",
-        "keyIndex": 1,
-        "clue": "Nơi nấu nướng trong nhà (1 tiếng)."
-      },
-      {
-        "answer": "CỘNG",
-        "keyIndex": 2,
-        "clue": "Phép tính thêm vào (1 tiếng)."
-      },
-      {
-        "answer": "DÂY",
-        "keyIndex": 0,
-        "clue": "Sợi dài dùng buộc (1 tiếng)."
-      },
-      {
-        "answer": "DU LỊCH",
+        "answer": "ĐỈNH",
         "keyIndex": 3,
-        "clue": "Đi thăm thú nhiều nơi để nghỉ ngơi (2 tiếng)."
+        "clue": "Điểm cao nhất của ngọn núi (1 tiếng)."
       },
       {
-        "answer": "ƯỚC",
-        "keyIndex": 2,
-        "clue": "Mong muốn (1 tiếng)."
+        "answer": "NGƯỜI",
+        "keyIndex": 4,
+        "clue": "Sinh vật loài Homo sapiens (1 tiếng)."
       },
       {
-        "answer": "CHỦ TỊCH",
+        "answer": "KẾT",
         "keyIndex": 1,
-        "clue": "Người đứng đầu một tổ chức (2 tiếng)."
+        "clue": "Phần cuối; cũng nối liền lại (1 tiếng)."
+      },
+      {
+        "answer": "MÙA XUÂN",
+        "keyIndex": 6,
+        "clue": "Khoảng đầu năm, hoa nở rộ (2 tiếng)."
+      },
+      {
+        "answer": "DANH NHÂN",
+        "keyIndex": 0,
+        "clue": "Người nổi tiếng vì công lao (2 tiếng)."
+      },
+      {
+        "answer": "NHỊP",
+        "keyIndex": 2,
+        "clue": "Điệu theo phách trong bài ca hoặc thơ (1 tiếng)."
+      },
+      {
+        "answer": "VĂN HỌC",
+        "keyIndex": 5,
+        "clue": "Nghệ thuật sáng tác bằng ngôn từ (2 tiếng)."
+      },
+      {
+        "answer": "PHÉP",
+        "keyIndex": 1,
+        "clue": "Quyền được làm một việc (1 tiếng)."
       }
     ]
   },
@@ -6563,12 +6562,12 @@ window.CROSSWORD_PACKS = [
     "title": "Ô chữ · CUỘC SỐNG",
     "blurb": "8 hàng · bộ bổ sung offline.",
     "keyword": "CUỘC SỐNG",
-    "keywordClue": "Từ khóa dọc của bộ đề này (8 chữ).",
+    "keywordClue": "Đời thường hàng ngày của con người (2 tiếng).",
     "rows": [
       {
         "answer": "QUỐC GIA",
         "keyIndex": 3,
-        "clue": "Đất nước có chủ quyền (2 tiếng)."
+        "clue": "Đất có chủ quyền, chính phủ (2 tiếng)."
       },
       {
         "answer": "QUÊ",
@@ -6578,184 +6577,189 @@ window.CROSSWORD_PACKS = [
       {
         "answer": "BẮC BỘ",
         "keyIndex": 4,
-        "clue": "Vùng địa lý phía Bắc Việt Nam (2 tiếng)."
+        "clue": "Vùng địa lý phía trên của Việt Nam (2 tiếng)."
       },
       {
         "answer": "CỐ ĐÔ",
         "keyIndex": 0,
-        "clue": "Kinh đô xưa của một quốc gia (2 tiếng)."
+        "clue": "Kinh thành xưa của một quốc gia (2 tiếng)."
       },
       {
-        "answer": "SẮC",
+        "answer": "SỢ",
         "keyIndex": 0,
-        "clue": "Màu sắc (1 tiếng)."
+        "clue": "Cảm giác e ngại trước nguy hiểm (1 tiếng)."
       },
       {
         "answer": "CUỘC SỐNG",
         "keyIndex": 5,
-        "clue": "Đời sống hàng ngày của con người (2 tiếng)."
+        "clue": "Đời thường hàng ngày của con người (2 tiếng)."
       },
       {
-        "answer": "LÀNG",
-        "keyIndex": 2,
-        "clue": "Đơn vị cư trú nông thôn (1 tiếng)."
+        "answer": "NÊN",
+        "keyIndex": 0,
+        "clue": "Điều đáng được thực hiện (1 tiếng)."
       },
       {
-        "answer": "CÔNG NGHỆ",
+        "answer": "LÀNG XÃ",
         "keyIndex": 3,
-        "clue": "Ứng dụng khoa học vào đời sống (2 tiếng)."
+        "clue": "Cộng đồng cư dân vùng quê Việt (2 tiếng)."
       }
     ]
   },
   {
     "id": "bo-de-p130",
-    "title": "Ô chữ · SEA GAMES",
-    "blurb": "8 hàng · bộ bổ sung offline.",
-    "keyword": "SEA GAMES",
-    "keywordClue": "Từ khóa dọc của bộ đề này (8 chữ).",
+    "title": "Ô chữ · THIÊN NHIÊN",
+    "blurb": "10 hàng · bộ bổ sung offline.",
+    "keyword": "THIÊN NHIÊN",
+    "keywordClue": "Thế giới hoang dã ngoài trời quanh ta (2 tiếng).",
     "rows": [
       {
-        "answer": "SẮC",
-        "keyIndex": 0,
-        "clue": "Màu sắc (1 tiếng)."
+        "answer": "TỐT",
+        "keyIndex": 2,
+        "clue": "Hay, đáng khen, lành (1 tiếng)."
       },
       {
-        "answer": "KEO",
-        "keyIndex": 1,
-        "clue": "Chất dính (1 tiếng)."
+        "answer": "CHỦ TỊCH",
+        "keyIndex": 6,
+        "clue": "Người đứng đầu một tổ chức (2 tiếng)."
       },
       {
-        "answer": "MARATHON",
+        "answer": "HỆ SINH THÁI",
         "keyIndex": 3,
-        "clue": "Cự ly chạy khoảng 42 km (1 từ)."
+        "clue": "Cộng đồng loài sống và môi trường tương tác (3 tiếng)."
       },
       {
-        "answer": "THỜI GIAN",
-        "keyIndex": 4,
-        "clue": "Đại lượng đo sự trôi đi của sự việc (2 tiếng)."
+        "answer": "CÔNG VIÊN",
+        "keyIndex": 6,
+        "clue": "Khu trồng cây chung cho mọi người trong phố (2 tiếng)."
       },
       {
-        "answer": "MÙA XUÂN",
+        "answer": "VĂN HÓA",
         "keyIndex": 2,
-        "clue": "Mùa đầu năm, hoa nở (2 tiếng)."
+        "clue": "Toàn bộ giá trị tinh thần cộng đồng (2 tiếng)."
       },
       {
-        "answer": "TÁM",
+        "answer": "ĐÈN LỒNG",
         "keyIndex": 2,
-        "clue": "Số 8 (1 tiếng)."
+        "clue": "Đồ trang trí sáng ngày rằm tháng 8 (2 tiếng)."
       },
       {
-        "answer": "TENNIS",
+        "answer": "KHÍ",
         "keyIndex": 1,
-        "clue": "Môn vợt quốc tế (1 từ)."
+        "clue": "Trạng thái vật chất không định hình (1 tiếng)."
       },
       {
-        "answer": "SẠCH SẼ",
-        "keyIndex": 0,
-        "clue": "Không bẩn, gọn gàng (2 tiếng)."
+        "answer": "ĐI BỘ",
+        "keyIndex": 1,
+        "clue": "Chu du chỉ bằng đôi chân (2 tiếng)."
+      },
+      {
+        "answer": "CÀ PHÊ",
+        "keyIndex": 4,
+        "clue": "Thức uống từ hạt rang xay (2 tiếng)."
+      },
+      {
+        "answer": "CỘNG",
+        "keyIndex": 2,
+        "clue": "Phép tính ghép thêm số vào nhau (1 tiếng)."
       }
     ]
   },
   {
     "id": "bo-de-p131",
-    "title": "Ô chữ · PHONG CẢNH",
-    "blurb": "9 hàng · bộ bổ sung offline.",
-    "keyword": "PHONG CẢNH",
-    "keywordClue": "Từ khóa dọc của bộ đề này (9 chữ).",
+    "title": "Ô chữ · RẠN SAN HÔ",
+    "blurb": "8 hàng · bộ bổ sung offline.",
+    "keyword": "RẠN SAN HÔ",
+    "keywordClue": "Hệ sinh thái dưới khơi dễ tổn thương (3 tiếng).",
     "rows": [
       {
-        "answer": "PHỞ",
-        "keyIndex": 0,
-        "clue": "Món bánh đa + nước dùng thịt (1 tiếng)."
-      },
-      {
-        "answer": "NHỊP",
-        "keyIndex": 1,
-        "clue": "Nhịp điệu trong âm nhạc hoặc thơ (1 tiếng)."
-      },
-      {
-        "answer": "GẠO",
+        "answer": "MARATHON",
         "keyIndex": 2,
-        "clue": "Hạt lương thực làm nên cơm (1 tiếng)."
+        "clue": "Cự ly chạy đường dài khoảng 42 km (1 từ Anh)."
       },
       {
-        "answer": "NĂNG LƯỢNG",
+        "answer": "ĐIỆN THOẠI",
         "keyIndex": 7,
-        "clue": "Khả năng sinh công (2 tiếng)."
+        "clue": "Máy liên lạc mang theo người (2 tiếng)."
       },
       {
-        "answer": "DÒNG SÔNG",
-        "keyIndex": 3,
-        "clue": "Luồng nước chảy dài trên đất (2 tiếng)."
+        "answer": "GHI BÀN",
+        "keyIndex": 5,
+        "clue": "Đưa trái tròn vào lưới đối phương (2 tiếng)."
       },
       {
-        "answer": "BẠC",
-        "keyIndex": 2,
-        "clue": "Kim loại quý màu trắng (1 tiếng)."
-      },
-      {
-        "answer": "ẢNH",
+        "answer": "SÁCH",
         "keyIndex": 0,
-        "clue": "Bức hình chụp (1 tiếng)."
+        "clue": "Tập giấy in chữ để đọc (1 tiếng)."
       },
       {
-        "answer": "VÀNG",
-        "keyIndex": 2,
-        "clue": "Kim loại quý màu vàng (1 tiếng)."
+        "answer": "LAN",
+        "keyIndex": 1,
+        "clue": "Loài hoa quý, cánh mỏng thanh (1 tiếng)."
       },
       {
-        "answer": "XANH",
-        "keyIndex": 3,
-        "clue": "Màu của lá cây (1 tiếng)."
+        "answer": "NỘM",
+        "keyIndex": 0,
+        "clue": "Món rau/trái trộn chua ngọt (1 tiếng)."
+      },
+      {
+        "answer": "DU LỊCH",
+        "keyIndex": 5,
+        "clue": "Đi thăm thú nhiều nơi để nghỉ (2 tiếng)."
+      },
+      {
+        "answer": "CÔNG VIÊN",
+        "keyIndex": 1,
+        "clue": "Khu trồng cây chung cho mọi người trong phố (2 tiếng)."
       }
     ]
   },
   {
     "id": "bo-de-p132",
-    "title": "Ô chữ · THIÊN VĂN",
+    "title": "Ô chữ · THỜI GIAN",
     "blurb": "8 hàng · bộ bổ sung offline.",
-    "keyword": "THIÊN VĂN",
-    "keywordClue": "Từ khóa dọc của bộ đề này (8 chữ).",
+    "keyword": "THỜI GIAN",
+    "keywordClue": "Đại lượng đo sự trôi đi của sự việc (2 tiếng).",
     "rows": [
       {
-        "answer": "THỜI GIAN",
-        "keyIndex": 0,
-        "clue": "Đại lượng đo sự trôi đi của sự việc (2 tiếng)."
-      },
-      {
-        "answer": "DANH NHÂN",
+        "answer": "BÀN TAY",
         "keyIndex": 3,
-        "clue": "Người nổi tiếng vì công lao (2 tiếng)."
+        "clue": "Phần cuối chi trên, năm ngón (2 tiếng)."
       },
       {
-        "answer": "PIN",
+        "answer": "PHA",
         "keyIndex": 1,
-        "clue": "Nguồn điện nhỏ (1 tiếng)."
+        "clue": "Trộn lẫn các thứ vào nhau (1 tiếng)."
       },
       {
-        "answer": "Ê ĐÊ",
+        "answer": "TRƯỜNG",
+        "keyIndex": 3,
+        "clue": "Nơi dạy và học tập trung (1 tiếng)."
+      },
+      {
+        "answer": "CHIẾN DỊCH",
         "keyIndex": 2,
-        "clue": "Dân tộc thiểu số ở Tây Nguyên (2 tiếng)."
+        "clue": "Cuộc hành quân lớn có mục tiêu (2 tiếng)."
       },
       {
-        "answer": "SÂN CỎ",
-        "keyIndex": 2,
-        "clue": "Mặt sân bóng đá tự nhiên (2 tiếng)."
-      },
-      {
-        "answer": "VĂN HÓA",
+        "answer": "GHI BÀN",
         "keyIndex": 0,
-        "clue": "Toàn bộ giá trị tinh thần của cộng đồng (2 tiếng)."
+        "clue": "Đưa trái tròn vào lưới đối phương (2 tiếng)."
       },
       {
-        "answer": "VĂN HỌC",
-        "keyIndex": 1,
-        "clue": "Nghệ thuật dùng ngôn từ (2 tiếng)."
+        "answer": "HẢI QUÂN",
+        "keyIndex": 2,
+        "clue": "Lực lượng vũ trang tác chiến trên mặt nước mặn (2 tiếng)."
+      },
+      {
+        "answer": "NGÔI SAO",
+        "keyIndex": 5,
+        "clue": "Thiên thể tự phát sáng trên trời (2 tiếng)."
       },
       {
         "answer": "TRĂNG",
         "keyIndex": 3,
-        "clue": "Vệ tinh của Trái Đất (1 tiếng)."
+        "clue": "Vệ tinh đêm của địa cầu (1 tiếng)."
       }
     ]
   },
@@ -6764,52 +6768,52 @@ window.CROSSWORD_PACKS = [
     "title": "Ô chữ · KIÊN GIANG",
     "blurb": "9 hàng · bộ bổ sung offline.",
     "keyword": "KIÊN GIANG",
-    "keywordClue": "Từ khóa dọc của bộ đề này (9 chữ).",
+    "keywordClue": "Tỉnh cực Tây Nam, nhiều đảo (2 tiếng).",
     "rows": [
       {
         "answer": "KHÓA",
         "keyIndex": 0,
-        "clue": "Dụng cụ khóa cửa (1 tiếng)."
+        "clue": "Dụng cụ chặn cửa, cần chìa (1 tiếng)."
       },
       {
-        "answer": "BIA HƠI",
-        "keyIndex": 1,
-        "clue": "Bia tươi bán theo lít (2 tiếng)."
+        "answer": "HỆ SINH THÁI",
+        "keyIndex": 9,
+        "clue": "Cộng đồng loài sống và môi trường tương tác (3 tiếng)."
       },
       {
-        "answer": "THIÊN NHIÊN",
-        "keyIndex": 8,
-        "clue": "Thế giới tự nhiên quanh ta (2 tiếng)."
-      },
-      {
-        "answer": "ĐÈN LỒNG",
-        "keyIndex": 5,
-        "clue": "Đồ trang trí ánh sáng ngày Tết Trung thu (2 tiếng)."
-      },
-      {
-        "answer": "HOÀNG",
-        "keyIndex": 4,
-        "clue": "Thuộc vua chúa; cũng họ (1 tiếng)."
-      },
-      {
-        "answer": "GHI BÀN",
-        "keyIndex": 2,
-        "clue": "Đưa bóng vào lưới đối phương (2 tiếng)."
-      },
-      {
-        "answer": "THỂ THAO",
-        "keyIndex": 5,
-        "clue": "Hoạt động rèn luyện thể chất (2 tiếng)."
-      },
-      {
-        "answer": "NÔNG DÂN",
+        "answer": "CÔNG VIÊN",
         "keyIndex": 6,
-        "clue": "Người làm ruộng (2 tiếng)."
+        "clue": "Khu trồng cây chung cho mọi người trong phố (2 tiếng)."
       },
       {
-        "answer": "TRƯỜNG HỌC",
+        "answer": "MIỀN NAM",
+        "keyIndex": 3,
+        "clue": "Phần lãnh thổ phía dưới của Tổ quốc (2 tiếng)."
+      },
+      {
+        "answer": "ĐỒNG BẰNG",
+        "keyIndex": 3,
+        "clue": "Vùng đất phẳng, màu mỡ phù sa (2 tiếng)."
+      },
+      {
+        "answer": "KIM TỰ THÁP",
+        "keyIndex": 1,
+        "clue": "Công trình đá cổ hình chóp ở Ai Cập (3 tiếng)."
+      },
+      {
+        "answer": "XA",
+        "keyIndex": 1,
+        "clue": "Cách một khoảng lớn (1 tiếng)."
+      },
+      {
+        "answer": "SÔNG",
+        "keyIndex": 2,
+        "clue": "Dòng nước ngọt chảy ra biển (1 tiếng)."
+      },
+      {
+        "answer": "CÔNG NGHỆ",
         "keyIndex": 5,
-        "clue": "Cơ sở giáo dục (2 tiếng)."
+        "clue": "Ứng dụng khoa học vào đời sống (2 tiếng)."
       }
     ]
   },
@@ -6818,47 +6822,47 @@ window.CROSSWORD_PACKS = [
     "title": "Ô chữ · CÔNG VIÊN",
     "blurb": "8 hàng · bộ bổ sung offline.",
     "keyword": "CÔNG VIÊN",
-    "keywordClue": "Từ khóa dọc của bộ đề này (8 chữ).",
+    "keywordClue": "Khu trồng cây chung cho mọi người trong phố (2 tiếng).",
     "rows": [
       {
         "answer": "CA",
         "keyIndex": 0,
-        "clue": "Bài hát; cũng đơn vị đo (1 tiếng)."
+        "clue": "Khúc hát; cũng đơn vị đo thể tích (1 tiếng)."
       },
       {
         "answer": "NÔNG DÂN",
         "keyIndex": 1,
-        "clue": "Người làm ruộng (2 tiếng)."
+        "clue": "Người cày cấy trên đồng (2 tiếng)."
       },
       {
-        "answer": "HÌNH",
-        "keyIndex": 2,
-        "clue": "Dạng bề ngoài của vật (1 tiếng)."
+        "answer": "HỆ SINH THÁI",
+        "keyIndex": 4,
+        "clue": "Cộng đồng loài sống và môi trường tương tác (3 tiếng)."
       },
       {
         "answer": "NGƯỜI",
         "keyIndex": 1,
-        "clue": "Sinh vật loài người (1 tiếng)."
+        "clue": "Sinh vật loài Homo sapiens (1 tiếng)."
       },
       {
-        "answer": "VÕ",
+        "answer": "VŨ TRỤ",
         "keyIndex": 0,
-        "clue": "Võ thuật (1 tiếng)."
+        "clue": "Toàn bộ không gian và vật chất (2 tiếng)."
       },
       {
-        "answer": "ĐIỆN THOẠI",
-        "keyIndex": 1,
-        "clue": "Thiết bị liên lạc di động (2 tiếng)."
-      },
-      {
-        "answer": "ĐÊM",
-        "keyIndex": 1,
-        "clue": "Khoảng tối trong ngày (1 tiếng)."
-      },
-      {
-        "answer": "RỪNG",
+        "answer": "NƠI",
         "keyIndex": 2,
-        "clue": "Khu đất rộng nhiều cây lớn (1 tiếng)."
+        "clue": "Chỗ, địa điểm cụ thể (1 tiếng)."
+      },
+      {
+        "answer": "Ê ĐÊ",
+        "keyIndex": 0,
+        "clue": "Cộng đồng thiểu số ở cao nguyên phía Nam (2 tiếng)."
+      },
+      {
+        "answer": "QUÂN ĐỘI",
+        "keyIndex": 3,
+        "clue": "Lực lượng vũ trang quốc gia (2 tiếng)."
       }
     ]
   },
@@ -6867,106 +6871,101 @@ window.CROSSWORD_PACKS = [
     "title": "Ô chữ · CHIẾN DỊCH",
     "blurb": "9 hàng · bộ bổ sung offline.",
     "keyword": "CHIẾN DỊCH",
-    "keywordClue": "Từ khóa dọc của bộ đề này (9 chữ).",
+    "keywordClue": "Cuộc hành quân lớn có mục tiêu (2 tiếng).",
     "rows": [
       {
         "answer": "CHIM",
         "keyIndex": 0,
-        "clue": "Động vật có cánh biết bay (1 tiếng)."
+        "clue": "Động vật có cánh, biết bay (1 tiếng)."
+      },
+      {
+        "answer": "HÙNG",
+        "keyIndex": 0,
+        "clue": "Oai phong, mạnh mẽ như bậc dũng tướng (1 tiếng)."
+      },
+      {
+        "answer": "HÀNH TINH",
+        "keyIndex": 5,
+        "clue": "Thiên thể quay quanh một ngôi sao (2 tiếng)."
+      },
+      {
+        "answer": "HUẾ",
+        "keyIndex": 2,
+        "clue": "Kinh thành xưa ở miền Trung (1 tiếng)."
+      },
+      {
+        "answer": "MIỀN NAM",
+        "keyIndex": 4,
+        "clue": "Phần lãnh thổ phía dưới của Tổ quốc (2 tiếng)."
+      },
+      {
+        "answer": "ĐẠI DƯƠNG",
+        "keyIndex": 3,
+        "clue": "Khối nước mặn mênh mông toàn cầu (2 tiếng)."
+      },
+      {
+        "answer": "CHIẾN DỊCH",
+        "keyIndex": 6,
+        "clue": "Cuộc hành quân lớn có mục tiêu (2 tiếng)."
+      },
+      {
+        "answer": "QUỐC GIA",
+        "keyIndex": 3,
+        "clue": "Đất có chủ quyền, chính phủ (2 tiếng)."
       },
       {
         "answer": "HÌNH",
         "keyIndex": 0,
-        "clue": "Dạng bề ngoài của vật (1 tiếng)."
-      },
-      {
-        "answer": "THIÊN NHIÊN",
-        "keyIndex": 2,
-        "clue": "Thế giới tự nhiên quanh ta (2 tiếng)."
-      },
-      {
-        "answer": "KẾT",
-        "keyIndex": 1,
-        "clue": "Phần cuối; cũng kết nối (1 tiếng)."
-      },
-      {
-        "answer": "LƯƠNG",
-        "keyIndex": 3,
-        "clue": "Tiền công nhận được (1 tiếng)."
-      },
-      {
-        "answer": "DU LỊCH",
-        "keyIndex": 0,
-        "clue": "Đi thăm thú nhiều nơi để nghỉ ngơi (2 tiếng)."
-      },
-      {
-        "answer": "VỊ",
-        "keyIndex": 1,
-        "clue": "Mùi vị; cũng ngôi vị (1 tiếng)."
-      },
-      {
-        "answer": "PHONG CẢNH",
-        "keyIndex": 5,
-        "clue": "Quang cảnh thiên nhiên đẹp (2 tiếng)."
-      },
-      {
-        "answer": "HỒ",
-        "keyIndex": 0,
-        "clue": "Ao nước lớn tự nhiên hoặc nhân tạo (1 tiếng)."
+        "clue": "Dạng bề ngoài của một vật (1 tiếng)."
       }
     ]
   },
   {
     "id": "bo-de-p136",
-    "title": "Ô chữ · KIM TỰ THÁP",
-    "blurb": "9 hàng · bộ bổ sung offline.",
-    "keyword": "KIM TỰ THÁP",
-    "keywordClue": "Từ khóa dọc của bộ đề này (9 chữ).",
+    "title": "Ô chữ · MARATHON",
+    "blurb": "8 hàng · bộ bổ sung offline.",
+    "keyword": "MARATHON",
+    "keywordClue": "Cự ly chạy đường dài khoảng 42 km (1 từ Anh).",
     "rows": [
       {
-        "answer": "KHOA HỌC",
+        "answer": "MẶT",
         "keyIndex": 0,
-        "clue": "Hệ thống tri thức nghiên cứu tự nhiên (2 tiếng)."
+        "clue": "Phía trước đầu; cũng bề ngoài (1 tiếng)."
       },
       {
-        "answer": "CHIM",
-        "keyIndex": 2,
-        "clue": "Động vật có cánh biết bay (1 tiếng)."
-      },
-      {
-        "answer": "NƯỚC MẮM",
-        "keyIndex": 6,
-        "clue": "Gia vị lên men từ cá và muối (2 tiếng)."
-      },
-      {
-        "answer": "THƯ VIỆN",
-        "keyIndex": 0,
-        "clue": "Nơi lưu trữ và cho mượn sách (2 tiếng)."
-      },
-      {
-        "answer": "KIM TỰ THÁP",
+        "answer": "SEA GAMES",
         "keyIndex": 4,
-        "clue": "Công trình đá cổ Ai Cập (3 tiếng)."
+        "clue": "Đại hội thể thao khu vực Đông Nam Á (2 từ Anh)."
       },
       {
-        "answer": "TỔ",
+        "answer": "RỘNG",
         "keyIndex": 0,
-        "clue": "Nơi chim làm tổ; tổ chức nhỏ (1 tiếng)."
+        "clue": "Có bề ngang lớn (1 tiếng)."
       },
       {
-        "answer": "ĐỒNG HỒ",
-        "keyIndex": 4,
-        "clue": "Dụng cụ đo thời gian (2 tiếng)."
-      },
-      {
-        "answer": "MÁY",
+        "answer": "BAO BÌ",
         "keyIndex": 1,
-        "clue": "Thiết bị cơ khí hoặc điện (1 tiếng)."
+        "clue": "Vật đóng gói hàng, dễ thành rác (2 tiếng)."
       },
       {
-        "answer": "PHONG CẢNH",
+        "answer": "TÀI",
         "keyIndex": 0,
-        "clue": "Quang cảnh thiên nhiên đẹp (2 tiếng)."
+        "clue": "Năng lực bẩm sinh hoặc rèn luyện (1 tiếng)."
+      },
+      {
+        "answer": "HOÀNG",
+        "keyIndex": 0,
+        "clue": "Thuộc dòng vua chúa; cũng một họ (1 tiếng)."
+      },
+      {
+        "answer": "BÉO",
+        "keyIndex": 2,
+        "clue": "Có nhiều mỡ trên cơ thể (1 tiếng)."
+      },
+      {
+        "answer": "NGÂN HÀ",
+        "keyIndex": 3,
+        "clue": "Hệ sao chứa hệ hành tinh của ta (2 tiếng)."
       }
     ]
   },
@@ -6975,7 +6974,7 @@ window.CROSSWORD_PACKS = [
     "title": "Ô chữ · GIẢI PHÓNG",
     "blurb": "9 hàng · bộ bổ sung offline.",
     "keyword": "GIẢI PHÓNG",
-    "keywordClue": "Từ khóa dọc của bộ đề này (9 chữ).",
+    "keywordClue": "Hành động đưa vùng đất thoát chiếm đóng (2 tiếng).",
     "rows": [
       {
         "answer": "ĐÔNG",
@@ -6983,44 +6982,44 @@ window.CROSSWORD_PACKS = [
         "clue": "Phương mặt trời mọc (1 tiếng)."
       },
       {
-        "answer": "NÚI",
-        "keyIndex": 2,
-        "clue": "Địa hình cao lớn (1 tiếng)."
-      },
-      {
-        "answer": "HẢI ĐẢO",
-        "keyIndex": 1,
-        "clue": "Đảo nằm ngoài khơi (2 tiếng)."
-      },
-      {
-        "answer": "HỘI",
-        "keyIndex": 2,
-        "clue": "Cuộc tụ họp nhiều người (1 tiếng)."
-      },
-      {
-        "answer": "XE ĐẠP",
+        "answer": "TENNIS",
         "keyIndex": 4,
-        "clue": "Phương tiện hai bánh đạp chân (2 tiếng)."
+        "clue": "Môn vợt quốc tế, sân chia hai nửa (1 từ Anh)."
       },
       {
-        "answer": "NHÀ CỬA",
+        "answer": "BẢN ĐỒ",
         "keyIndex": 1,
-        "clue": "Công trình để ở (2 tiếng)."
+        "clue": "Tờ vẽ vị trí sông núi, đường sá (2 tiếng)."
       },
       {
-        "answer": "NÓI",
-        "keyIndex": 1,
-        "clue": "Phát ra lời nói (1 tiếng)."
-      },
-      {
-        "answer": "CẢNH",
-        "keyIndex": 2,
-        "clue": "Quang cảnh nhìn thấy (1 tiếng)."
-      },
-      {
-        "answer": "LÀNG XÃ",
+        "answer": "GIẢI PHÓNG",
         "keyIndex": 3,
-        "clue": "Cộng đồng nông thôn Việt (2 tiếng)."
+        "clue": "Hành động đưa vùng đất thoát chiếm đóng (2 tiếng)."
+      },
+      {
+        "answer": "PHỞ",
+        "keyIndex": 0,
+        "clue": "Món bánh đa chan nước dùng thịt (1 tiếng)."
+      },
+      {
+        "answer": "CHÂN",
+        "keyIndex": 1,
+        "clue": "Chi dưới dùng để đi đứng (1 tiếng)."
+      },
+      {
+        "answer": "GIÓ",
+        "keyIndex": 2,
+        "clue": "Không khí chuyển động (1 tiếng)."
+      },
+      {
+        "answer": "HÒA BÌNH",
+        "keyIndex": 5,
+        "clue": "Trạng thái không còn chiến tranh (2 tiếng)."
+      },
+      {
+        "answer": "NGƯỜI",
+        "keyIndex": 1,
+        "clue": "Sinh vật loài Homo sapiens (1 tiếng)."
       }
     ]
   },
@@ -7029,7 +7028,7 @@ window.CROSSWORD_PACKS = [
     "title": "Ô chữ · CHIẾN DỊCH",
     "blurb": "9 hàng · bộ bổ sung offline.",
     "keyword": "CHIẾN DỊCH",
-    "keywordClue": "Từ khóa dọc của bộ đề này (9 chữ).",
+    "keywordClue": "Cuộc hành quân lớn có mục tiêu (2 tiếng).",
     "rows": [
       {
         "answer": "CHỦ TỊCH",
@@ -7037,24 +7036,24 @@ window.CROSSWORD_PACKS = [
         "clue": "Người đứng đầu một tổ chức (2 tiếng)."
       },
       {
-        "answer": "HUẾ",
-        "keyIndex": 0,
-        "clue": "Cố đô miền Trung Việt Nam (1 tiếng)."
+        "answer": "LỊCH SỬ",
+        "keyIndex": 3,
+        "clue": "Quá khứ của dân tộc, nhân loại (2 tiếng)."
       },
       {
-        "answer": "ĐỘI",
+        "answer": "NÚI RỪNG",
         "keyIndex": 2,
-        "clue": "Nhóm người cùng thi đấu hoặc làm việc (1 tiếng)."
+        "clue": "Địa hình cao và khu cây cối rậm (2 tiếng)."
       },
       {
         "answer": "HẾT LÒNG",
         "keyIndex": 1,
-        "clue": "Dốc toàn bộ tâm sức (2 tiếng)."
+        "clue": "Dốc toàn bộ tâm sức cho việc (2 tiếng)."
       },
       {
-        "answer": "PENALTY",
-        "keyIndex": 2,
-        "clue": "Quả phạt đền 11 m (1 từ)."
+        "answer": "SƯƠNG",
+        "keyIndex": 3,
+        "clue": "Hạt nước nhỏ đọng ban sớm (1 tiếng)."
       },
       {
         "answer": "TỰ DO",
@@ -7062,19 +7061,19 @@ window.CROSSWORD_PACKS = [
         "clue": "Quyền sống không bị áp bức (2 tiếng)."
       },
       {
-        "answer": "NHỊP",
-        "keyIndex": 2,
-        "clue": "Nhịp điệu trong âm nhạc hoặc thơ (1 tiếng)."
+        "answer": "VỊ",
+        "keyIndex": 1,
+        "clue": "Hương miệng khi nếm; cũng ngôi thứ (1 tiếng)."
       },
       {
-        "answer": "CHỢ",
+        "answer": "CẢNH",
         "keyIndex": 0,
-        "clue": "Nơi mua bán hàng hóa (1 tiếng)."
+        "clue": "Quang đãng nhìn thấy trước mắt (1 tiếng)."
       },
       {
-        "answer": "HÒA BÌNH",
+        "answer": "KIM TỰ THÁP",
         "keyIndex": 6,
-        "clue": "Trạng thái không còn chiến tranh (2 tiếng)."
+        "clue": "Công trình đá cổ hình chóp ở Ai Cập (3 tiếng)."
       }
     ]
   },
@@ -7083,7 +7082,7 @@ window.CROSSWORD_PACKS = [
     "title": "Ô chữ · DÒNG SÔNG",
     "blurb": "8 hàng · bộ bổ sung offline.",
     "keyword": "DÒNG SÔNG",
-    "keywordClue": "Từ khóa dọc của bộ đề này (8 chữ).",
+    "keywordClue": "Luồng nước ngọt chảy dài trên đất (2 tiếng).",
     "rows": [
       {
         "answer": "DANH NHÂN",
@@ -7093,37 +7092,37 @@ window.CROSSWORD_PACKS = [
       {
         "answer": "HẾT LÒNG",
         "keyIndex": 4,
-        "clue": "Dốc toàn bộ tâm sức (2 tiếng)."
+        "clue": "Dốc toàn bộ tâm sức cho việc (2 tiếng)."
       },
       {
-        "answer": "ĐIỆN",
+        "answer": "ĐẠI DƯƠNG",
+        "keyIndex": 6,
+        "clue": "Khối nước mặn mênh mông toàn cầu (2 tiếng)."
+      },
+      {
+        "answer": "HỒNG",
         "keyIndex": 3,
-        "clue": "Năng lượng dùng cho thiết bị (1 tiếng)."
+        "clue": "Màu đỏ nhạt; cũng tên một loại quả (1 tiếng)."
       },
       {
-        "answer": "DÒNG SÔNG",
-        "keyIndex": 7,
-        "clue": "Luồng nước chảy dài trên đất (2 tiếng)."
+        "answer": "SEA GAMES",
+        "keyIndex": 0,
+        "clue": "Đại hội thể thao khu vực Đông Nam Á (2 từ Anh)."
       },
       {
-        "answer": "HỌC SINH",
+        "answer": "CỐ ĐÔ",
         "keyIndex": 3,
-        "clue": "Người đang học ở trường phổ thông (2 tiếng)."
+        "clue": "Kinh thành xưa của một quốc gia (2 tiếng)."
       },
       {
-        "answer": "KHÔNG KHÍ",
+        "answer": "VĂN HÓA",
         "keyIndex": 2,
-        "clue": "Hỗn hợp khí quanh Trái Đất (2 tiếng)."
+        "clue": "Toàn bộ giá trị tinh thần cộng đồng (2 tiếng)."
       },
       {
-        "answer": "TINH VÂN",
-        "keyIndex": 2,
-        "clue": "Đám khí bụi phát sáng trên trời (2 tiếng)."
-      },
-      {
-        "answer": "CỘNG",
-        "keyIndex": 3,
-        "clue": "Phép tính thêm vào (1 tiếng)."
+        "answer": "TRƯỜNG",
+        "keyIndex": 5,
+        "clue": "Nơi dạy và học tập trung (1 tiếng)."
       }
     ]
   },
@@ -7132,52 +7131,52 @@ window.CROSSWORD_PACKS = [
     "title": "Ô chữ · TRƯỜNG HỌC",
     "blurb": "9 hàng · bộ bổ sung offline.",
     "keyword": "TRƯỜNG HỌC",
-    "keywordClue": "Từ khóa dọc của bộ đề này (9 chữ).",
+    "keywordClue": "Cơ sở giáo dục phổ thông (2 tiếng).",
     "rows": [
       {
-        "answer": "TÀU",
+        "answer": "TA",
         "keyIndex": 0,
-        "clue": "Phương tiện đi trên nước (1 tiếng)."
+        "clue": "Đại từ chỉ chúng mình (1 tiếng)."
       },
       {
-        "answer": "RỪNG",
-        "keyIndex": 0,
-        "clue": "Khu đất rộng nhiều cây lớn (1 tiếng)."
-      },
-      {
-        "answer": "TRƯỜNG",
-        "keyIndex": 2,
-        "clue": "Nơi dạy và học (1 tiếng)."
+        "answer": "TRÀ",
+        "keyIndex": 1,
+        "clue": "Đồ uống ướp từ lá pha nước sôi (1 tiếng)."
       },
       {
         "answer": "VƯỜN",
-        "keyIndex": 2,
-        "clue": "Khu đất trồng cây (1 tiếng)."
+        "keyIndex": 1,
+        "clue": "Khu đất trồng cây, hoa quả (1 tiếng)."
       },
       {
-        "answer": "NỀN",
-        "keyIndex": 0,
-        "clue": "Phần đế, cơ sở (1 tiếng)."
-      },
-      {
-        "answer": "GỖ",
-        "keyIndex": 0,
-        "clue": "Phần thân cây dùng làm đồ (1 tiếng)."
-      },
-      {
-        "answer": "LÍNH",
+        "answer": "TRƯỜNG HỌC",
         "keyIndex": 3,
-        "clue": "Người quân nhân (1 tiếng)."
+        "clue": "Cơ sở giáo dục phổ thông (2 tiếng)."
       },
       {
-        "answer": "VĂN HỌC",
-        "keyIndex": 4,
-        "clue": "Nghệ thuật dùng ngôn từ (2 tiếng)."
-      },
-      {
-        "answer": "SẠCH SẼ",
+        "answer": "ĐỈNH",
         "keyIndex": 2,
-        "clue": "Không bẩn, gọn gàng (2 tiếng)."
+        "clue": "Điểm cao nhất của ngọn núi (1 tiếng)."
+      },
+      {
+        "answer": "NÚI RỪNG",
+        "keyIndex": 6,
+        "clue": "Địa hình cao và khu cây cối rậm (2 tiếng)."
+      },
+      {
+        "answer": "HOÀNG",
+        "keyIndex": 0,
+        "clue": "Thuộc dòng vua chúa; cũng một họ (1 tiếng)."
+      },
+      {
+        "answer": "HỌC SINH",
+        "keyIndex": 1,
+        "clue": "Người đang theo lớp phổ thông (2 tiếng)."
+      },
+      {
+        "answer": "NAM CỰC",
+        "keyIndex": 5,
+        "clue": "Phía cuối Trái Đất (2 tiếng)."
       }
     ]
   },
@@ -7186,7 +7185,7 @@ window.CROSSWORD_PACKS = [
     "title": "Ô chữ · RẠN SAN HÔ",
     "blurb": "8 hàng · bộ bổ sung offline.",
     "keyword": "RẠN SAN HÔ",
-    "keywordClue": "Từ khóa dọc của bộ đề này (8 chữ).",
+    "keywordClue": "Hệ sinh thái dưới khơi dễ tổn thương (3 tiếng).",
     "rows": [
       {
         "answer": "TRẺ",
@@ -7196,86 +7195,91 @@ window.CROSSWORD_PACKS = [
       {
         "answer": "QUẠT",
         "keyIndex": 2,
-        "clue": "Đồ tạo gió (1 tiếng)."
+        "clue": "Đồ tạo luồng gió mát (1 tiếng)."
       },
       {
-        "answer": "NƠI",
-        "keyIndex": 0,
-        "clue": "Chỗ, địa điểm (1 tiếng)."
+        "answer": "BIỂN",
+        "keyIndex": 3,
+        "clue": "Khối nước mặn bao quanh đất liền (1 tiếng)."
       },
       {
-        "answer": "SÚT",
-        "keyIndex": 0,
-        "clue": "Đá bóng bằng chân (1 tiếng)."
+        "answer": "CUỘC SỐNG",
+        "keyIndex": 4,
+        "clue": "Đời thường hàng ngày của con người (2 tiếng)."
       },
       {
-        "answer": "MARATHON",
+        "answer": "SA",
         "keyIndex": 1,
-        "clue": "Cự ly chạy khoảng 42 km (1 từ)."
+        "clue": "Rơi từ trên cao xuống (1 tiếng)."
       },
       {
-        "answer": "HỒNG",
-        "keyIndex": 2,
-        "clue": "Màu đỏ nhạt; cũng tên quả (1 tiếng)."
+        "answer": "TIÊN",
+        "keyIndex": 3,
+        "clue": "Nhân vật thần thoại bay trên mây (1 tiếng)."
       },
       {
-        "answer": "HƯƠNG",
-        "keyIndex": 0,
-        "clue": "Mùi thơm (1 tiếng)."
+        "answer": "BÁO CHÍ",
+        "keyIndex": 4,
+        "clue": "Ngành đưa tin in ấn và số (2 tiếng)."
       },
       {
-        "answer": "KHÔNG KHÍ",
-        "keyIndex": 2,
-        "clue": "Hỗn hợp khí quanh Trái Đất (2 tiếng)."
+        "answer": "DÒNG SÔNG",
+        "keyIndex": 5,
+        "clue": "Luồng nước ngọt chảy dài trên đất (2 tiếng)."
       }
     ]
   },
   {
     "id": "bo-de-p142",
-    "title": "Ô chữ · KHÔNG KHÍ",
-    "blurb": "8 hàng · bộ bổ sung offline.",
-    "keyword": "KHÔNG KHÍ",
-    "keywordClue": "Từ khóa dọc của bộ đề này (8 chữ).",
+    "title": "Ô chữ · KIÊN GIANG",
+    "blurb": "9 hàng · bộ bổ sung offline.",
+    "keyword": "KIÊN GIANG",
+    "keywordClue": "Tỉnh cực Tây Nam, nhiều đảo (2 tiếng).",
     "rows": [
       {
         "answer": "KIÊN GIANG",
         "keyIndex": 0,
-        "clue": "Tỉnh miền Tây Nam Bộ (2 tiếng)."
+        "clue": "Tỉnh cực Tây Nam, nhiều đảo (2 tiếng)."
       },
       {
-        "answer": "HOÀNG",
-        "keyIndex": 0,
-        "clue": "Thuộc vua chúa; cũng họ (1 tiếng)."
-      },
-      {
-        "answer": "CÔNG NGHỆ",
+        "answer": "BIỂN",
         "keyIndex": 1,
-        "clue": "Ứng dụng khoa học vào đời sống (2 tiếng)."
+        "clue": "Khối nước mặn bao quanh đất liền (1 tiếng)."
       },
       {
-        "answer": "HẢI QUÂN",
+        "answer": "THIÊN NHIÊN",
+        "keyIndex": 3,
+        "clue": "Thế giới hoang dã ngoài trời quanh ta (2 tiếng)."
+      },
+      {
+        "answer": "ĐỒNG BẰNG",
         "keyIndex": 6,
-        "clue": "Lực lượng quân sự trên biển (2 tiếng)."
+        "clue": "Vùng đất phẳng, màu mỡ phù sa (2 tiếng)."
       },
       {
-        "answer": "NÚI RỪNG",
-        "keyIndex": 6,
-        "clue": "Địa hình cao và khu cây cối rậm (2 tiếng)."
+        "answer": "HÙNG",
+        "keyIndex": 3,
+        "clue": "Oai phong, mạnh mẽ như bậc dũng tướng (1 tiếng)."
       },
       {
-        "answer": "KEO",
-        "keyIndex": 0,
-        "clue": "Chất dính (1 tiếng)."
-      },
-      {
-        "answer": "HÒA BÌNH",
-        "keyIndex": 0,
-        "clue": "Trạng thái không còn chiến tranh (2 tiếng)."
-      },
-      {
-        "answer": "LÍNH",
+        "answer": "MIỀN",
         "keyIndex": 1,
-        "clue": "Người quân nhân (1 tiếng)."
+        "clue": "Vùng địa lý lớn trên bản đồ (1 tiếng)."
+      },
+      {
+        "answer": "ĐUA",
+        "keyIndex": 2,
+        "clue": "Cuộc thi xem ai nhanh hơn (1 tiếng)."
+      },
+      {
+        "answer": "CHIẾN DỊCH",
+        "keyIndex": 4,
+        "clue": "Cuộc hành quân lớn có mục tiêu (2 tiếng)."
+      },
+      {
+        "answer": "PHONG CẢNH",
+        "keyIndex": 4,
+        "clue": "Quang đãng thiên nhiên đẹp mắt (2 tiếng)."
       }
     ]
   },
@@ -7284,52 +7288,52 @@ window.CROSSWORD_PACKS = [
     "title": "Ô chữ · GIẢI PHÓNG",
     "blurb": "9 hàng · bộ bổ sung offline.",
     "keyword": "GIẢI PHÓNG",
-    "keywordClue": "Từ khóa dọc của bộ đề này (9 chữ).",
+    "keywordClue": "Hành động đưa vùng đất thoát chiếm đóng (2 tiếng).",
     "rows": [
       {
         "answer": "HÙNG",
         "keyIndex": 3,
-        "clue": "Anh hùng, hùng mạnh (1 tiếng)."
+        "clue": "Oai phong, mạnh mẽ như bậc dũng tướng (1 tiếng)."
       },
       {
-        "answer": "MIỀN NAM",
-        "keyIndex": 1,
-        "clue": "Phần lãnh thổ phía Nam Việt Nam (2 tiếng)."
-      },
-      {
-        "answer": "QUẢ",
+        "answer": "LỐI",
         "keyIndex": 2,
-        "clue": "Phần chín của cây, thường ăn được (1 tiếng)."
+        "clue": "Đường đi nhỏ hẹp (1 tiếng)."
       },
       {
-        "answer": "ĐIỆN",
+        "answer": "ĐẢO",
         "keyIndex": 1,
-        "clue": "Năng lượng dùng cho thiết bị (1 tiếng)."
+        "clue": "Đất nổi giữa nước xung quanh (1 tiếng)."
       },
       {
-        "answer": "PHONG CẢNH",
+        "answer": "BIA HƠI",
+        "keyIndex": 5,
+        "clue": "Đồ uống tươi bán theo lít vỉa hè (2 tiếng)."
+      },
+      {
+        "answer": "PHÉP",
         "keyIndex": 0,
-        "clue": "Quang cảnh thiên nhiên đẹp (2 tiếng)."
+        "clue": "Quyền được làm một việc (1 tiếng)."
       },
       {
-        "answer": "THU",
+        "answer": "THIÊN NHIÊN",
+        "keyIndex": 6,
+        "clue": "Thế giới hoang dã ngoài trời quanh ta (2 tiếng)."
+      },
+      {
+        "answer": "GIẢI PHÓNG",
+        "keyIndex": 6,
+        "clue": "Hành động đưa vùng đất thoát chiếm đóng (2 tiếng)."
+      },
+      {
+        "answer": "ÁNH",
         "keyIndex": 1,
-        "clue": "Mùa thu (1 tiếng)."
+        "clue": "Tia sáng chiếu tới (1 tiếng)."
       },
       {
-        "answer": "KHÓA",
+        "answer": "ÔNG",
         "keyIndex": 2,
-        "clue": "Dụng cụ khóa cửa (1 tiếng)."
-      },
-      {
-        "answer": "CẢNH",
-        "keyIndex": 2,
-        "clue": "Quang cảnh nhìn thấy (1 tiếng)."
-      },
-      {
-        "answer": "CÔNG VIÊN",
-        "keyIndex": 3,
-        "clue": "Khu cây xanh công cộng trong phố (2 tiếng)."
+        "clue": "Nam giới lớn tuổi; bên nội trong nhà (1 tiếng)."
       }
     ]
   },
@@ -7338,7 +7342,7 @@ window.CROSSWORD_PACKS = [
     "title": "Ô chữ · CÔNG NGHỆ",
     "blurb": "8 hàng · bộ bổ sung offline.",
     "keyword": "CÔNG NGHỆ",
-    "keywordClue": "Từ khóa dọc của bộ đề này (8 chữ).",
+    "keywordClue": "Ứng dụng khoa học vào đời sống (2 tiếng).",
     "rows": [
       {
         "answer": "NƯỚC MẮM",
@@ -7348,37 +7352,37 @@ window.CROSSWORD_PACKS = [
       {
         "answer": "KHÔNG KHÍ",
         "keyIndex": 2,
-        "clue": "Hỗn hợp khí quanh Trái Đất (2 tiếng)."
+        "clue": "Hỗn hợp quanh Trái Đất để thở (2 tiếng)."
       },
       {
-        "answer": "THIÊN NHIÊN",
-        "keyIndex": 4,
-        "clue": "Thế giới tự nhiên quanh ta (2 tiếng)."
+        "answer": "NÚI RỪNG",
+        "keyIndex": 0,
+        "clue": "Địa hình cao và khu cây cối rậm (2 tiếng)."
       },
       {
-        "answer": "PHONG CẢNH",
-        "keyIndex": 4,
-        "clue": "Quang cảnh thiên nhiên đẹp (2 tiếng)."
-      },
-      {
-        "answer": "MARATHON",
-        "keyIndex": 7,
-        "clue": "Cự ly chạy khoảng 42 km (1 từ)."
-      },
-      {
-        "answer": "NÔNG",
-        "keyIndex": 3,
-        "clue": "Liên quan nông nghiệp (1 tiếng)."
-      },
-      {
-        "answer": "CHÚC MỪNG",
-        "keyIndex": 1,
-        "clue": "Lời tỏ niềm vui với ai đó (2 tiếng)."
-      },
-      {
-        "answer": "DIỆP",
+        "answer": "ÔNG",
         "keyIndex": 2,
-        "clue": "Lá cây (trong từ lá diệp) (1 tiếng)."
+        "clue": "Nam giới lớn tuổi; bên nội trong nhà (1 tiếng)."
+      },
+      {
+        "answer": "THIÊN VĂN",
+        "keyIndex": 4,
+        "clue": "Khoa học nghiên cứu tinh tú trên trời (2 tiếng)."
+      },
+      {
+        "answer": "NGỦ",
+        "keyIndex": 1,
+        "clue": "Trạng thái nghỉ với mắt nhắm (1 tiếng)."
+      },
+      {
+        "answer": "THỜI GIAN",
+        "keyIndex": 1,
+        "clue": "Đại lượng đo sự trôi đi của sự việc (2 tiếng)."
+      },
+      {
+        "answer": "THƯ VIỆN",
+        "keyIndex": 5,
+        "clue": "Nơi lưu trữ và cho mượn ấn phẩm (2 tiếng)."
       }
     ]
   },
@@ -7387,52 +7391,52 @@ window.CROSSWORD_PACKS = [
     "title": "Ô chữ · KIÊN GIANG",
     "blurb": "9 hàng · bộ bổ sung offline.",
     "keyword": "KIÊN GIANG",
-    "keywordClue": "Từ khóa dọc của bộ đề này (9 chữ).",
+    "keywordClue": "Tỉnh cực Tây Nam, nhiều đảo (2 tiếng).",
     "rows": [
       {
         "answer": "KIÊN GIANG",
         "keyIndex": 0,
-        "clue": "Tỉnh miền Tây Nam Bộ (2 tiếng)."
-      },
-      {
-        "answer": "KIM TỰ THÁP",
-        "keyIndex": 1,
-        "clue": "Công trình đá cổ Ai Cập (3 tiếng)."
+        "clue": "Tỉnh cực Tây Nam, nhiều đảo (2 tiếng)."
       },
       {
         "answer": "TIÊN",
-        "keyIndex": 2,
-        "clue": "Nhân vật thần thoại (1 tiếng)."
-      },
-      {
-        "answer": "SÔNG",
-        "keyIndex": 2,
-        "clue": "Dòng nước ngọt chảy ra biển (1 tiếng)."
-      },
-      {
-        "answer": "KHÔNG KHÍ",
-        "keyIndex": 4,
-        "clue": "Hỗn hợp khí quanh Trái Đất (2 tiếng)."
-      },
-      {
-        "answer": "MIỀN NAM",
         "keyIndex": 1,
-        "clue": "Phần lãnh thổ phía Nam Việt Nam (2 tiếng)."
+        "clue": "Nhân vật thần thoại bay trên mây (1 tiếng)."
       },
       {
-        "answer": "BIA",
+        "answer": "LÊN",
+        "keyIndex": 1,
+        "clue": "Di chuyển từ thấp tới cao (1 tiếng)."
+      },
+      {
+        "answer": "BẢN ĐỒ",
         "keyIndex": 2,
-        "clue": "Đồ uống có ga từ mạch nha (1 tiếng)."
+        "clue": "Tờ vẽ vị trí sông núi, đường sá (2 tiếng)."
       },
       {
-        "answer": "DANH NHÂN",
+        "answer": "BIỂN ĐÔNG",
+        "keyIndex": 7,
+        "clue": "Vùng nước mặn phía mặt trời mọc của Tổ quốc (2 tiếng)."
+      },
+      {
+        "answer": "ĐỒI",
         "keyIndex": 2,
-        "clue": "Người nổi tiếng vì công lao (2 tiếng)."
+        "clue": "Gò đất cao vừa phải (1 tiếng)."
       },
       {
-        "answer": "GỖ",
-        "keyIndex": 0,
-        "clue": "Phần thân cây dùng làm đồ (1 tiếng)."
+        "answer": "NAM CỰC",
+        "keyIndex": 1,
+        "clue": "Phía cuối Trái Đất (2 tiếng)."
+      },
+      {
+        "answer": "BÃI BIỂN",
+        "keyIndex": 6,
+        "clue": "Dải cát ven khơi để nghỉ mát (2 tiếng)."
+      },
+      {
+        "answer": "HOÀNG",
+        "keyIndex": 4,
+        "clue": "Thuộc dòng vua chúa; cũng một họ (1 tiếng)."
       }
     ]
   },
@@ -7441,12 +7445,12 @@ window.CROSSWORD_PACKS = [
     "title": "Ô chữ · ĐẠI DƯƠNG",
     "blurb": "8 hàng · bộ bổ sung offline.",
     "keyword": "ĐẠI DƯƠNG",
-    "keywordClue": "Từ khóa dọc của bộ đề này (8 chữ).",
+    "keywordClue": "Khối nước mặn mênh mông toàn cầu (2 tiếng).",
     "rows": [
       {
         "answer": "ÂN ĐỨC",
         "keyIndex": 2,
-        "clue": "Công ơn và phẩm chất tốt (2 tiếng)."
+        "clue": "Công lao và phẩm chất đáng kính (2 tiếng)."
       },
       {
         "answer": "HẠT",
@@ -7454,34 +7458,34 @@ window.CROSSWORD_PACKS = [
         "clue": "Phần nhân để gieo trồng (1 tiếng)."
       },
       {
-        "answer": "HỌC SINH",
-        "keyIndex": 4,
-        "clue": "Người đang học ở trường phổ thông (2 tiếng)."
+        "answer": "THIÊN NHIÊN",
+        "keyIndex": 7,
+        "clue": "Thế giới hoang dã ngoài trời quanh ta (2 tiếng)."
       },
       {
-        "answer": "DÂY",
+        "answer": "DO",
         "keyIndex": 0,
-        "clue": "Sợi dài dùng buộc (1 tiếng)."
+        "clue": "Nguyên nhân xuất phát từ đâu (1 tiếng)."
+      },
+      {
+        "answer": "NƯỚC",
+        "keyIndex": 1,
+        "clue": "Chất lỏng thiết yếu; cũng quốc gia (1 tiếng)."
       },
       {
         "answer": "LƯƠNG",
-        "keyIndex": 1,
-        "clue": "Tiền công nhận được (1 tiếng)."
-      },
-      {
-        "answer": "ƠN",
-        "keyIndex": 0,
-        "clue": "Công ơn (1 tiếng)."
-      },
-      {
-        "answer": "CÔNG VIÊN",
         "keyIndex": 2,
-        "clue": "Khu cây xanh công cộng trong phố (2 tiếng)."
+        "clue": "Tiền công nhận được hàng tháng (1 tiếng)."
       },
       {
-        "answer": "NĂNG LƯỢNG",
-        "keyIndex": 8,
-        "clue": "Khả năng sinh công (2 tiếng)."
+        "answer": "ÂN TÌNH",
+        "keyIndex": 1,
+        "clue": "Cảm xúc gắn bó, biết ơn lẫn nhau (2 tiếng)."
+      },
+      {
+        "answer": "NGÂN HÀ",
+        "keyIndex": 1,
+        "clue": "Hệ sao chứa hệ hành tinh của ta (2 tiếng)."
       }
     ]
   },
@@ -7490,47 +7494,47 @@ window.CROSSWORD_PACKS = [
     "title": "Ô chữ · THỜI GIAN",
     "blurb": "8 hàng · bộ bổ sung offline.",
     "keyword": "THỜI GIAN",
-    "keywordClue": "Từ khóa dọc của bộ đề này (8 chữ).",
+    "keywordClue": "Đại lượng đo sự trôi đi của sự việc (2 tiếng).",
     "rows": [
       {
-        "answer": "MẶT TRỜI",
-        "keyIndex": 3,
-        "clue": "Ngôi sao trung tâm Hệ Mặt Trời (2 tiếng)."
+        "answer": "TOÁN",
+        "keyIndex": 0,
+        "clue": "Môn học về số và phép tính (1 tiếng)."
       },
       {
         "answer": "HẸN",
         "keyIndex": 0,
-        "clue": "Ước hẹn gặp nhau (1 tiếng)."
-      },
-      {
-        "answer": "VƯỜN",
-        "keyIndex": 2,
-        "clue": "Khu đất trồng cây (1 tiếng)."
-      },
-      {
-        "answer": "HÊLI",
-        "keyIndex": 3,
-        "clue": "Khí nhẹ, phổ biến trong sao (1 tiếng)."
+        "clue": "Ước trước sẽ gặp nhau (1 tiếng)."
       },
       {
         "answer": "THỜI GIAN",
-        "keyIndex": 4,
+        "keyIndex": 2,
         "clue": "Đại lượng đo sự trôi đi của sự việc (2 tiếng)."
       },
       {
-        "answer": "HỦ TIẾU",
+        "answer": "THIÊN NHIÊN",
+        "keyIndex": 2,
+        "clue": "Thế giới hoang dã ngoài trời quanh ta (2 tiếng)."
+      },
+      {
+        "answer": "ĐỘNG VẬT",
         "keyIndex": 3,
-        "clue": "Món nước miền Nam, sợi trong (2 tiếng)."
+        "clue": "Loài sống biết đi, không phải cây cối (2 tiếng)."
       },
       {
-        "answer": "DA",
+        "answer": "GIÁO DỤC",
         "keyIndex": 1,
-        "clue": "Lớp ngoài cơ thể (1 tiếng)."
+        "clue": "Hoạt động dạy và học ở trường (2 tiếng)."
       },
       {
-        "answer": "KIÊN GIANG",
-        "keyIndex": 7,
-        "clue": "Tỉnh miền Tây Nam Bộ (2 tiếng)."
+        "answer": "NGÔI SAO",
+        "keyIndex": 5,
+        "clue": "Thiên thể tự phát sáng trên trời (2 tiếng)."
+      },
+      {
+        "answer": "CÂY XANH",
+        "keyIndex": 5,
+        "clue": "Thực vật đô thị giúp lọc không khí (2 tiếng)."
       }
     ]
   },
@@ -7539,356 +7543,351 @@ window.CROSSWORD_PACKS = [
     "title": "Ô chữ · HÀNH TINH",
     "blurb": "8 hàng · bộ bổ sung offline.",
     "keyword": "HÀNH TINH",
-    "keywordClue": "Từ khóa dọc của bộ đề này (8 chữ).",
+    "keywordClue": "Thiên thể quay quanh một ngôi sao (2 tiếng).",
     "rows": [
       {
-        "answer": "ĐỒNG HỒ",
-        "keyIndex": 4,
-        "clue": "Dụng cụ đo thời gian (2 tiếng)."
-      },
-      {
-        "answer": "GÀ",
-        "keyIndex": 1,
-        "clue": "Gia cầm nuôi lấy thịt, trứng (1 tiếng)."
-      },
-      {
-        "answer": "ĐÈN LỒNG",
-        "keyIndex": 5,
-        "clue": "Đồ trang trí ánh sáng ngày Tết Trung thu (2 tiếng)."
-      },
-      {
-        "answer": "KHÔNG KHÍ",
-        "keyIndex": 1,
-        "clue": "Hỗn hợp khí quanh Trái Đất (2 tiếng)."
-      },
-      {
-        "answer": "MARATHON",
-        "keyIndex": 4,
-        "clue": "Cự ly chạy khoảng 42 km (1 từ)."
-      },
-      {
-        "answer": "NÓI",
-        "keyIndex": 2,
-        "clue": "Phát ra lời nói (1 tiếng)."
-      },
-      {
-        "answer": "PIN",
-        "keyIndex": 2,
-        "clue": "Nguồn điện nhỏ (1 tiếng)."
-      },
-      {
-        "answer": "HẠN HÁN",
-        "keyIndex": 3,
-        "clue": "Tình trạng thiếu mưa kéo dài (2 tiếng)."
-      }
-    ]
-  },
-  {
-    "id": "bo-de-p149",
-    "title": "Ô chữ · TRƯỜNG HỌC",
-    "blurb": "9 hàng · bộ bổ sung offline.",
-    "keyword": "TRƯỜNG HỌC",
-    "keywordClue": "Từ khóa dọc của bộ đề này (9 chữ).",
-    "rows": [
-      {
-        "answer": "BẢO TÀNG",
-        "keyIndex": 3,
-        "clue": "Nơi trưng bày hiện vật lịch sử (2 tiếng)."
-      },
-      {
-        "answer": "TRỐNG",
-        "keyIndex": 1,
-        "clue": "Nhạc cụ gõ (1 tiếng)."
-      },
-      {
-        "answer": "THƯ VIỆN",
-        "keyIndex": 2,
-        "clue": "Nơi lưu trữ và cho mượn sách (2 tiếng)."
-      },
-      {
-        "answer": "TRƯỜNG HỌC",
-        "keyIndex": 3,
-        "clue": "Cơ sở giáo dục (2 tiếng)."
-      },
-      {
-        "answer": "TENNIS",
-        "keyIndex": 2,
-        "clue": "Môn vợt quốc tế (1 từ)."
-      },
-      {
-        "answer": "NÚI RỪNG",
-        "keyIndex": 6,
-        "clue": "Địa hình cao và khu cây cối rậm (2 tiếng)."
-      },
-      {
-        "answer": "THU",
-        "keyIndex": 1,
-        "clue": "Mùa thu (1 tiếng)."
-      },
-      {
-        "answer": "HỌC",
-        "keyIndex": 1,
-        "clue": "Tiếp thu kiến thức (1 tiếng)."
-      },
-      {
-        "answer": "CA",
+        "answer": "HÁT",
         "keyIndex": 0,
-        "clue": "Bài hát; cũng đơn vị đo (1 tiếng)."
-      }
-    ]
-  },
-  {
-    "id": "bo-de-p150",
-    "title": "Ô chữ · HỒ CHÍ MINH",
-    "blurb": "9 hàng · bộ bổ sung offline.",
-    "keyword": "HỒ CHÍ MINH",
-    "keywordClue": "Từ khóa dọc của bộ đề này (9 chữ).",
-    "rows": [
-      {
-        "answer": "HÀNH TINH",
-        "keyIndex": 3,
-        "clue": "Thiên thể quay quanh một ngôi sao (2 tiếng)."
+        "clue": "Phát ra lời có giai điệu (1 tiếng)."
       },
       {
-        "answer": "ĐỒNG HỒ",
-        "keyIndex": 5,
-        "clue": "Dụng cụ đo thời gian (2 tiếng)."
-      },
-      {
-        "answer": "CA",
-        "keyIndex": 0,
-        "clue": "Bài hát; cũng đơn vị đo (1 tiếng)."
-      },
-      {
-        "answer": "KHÔNG KHÍ",
-        "keyIndex": 6,
-        "clue": "Hỗn hợp khí quanh Trái Đất (2 tiếng)."
-      },
-      {
-        "answer": "LÍNH",
+        "answer": "CÀ PHÊ",
         "keyIndex": 1,
-        "clue": "Người quân nhân (1 tiếng)."
-      },
-      {
-        "answer": "KIM TỰ THÁP",
-        "keyIndex": 2,
-        "clue": "Công trình đá cổ Ai Cập (3 tiếng)."
-      },
-      {
-        "answer": "KINH",
-        "keyIndex": 1,
-        "clue": "Sách kinh điển; cũng kinh đô (1 tiếng)."
-      },
-      {
-        "answer": "MẶT TRĂNG",
-        "keyIndex": 6,
-        "clue": "Vệ tinh tự nhiên của Trái Đất (2 tiếng)."
-      },
-      {
-        "answer": "THẦY",
-        "keyIndex": 1,
-        "clue": "Người dạy học (1 tiếng)."
-      }
-    ]
-  },
-  {
-    "id": "bo-de-p151",
-    "title": "Ô chữ · KHÔNG KHÍ",
-    "blurb": "8 hàng · bộ bổ sung offline.",
-    "keyword": "KHÔNG KHÍ",
-    "keywordClue": "Từ khóa dọc của bộ đề này (8 chữ).",
-    "rows": [
-      {
-        "answer": "KẾT BẠN",
-        "keyIndex": 0,
-        "clue": "Trở thành bạn với ai đó (2 tiếng)."
-      },
-      {
-        "answer": "ÍCH",
-        "keyIndex": 2,
-        "clue": "Lợi ích mang lại (1 tiếng)."
-      },
-      {
-        "answer": "CỐ ĐÔ",
-        "keyIndex": 3,
-        "clue": "Kinh đô xưa của một quốc gia (2 tiếng)."
-      },
-      {
-        "answer": "MÁY TÍNH",
-        "keyIndex": 5,
-        "clue": "Thiết bị xử lý thông tin (2 tiếng)."
-      },
-      {
-        "answer": "GIA ĐÌNH",
-        "keyIndex": 0,
-        "clue": "Tập hợp người thân cùng sống (2 tiếng)."
-      },
-      {
-        "answer": "KHÔNG KHÍ",
-        "keyIndex": 0,
-        "clue": "Hỗn hợp khí quanh Trái Đất (2 tiếng)."
-      },
-      {
-        "answer": "NHẠC",
-        "keyIndex": 1,
-        "clue": "Âm thanh có giai điệu (1 tiếng)."
-      },
-      {
-        "answer": "LÍNH",
-        "keyIndex": 1,
-        "clue": "Người quân nhân (1 tiếng)."
-      }
-    ]
-  },
-  {
-    "id": "bo-de-p152",
-    "title": "Ô chữ · DANH NHÂN",
-    "blurb": "8 hàng · bộ bổ sung offline.",
-    "keyword": "DANH NHÂN",
-    "keywordClue": "Từ khóa dọc của bộ đề này (8 chữ).",
-    "rows": [
-      {
-        "answer": "TỰ DO",
-        "keyIndex": 2,
-        "clue": "Quyền sống không bị áp bức (2 tiếng)."
-      },
-      {
-        "answer": "CHA",
-        "keyIndex": 2,
-        "clue": "Người bố (1 tiếng)."
-      },
-      {
-        "answer": "THƯ VIỆN",
-        "keyIndex": 6,
-        "clue": "Nơi lưu trữ và cho mượn sách (2 tiếng)."
-      },
-      {
-        "answer": "THỜI GIAN",
-        "keyIndex": 1,
-        "clue": "Đại lượng đo sự trôi đi của sự việc (2 tiếng)."
-      },
-      {
-        "answer": "NÚI RỪNG",
-        "keyIndex": 5,
-        "clue": "Địa hình cao và khu cây cối rậm (2 tiếng)."
-      },
-      {
-        "answer": "HÀNH TINH",
-        "keyIndex": 7,
-        "clue": "Thiên thể quay quanh một ngôi sao (2 tiếng)."
-      },
-      {
-        "answer": "SÂN",
-        "keyIndex": 1,
-        "clue": "Khu đất trống trước nhà hoặc thi đấu (1 tiếng)."
+        "clue": "Thức uống từ hạt rang xay (2 tiếng)."
       },
       {
         "answer": "TINH VÂN",
         "keyIndex": 2,
         "clue": "Đám khí bụi phát sáng trên trời (2 tiếng)."
+      },
+      {
+        "answer": "CHỦ TỊCH",
+        "keyIndex": 1,
+        "clue": "Người đứng đầu một tổ chức (2 tiếng)."
+      },
+      {
+        "answer": "TENNIS",
+        "keyIndex": 0,
+        "clue": "Môn vợt quốc tế, sân chia hai nửa (1 từ Anh)."
+      },
+      {
+        "answer": "HÀ NỘI",
+        "keyIndex": 4,
+        "clue": "Thủ đô của Việt Nam (2 tiếng)."
+      },
+      {
+        "answer": "ƠN",
+        "keyIndex": 1,
+        "clue": "Công lao được ghi nhận (1 tiếng)."
+      },
+      {
+        "answer": "NGÂN HÀ",
+        "keyIndex": 4,
+        "clue": "Hệ sao chứa hệ hành tinh của ta (2 tiếng)."
+      }
+    ]
+  },
+  {
+    "id": "bo-de-p149",
+    "title": "Ô chữ · KIM TỰ THÁP",
+    "blurb": "9 hàng · bộ bổ sung offline.",
+    "keyword": "KIM TỰ THÁP",
+    "keywordClue": "Công trình đá cổ hình chóp ở Ai Cập (3 tiếng).",
+    "rows": [
+      {
+        "answer": "KINH",
+        "keyIndex": 0,
+        "clue": "Sách cổ thiêng; cũng chỉ đô thành (1 tiếng)."
+      },
+      {
+        "answer": "KIM",
+        "keyIndex": 1,
+        "clue": "Chất liệu bóng dùng làm trang sức; cũng mũi may (1 tiếng)."
+      },
+      {
+        "answer": "ĐÊM",
+        "keyIndex": 2,
+        "clue": "Khoảng tối sau khi mặt trời lặn (1 tiếng)."
+      },
+      {
+        "answer": "CÁT",
+        "keyIndex": 2,
+        "clue": "Hạt khoáng nhỏ ở bãi ven khơi (1 tiếng)."
+      },
+      {
+        "answer": "KIM TỰ THÁP",
+        "keyIndex": 4,
+        "clue": "Công trình đá cổ hình chóp ở Ai Cập (3 tiếng)."
+      },
+      {
+        "answer": "TỰ DO",
+        "keyIndex": 0,
+        "clue": "Quyền sống không bị áp bức (2 tiếng)."
+      },
+      {
+        "answer": "PHỐ",
+        "keyIndex": 1,
+        "clue": "Con đường trong thành thị đông đúc (1 tiếng)."
+      },
+      {
+        "answer": "BÁO CHÍ",
+        "keyIndex": 1,
+        "clue": "Ngành đưa tin in ấn và số (2 tiếng)."
+      },
+      {
+        "answer": "PHA",
+        "keyIndex": 0,
+        "clue": "Trộn lẫn các thứ vào nhau (1 tiếng)."
+      }
+    ]
+  },
+  {
+    "id": "bo-de-p150",
+    "title": "Ô chữ · KHÔNG KHÍ",
+    "blurb": "8 hàng · bộ bổ sung offline.",
+    "keyword": "KHÔNG KHÍ",
+    "keywordClue": "Hỗn hợp quanh Trái Đất để thở (2 tiếng).",
+    "rows": [
+      {
+        "answer": "KHOA HỌC",
+        "keyIndex": 0,
+        "clue": "Hệ thống tri thức nghiên cứu tự nhiên (2 tiếng)."
+      },
+      {
+        "answer": "PHA",
+        "keyIndex": 1,
+        "clue": "Trộn lẫn các thứ vào nhau (1 tiếng)."
+      },
+      {
+        "answer": "ÔNG",
+        "keyIndex": 0,
+        "clue": "Nam giới lớn tuổi; bên nội trong nhà (1 tiếng)."
+      },
+      {
+        "answer": "ĐẤT NƯỚC",
+        "keyIndex": 3,
+        "clue": "Quốc gia, non sông gấm vóc (2 tiếng)."
+      },
+      {
+        "answer": "VÀNG",
+        "keyIndex": 3,
+        "clue": "Kim loại quý ánh kim, huy chương nhất (1 tiếng)."
+      },
+      {
+        "answer": "QUỐC KỲ",
+        "keyIndex": 4,
+        "clue": "Lá cờ chính thức của một nước (2 tiếng)."
+      },
+      {
+        "answer": "BIA HƠI",
+        "keyIndex": 3,
+        "clue": "Đồ uống tươi bán theo lít vỉa hè (2 tiếng)."
+      },
+      {
+        "answer": "ÍCH",
+        "keyIndex": 0,
+        "clue": "Lợi mang lại cho ai đó (1 tiếng)."
+      }
+    ]
+  },
+  {
+    "id": "bo-de-p151",
+    "title": "Ô chữ · KIÊN GIANG",
+    "blurb": "9 hàng · bộ bổ sung offline.",
+    "keyword": "KIÊN GIANG",
+    "keywordClue": "Tỉnh cực Tây Nam, nhiều đảo (2 tiếng).",
+    "rows": [
+      {
+        "answer": "KẾT BẠN",
+        "keyIndex": 0,
+        "clue": "Trở thành người thân thiết với ai (2 tiếng)."
+      },
+      {
+        "answer": "ĐIỆN",
+        "keyIndex": 1,
+        "clue": "Năng lượng chạy thiết bị, bóng sáng (1 tiếng)."
+      },
+      {
+        "answer": "Ê ĐÊ",
+        "keyIndex": 2,
+        "clue": "Cộng đồng thiểu số ở cao nguyên phía Nam (2 tiếng)."
+      },
+      {
+        "answer": "XĂNG",
+        "keyIndex": 2,
+        "clue": "Nhiên liệu lỏng chạy xe máy, ôtô (1 tiếng)."
+      },
+      {
+        "answer": "RỪNG",
+        "keyIndex": 3,
+        "clue": "Khu đất rộng nhiều cây lớn (1 tiếng)."
+      },
+      {
+        "answer": "ĐIỆN THOẠI",
+        "keyIndex": 1,
+        "clue": "Máy liên lạc mang theo người (2 tiếng)."
+      },
+      {
+        "answer": "AN",
+        "keyIndex": 0,
+        "clue": "Trạng thái yên ổn, không loạn (1 tiếng)."
+      },
+      {
+        "answer": "KHÔNG KHÍ",
+        "keyIndex": 3,
+        "clue": "Hỗn hợp quanh Trái Đất để thở (2 tiếng)."
+      },
+      {
+        "answer": "BÓNG ĐÁ",
+        "keyIndex": 3,
+        "clue": "Môn đưa trái tròn vào lưới đối phương (2 tiếng)."
+      }
+    ]
+  },
+  {
+    "id": "bo-de-p152",
+    "title": "Ô chữ · DÒNG SÔNG",
+    "blurb": "8 hàng · bộ bổ sung offline.",
+    "keyword": "DÒNG SÔNG",
+    "keywordClue": "Luồng nước ngọt chảy dài trên đất (2 tiếng).",
+    "rows": [
+      {
+        "answer": "TỰ DO",
+        "keyIndex": 2,
+        "clue": "Quyền sống không bị áp bức (2 tiếng)."
+      },
+      {
+        "answer": "HÒA BÌNH",
+        "keyIndex": 1,
+        "clue": "Trạng thái không còn chiến tranh (2 tiếng)."
+      },
+      {
+        "answer": "CẢM ƠN",
+        "keyIndex": 4,
+        "clue": "Lời tỏ lòng tri ân (2 tiếng)."
+      },
+      {
+        "answer": "GÀ",
+        "keyIndex": 0,
+        "clue": "Gia cầm nuôi lấy thịt và trứng (1 tiếng)."
+      },
+      {
+        "answer": "SÂN",
+        "keyIndex": 0,
+        "clue": "Khu đất trống trước nhà hoặc thi đấu (1 tiếng)."
+      },
+      {
+        "answer": "NÔNG DÂN",
+        "keyIndex": 1,
+        "clue": "Người cày cấy trên đồng (2 tiếng)."
+      },
+      {
+        "answer": "NÚI RỪNG",
+        "keyIndex": 5,
+        "clue": "Địa hình cao và khu cây cối rậm (2 tiếng)."
+      },
+      {
+        "answer": "THỜI GIAN",
+        "keyIndex": 4,
+        "clue": "Đại lượng đo sự trôi đi của sự việc (2 tiếng)."
       }
     ]
   },
   {
     "id": "bo-de-p153",
-    "title": "Ô chữ · KIM TỰ THÁP",
-    "blurb": "9 hàng · bộ bổ sung offline.",
-    "keyword": "KIM TỰ THÁP",
-    "keywordClue": "Từ khóa dọc của bộ đề này (9 chữ).",
+    "title": "Ô chữ · MARATHON",
+    "blurb": "8 hàng · bộ bổ sung offline.",
+    "keyword": "MARATHON",
+    "keywordClue": "Cự ly chạy đường dài khoảng 42 km (1 từ Anh).",
     "rows": [
       {
-        "answer": "KIÊN GIANG",
+        "answer": "MÙA",
         "keyIndex": 0,
-        "clue": "Tỉnh miền Tây Nam Bộ (2 tiếng)."
+        "clue": "Khoảng thời gian trong năm theo khí hậu (1 tiếng)."
       },
       {
-        "answer": "NÚI RỪNG",
+        "answer": "HỌA",
         "keyIndex": 2,
-        "clue": "Địa hình cao và khu cây cối rậm (2 tiếng)."
+        "clue": "Nghệ thuật dùng cọ và màu (1 tiếng)."
       },
       {
-        "answer": "NAM",
-        "keyIndex": 2,
-        "clue": "Phương hướng đối diện Bắc (1 tiếng)."
-      },
-      {
-        "answer": "ÍT",
-        "keyIndex": 1,
-        "clue": "Số lượng nhỏ (1 tiếng)."
-      },
-      {
-        "answer": "TỰ DO",
-        "keyIndex": 1,
-        "clue": "Quyền sống không bị áp bức (2 tiếng)."
-      },
-      {
-        "answer": "THỂ THAO",
-        "keyIndex": 0,
-        "clue": "Hoạt động rèn luyện thể chất (2 tiếng)."
-      },
-      {
-        "answer": "ĐỒNG HỒ",
+        "answer": "MẶT TRĂNG",
         "keyIndex": 4,
-        "clue": "Dụng cụ đo thời gian (2 tiếng)."
+        "clue": "Vệ tinh tự nhiên của địa cầu (2 tiếng)."
       },
       {
-        "answer": "BÁO CHÍ",
-        "keyIndex": 1,
-        "clue": "Ngành truyền thông in và số (2 tiếng)."
+        "answer": "VUA",
+        "keyIndex": 2,
+        "clue": "Người đứng đầu một triều đại (1 tiếng)."
       },
       {
-        "answer": "PHONG CẢNH",
+        "answer": "BÀI HÁT",
+        "keyIndex": 5,
+        "clue": "Tác phẩm thanh nhạc có lời (2 tiếng)."
+      },
+      {
+        "answer": "HẸN",
         "keyIndex": 0,
-        "clue": "Quang cảnh thiên nhiên đẹp (2 tiếng)."
+        "clue": "Ước trước sẽ gặp nhau (1 tiếng)."
+      },
+      {
+        "answer": "AO",
+        "keyIndex": 1,
+        "clue": "Hố nước nhỏ để nuôi cá (1 tiếng)."
+      },
+      {
+        "answer": "MIỀN",
+        "keyIndex": 3,
+        "clue": "Vùng địa lý lớn trên bản đồ (1 tiếng)."
       }
     ]
   },
   {
     "id": "bo-de-p154",
-    "title": "Ô chữ · RẠN SAN HÔ",
+    "title": "Ô chữ · SEA GAMES",
     "blurb": "8 hàng · bộ bổ sung offline.",
-    "keyword": "RẠN SAN HÔ",
-    "keywordClue": "Từ khóa dọc của bộ đề này (8 chữ).",
+    "keyword": "SEA GAMES",
+    "keywordClue": "Đại hội thể thao khu vực Đông Nam Á (2 từ Anh).",
     "rows": [
       {
-        "answer": "RA",
-        "keyIndex": 0,
-        "clue": "Đi ra ngoài (1 tiếng)."
-      },
-      {
-        "answer": "ĐẠI DƯƠNG",
-        "keyIndex": 1,
-        "clue": "Khối nước mặn rất rộng lớn (2 tiếng)."
-      },
-      {
-        "answer": "BÓNG RỔ",
-        "keyIndex": 2,
-        "clue": "Môn ném bóng vào rổ (2 tiếng)."
-      },
-      {
-        "answer": "DÒNG SÔNG",
-        "keyIndex": 4,
-        "clue": "Luồng nước chảy dài trên đất (2 tiếng)."
-      },
-      {
-        "answer": "BIA",
-        "keyIndex": 2,
-        "clue": "Đồ uống có ga từ mạch nha (1 tiếng)."
-      },
-      {
-        "answer": "TIẾNG",
+        "answer": "CỬA SỔ",
         "keyIndex": 3,
-        "clue": "Ngôn ngữ; âm thanh (1 tiếng)."
+        "clue": "Ô tường để ánh sáng vào nhà (2 tiếng)."
       },
       {
-        "answer": "ÁNH",
-        "keyIndex": 2,
-        "clue": "Ánh sáng (1 tiếng)."
-      },
-      {
-        "answer": "SÔNG",
+        "answer": "XE",
         "keyIndex": 1,
-        "clue": "Dòng nước ngọt chảy ra biển (1 tiếng)."
+        "clue": "Phương tiện giao thông có bánh (1 tiếng)."
+      },
+      {
+        "answer": "BAO BÌ",
+        "keyIndex": 1,
+        "clue": "Vật đóng gói hàng, dễ thành rác (2 tiếng)."
+      },
+      {
+        "answer": "TRĂNG",
+        "keyIndex": 4,
+        "clue": "Vệ tinh đêm của địa cầu (1 tiếng)."
+      },
+      {
+        "answer": "SEA GAMES",
+        "keyIndex": 2,
+        "clue": "Đại hội thể thao khu vực Đông Nam Á (2 từ Anh)."
+      },
+      {
+        "answer": "MÙA XUÂN",
+        "keyIndex": 0,
+        "clue": "Khoảng đầu năm, hoa nở rộ (2 tiếng)."
+      },
+      {
+        "answer": "TENNIS",
+        "keyIndex": 1,
+        "clue": "Môn vợt quốc tế, sân chia hai nửa (1 từ Anh)."
+      },
+      {
+        "answer": "SÚT",
+        "keyIndex": 0,
+        "clue": "Đá trái tròn bằng chân (1 tiếng)."
       }
     ]
   },
@@ -7897,7 +7896,7 @@ window.CROSSWORD_PACKS = [
     "title": "Ô chữ · CHÚC MỪNG",
     "blurb": "8 hàng · bộ bổ sung offline.",
     "keyword": "CHÚC MỪNG",
-    "keywordClue": "Từ khóa dọc của bộ đề này (8 chữ).",
+    "keywordClue": "Lời tỏ niềm vui với ai đó (2 tiếng).",
     "rows": [
       {
         "answer": "CHÚC MỪNG",
@@ -7905,147 +7904,142 @@ window.CROSSWORD_PACKS = [
         "clue": "Lời tỏ niềm vui với ai đó (2 tiếng)."
       },
       {
-        "answer": "VĂN HÓA",
-        "keyIndex": 3,
-        "clue": "Toàn bộ giá trị tinh thần của cộng đồng (2 tiếng)."
-      },
-      {
-        "answer": "SÚT",
-        "keyIndex": 1,
-        "clue": "Đá bóng bằng chân (1 tiếng)."
-      },
-      {
-        "answer": "CỎ",
-        "keyIndex": 0,
-        "clue": "Thực vật thân thảo thấp (1 tiếng)."
-      },
-      {
-        "answer": "MẶT TRỜI",
-        "keyIndex": 0,
-        "clue": "Ngôi sao trung tâm Hệ Mặt Trời (2 tiếng)."
+        "answer": "THIÊN NHIÊN",
+        "keyIndex": 6,
+        "clue": "Thế giới hoang dã ngoài trời quanh ta (2 tiếng)."
       },
       {
         "answer": "NÚI RỪNG",
-        "keyIndex": 4,
+        "keyIndex": 1,
         "clue": "Địa hình cao và khu cây cối rậm (2 tiếng)."
       },
       {
-        "answer": "LAN",
-        "keyIndex": 2,
-        "clue": "Loài hoa lan (1 tiếng)."
+        "answer": "NAM CỰC",
+        "keyIndex": 3,
+        "clue": "Phía cuối Trái Đất (2 tiếng)."
       },
       {
-        "answer": "CÔNG NGHỆ",
-        "keyIndex": 3,
-        "clue": "Ứng dụng khoa học vào đời sống (2 tiếng)."
+        "answer": "MIỀN",
+        "keyIndex": 0,
+        "clue": "Vùng địa lý lớn trên bản đồ (1 tiếng)."
+      },
+      {
+        "answer": "RỪNG",
+        "keyIndex": 1,
+        "clue": "Khu đất rộng nhiều cây lớn (1 tiếng)."
+      },
+      {
+        "answer": "DÒNG SÔNG",
+        "keyIndex": 6,
+        "clue": "Luồng nước ngọt chảy dài trên đất (2 tiếng)."
+      },
+      {
+        "answer": "BẢO TÀNG",
+        "keyIndex": 6,
+        "clue": "Nơi trưng bày hiện vật quá khứ (2 tiếng)."
       }
     ]
   },
   {
     "id": "bo-de-p156",
-    "title": "Ô chữ · THỜI GIAN",
-    "blurb": "8 hàng · bộ bổ sung offline.",
-    "keyword": "THỜI GIAN",
-    "keywordClue": "Từ khóa dọc của bộ đề này (8 chữ).",
+    "title": "Ô chữ · TRƯỜNG HỌC",
+    "blurb": "9 hàng · bộ bổ sung offline.",
+    "keyword": "TRƯỜNG HỌC",
+    "keywordClue": "Cơ sở giáo dục phổ thông (2 tiếng).",
     "rows": [
       {
-        "answer": "THƠ",
+        "answer": "HẾT LÒNG",
+        "keyIndex": 2,
+        "clue": "Dốc toàn bộ tâm sức cho việc (2 tiếng)."
+      },
+      {
+        "answer": "RỪNG",
         "keyIndex": 0,
-        "clue": "Thể loại văn vần (1 tiếng)."
+        "clue": "Khu đất rộng nhiều cây lớn (1 tiếng)."
       },
       {
-        "answer": "CHỦ TỊCH",
-        "keyIndex": 6,
-        "clue": "Người đứng đầu một tổ chức (2 tiếng)."
-      },
-      {
-        "answer": "THỜI GIAN",
+        "answer": "TRƯỜNG HỌC",
         "keyIndex": 2,
-        "clue": "Đại lượng đo sự trôi đi của sự việc (2 tiếng)."
+        "clue": "Cơ sở giáo dục phổ thông (2 tiếng)."
       },
       {
-        "answer": "BÃI BIỂN",
+        "answer": "VƯỜN",
         "keyIndex": 2,
-        "clue": "Dải cát ven biển để nghỉ mát (2 tiếng)."
+        "clue": "Khu đất trồng cây, hoa quả (1 tiếng)."
       },
       {
-        "answer": "CUỘC SỐNG",
-        "keyIndex": 7,
-        "clue": "Đời sống hàng ngày của con người (2 tiếng)."
-      },
-      {
-        "answer": "ĐIỆN THOẠI",
-        "keyIndex": 8,
-        "clue": "Thiết bị liên lạc di động (2 tiếng)."
-      },
-      {
-        "answer": "BAN",
-        "keyIndex": 1,
-        "clue": "Nhóm người cùng nhiệm vụ (1 tiếng)."
-      },
-      {
-        "answer": "PENALTY",
+        "answer": "BẢN ĐỒ",
         "keyIndex": 2,
-        "clue": "Quả phạt đền 11 m (1 từ)."
+        "clue": "Tờ vẽ vị trí sông núi, đường sá (2 tiếng)."
+      },
+      {
+        "answer": "LÀNG",
+        "keyIndex": 3,
+        "clue": "Đơn vị cư trú nông thôn (1 tiếng)."
+      },
+      {
+        "answer": "TINH VÂN",
+        "keyIndex": 3,
+        "clue": "Đám khí bụi phát sáng trên trời (2 tiếng)."
+      },
+      {
+        "answer": "NGỌC",
+        "keyIndex": 2,
+        "clue": "Đá quý bóng, thường lục hoặc trắng (1 tiếng)."
+      },
+      {
+        "answer": "CỬA SỔ",
+        "keyIndex": 0,
+        "clue": "Ô tường để ánh sáng vào nhà (2 tiếng)."
       }
     ]
   },
   {
     "id": "bo-de-p157",
-    "title": "Ô chữ · THIÊN NHIÊN",
-    "blurb": "10 hàng · bộ bổ sung offline.",
-    "keyword": "THIÊN NHIÊN",
-    "keywordClue": "Từ khóa dọc của bộ đề này (10 chữ).",
+    "title": "Ô chữ · THIÊN VĂN",
+    "blurb": "8 hàng · bộ bổ sung offline.",
+    "keyword": "THIÊN VĂN",
+    "keywordClue": "Khoa học nghiên cứu tinh tú trên trời (2 tiếng).",
     "rows": [
       {
         "answer": "BẢO TÀNG",
         "keyIndex": 3,
-        "clue": "Nơi trưng bày hiện vật lịch sử (2 tiếng)."
+        "clue": "Nơi trưng bày hiện vật quá khứ (2 tiếng)."
       },
       {
-        "answer": "HỒ",
-        "keyIndex": 0,
-        "clue": "Ao nước lớn tự nhiên hoặc nhân tạo (1 tiếng)."
+        "answer": "HẠN HÁN",
+        "keyIndex": 3,
+        "clue": "Tình trạng thiếu mưa kéo dài (2 tiếng)."
       },
       {
-        "answer": "NÓI",
+        "answer": "ĐẠI",
         "keyIndex": 2,
-        "clue": "Phát ra lời nói (1 tiếng)."
+        "clue": "Tính từ chỉ quy mô lớn, to (1 tiếng)."
       },
       {
-        "answer": "NÊN",
+        "answer": "Ê ĐÊ",
+        "keyIndex": 0,
+        "clue": "Cộng đồng thiểu số ở cao nguyên phía Nam (2 tiếng)."
+      },
+      {
+        "answer": "VÀNG",
+        "keyIndex": 2,
+        "clue": "Kim loại quý ánh kim, huy chương nhất (1 tiếng)."
+      },
+      {
+        "answer": "VĂN HỌC",
+        "keyIndex": 0,
+        "clue": "Nghệ thuật sáng tác bằng ngôn từ (2 tiếng)."
+      },
+      {
+        "answer": "VĂN",
         "keyIndex": 1,
-        "clue": "Nên làm (1 tiếng)."
+        "clue": "Lĩnh vực chữ nghĩa, đối lập với võ (1 tiếng)."
       },
       {
-        "answer": "TENNIS",
-        "keyIndex": 3,
-        "clue": "Môn vợt quốc tế (1 từ)."
-      },
-      {
-        "answer": "AN",
-        "keyIndex": 1,
-        "clue": "Yên ổn (1 tiếng)."
-      },
-      {
-        "answer": "CHIẾN DỊCH",
-        "keyIndex": 8,
-        "clue": "Cuộc hành quân lớn có mục tiêu (2 tiếng)."
-      },
-      {
-        "answer": "THƯ VIỆN",
-        "keyIndex": 4,
-        "clue": "Nơi lưu trữ và cho mượn sách (2 tiếng)."
-      },
-      {
-        "answer": "THIÊN VĂN",
-        "keyIndex": 3,
-        "clue": "Khoa học nghiên cứu thiên thể (2 tiếng)."
-      },
-      {
-        "answer": "MIỀN NAM",
-        "keyIndex": 4,
-        "clue": "Phần lãnh thổ phía Nam Việt Nam (2 tiếng)."
+        "answer": "HÌNH",
+        "keyIndex": 2,
+        "clue": "Dạng bề ngoài của một vật (1 tiếng)."
       }
     ]
   },
@@ -8054,7 +8048,7 @@ window.CROSSWORD_PACKS = [
     "title": "Ô chữ · CÔNG NGHỆ",
     "blurb": "8 hàng · bộ bổ sung offline.",
     "keyword": "CÔNG NGHỆ",
-    "keywordClue": "Từ khóa dọc của bộ đề này (8 chữ).",
+    "keywordClue": "Ứng dụng khoa học vào đời sống (2 tiếng).",
     "rows": [
       {
         "answer": "CỬA SỔ",
@@ -8067,24 +8061,97 @@ window.CROSSWORD_PACKS = [
         "clue": "Dòng nước ngọt chảy ra biển (1 tiếng)."
       },
       {
-        "answer": "THIÊN NHIÊN",
-        "keyIndex": 9,
-        "clue": "Thế giới tự nhiên quanh ta (2 tiếng)."
-      },
-      {
-        "answer": "NGƯỜI",
-        "keyIndex": 1,
-        "clue": "Sinh vật loài người (1 tiếng)."
-      },
-      {
-        "answer": "ĐỒNG BẰNG",
+        "answer": "BÀN TAY",
         "keyIndex": 2,
-        "clue": "Vùng đất bằng phẳng, màu mỡ (2 tiếng)."
+        "clue": "Phần cuối chi trên, năm ngón (2 tiếng)."
       },
       {
-        "answer": "CỘNG",
+        "answer": "TRƯỜNG HỌC",
+        "keyIndex": 5,
+        "clue": "Cơ sở giáo dục phổ thông (2 tiếng)."
+      },
+      {
+        "answer": "CHIẾN DỊCH",
+        "keyIndex": 4,
+        "clue": "Cuộc hành quân lớn có mục tiêu (2 tiếng)."
+      },
+      {
+        "answer": "NGÃ",
+        "keyIndex": 1,
+        "clue": "Té xuống vì mất thăng bằng (1 tiếng)."
+      },
+      {
+        "answer": "BÀI HÁT",
         "keyIndex": 3,
-        "clue": "Phép tính thêm vào (1 tiếng)."
+        "clue": "Tác phẩm thanh nhạc có lời (2 tiếng)."
+      },
+      {
+        "answer": "HỆ SINH THÁI",
+        "keyIndex": 1,
+        "clue": "Cộng đồng loài sống và môi trường tương tác (3 tiếng)."
+      }
+    ]
+  },
+  {
+    "id": "bo-de-p159",
+    "title": "Ô chữ · DÒNG SÔNG",
+    "blurb": "8 hàng · bộ bổ sung offline.",
+    "keyword": "DÒNG SÔNG",
+    "keywordClue": "Luồng nước ngọt chảy dài trên đất (2 tiếng).",
+    "rows": [
+      {
+        "answer": "GIÁO DỤC",
+        "keyIndex": 4,
+        "clue": "Hoạt động dạy và học ở trường (2 tiếng)."
+      },
+      {
+        "answer": "DÒNG SÔNG",
+        "keyIndex": 1,
+        "clue": "Luồng nước ngọt chảy dài trên đất (2 tiếng)."
+      },
+      {
+        "answer": "NGÂN HÀ",
+        "keyIndex": 0,
+        "clue": "Hệ sao chứa hệ hành tinh của ta (2 tiếng)."
+      },
+      {
+        "answer": "GIẢI PHÓNG",
+        "keyIndex": 8,
+        "clue": "Hành động đưa vùng đất thoát chiếm đóng (2 tiếng)."
+      },
+      {
+        "answer": "RẠN SAN HÔ",
+        "keyIndex": 3,
+        "clue": "Hệ sinh thái dưới khơi dễ tổn thương (3 tiếng)."
+      },
+      {
+        "answer": "SÔNG",
+        "keyIndex": 1,
+        "clue": "Dòng nước ngọt chảy ra biển (1 tiếng)."
+      },
+      {
+        "answer": "ĐÀ NẴNG",
+        "keyIndex": 4,
+        "clue": "Thành phố ven khơi miền Trung (2 tiếng)."
+      },
+      {
+        "answer": "NÔNG",
+        "keyIndex": 3,
+        "clue": "Thuộc về nghề làm ruộng (1 tiếng)."
+      }
+    ]
+  },
+  {
+    "id": "bo-de-p160",
+    "title": "Ô chữ · THIÊN NHIÊN",
+    "blurb": "10 hàng · bộ bổ sung offline.",
+    "keyword": "THIÊN NHIÊN",
+    "keywordClue": "Thế giới hoang dã ngoài trời quanh ta (2 tiếng).",
+    "rows": [
+      {
+        "answer": "BÀN TAY",
+        "keyIndex": 3,
+        "clue": "Phần cuối chi trên, năm ngón (2 tiếng)."
       },
       {
         "answer": "TINH VÂN",
@@ -8092,107 +8159,44 @@ window.CROSSWORD_PACKS = [
         "clue": "Đám khí bụi phát sáng trên trời (2 tiếng)."
       },
       {
-        "answer": "ĐIỆN",
-        "keyIndex": 2,
-        "clue": "Năng lượng dùng cho thiết bị (1 tiếng)."
-      }
-    ]
-  },
-  {
-    "id": "bo-de-p159",
-    "title": "Ô chữ · DANH NHÂN",
-    "blurb": "8 hàng · bộ bổ sung offline.",
-    "keyword": "DANH NHÂN",
-    "keywordClue": "Từ khóa dọc của bộ đề này (8 chữ).",
-    "rows": [
-      {
-        "answer": "GIÁO DỤC",
+        "answer": "HÀ NỘI",
         "keyIndex": 4,
-        "clue": "Hoạt động dạy và học (2 tiếng)."
+        "clue": "Thủ đô của Việt Nam (2 tiếng)."
       },
       {
-        "answer": "MAO",
-        "keyIndex": 1,
-        "clue": "Lông nhỏ (1 tiếng)."
+        "answer": "THIÊN NHIÊN",
+        "keyIndex": 8,
+        "clue": "Thế giới hoang dã ngoài trời quanh ta (2 tiếng)."
       },
       {
-        "answer": "ĐẠI DƯƠNG",
-        "keyIndex": 6,
-        "clue": "Khối nước mặn rất rộng lớn (2 tiếng)."
-      },
-      {
-        "answer": "THỊ",
-        "keyIndex": 1,
-        "clue": "Thị xã; cũng thị giác (1 tiếng)."
-      },
-      {
-        "answer": "NƠI",
-        "keyIndex": 0,
-        "clue": "Chỗ, địa điểm (1 tiếng)."
-      },
-      {
-        "answer": "BINH",
-        "keyIndex": 3,
-        "clue": "Người lính (1 tiếng)."
-      },
-      {
-        "answer": "HẢI QUÂN",
+        "answer": "MÁY TÍNH",
         "keyIndex": 5,
-        "clue": "Lực lượng quân sự trên biển (2 tiếng)."
+        "clue": "Thiết bị xử lý thông tin số (2 tiếng)."
       },
       {
-        "answer": "HỒNG",
-        "keyIndex": 2,
-        "clue": "Màu đỏ nhạt; cũng tên quả (1 tiếng)."
-      }
-    ]
-  },
-  {
-    "id": "bo-de-p160",
-    "title": "Ô chữ · SEA GAMES",
-    "blurb": "8 hàng · bộ bổ sung offline.",
-    "keyword": "SEA GAMES",
-    "keywordClue": "Từ khóa dọc của bộ đề này (8 chữ).",
-    "rows": [
-      {
-        "answer": "SEA GAMES",
-        "keyIndex": 0,
-        "clue": "Đại hội thể thao Đông Nam Á (2 từ)."
-      },
-      {
-        "answer": "XE",
-        "keyIndex": 1,
-        "clue": "Phương tiện giao thông có bánh (1 tiếng)."
-      },
-      {
-        "answer": "BÀN TAY",
+        "answer": "THIÊN VĂN",
         "keyIndex": 4,
-        "clue": "Phần cuối chi trên của người (2 tiếng)."
+        "clue": "Khoa học nghiên cứu tinh tú trên trời (2 tiếng)."
       },
       {
-        "answer": "NGỦ",
-        "keyIndex": 1,
-        "clue": "Trạng thái nghỉ ban đêm (1 tiếng)."
-      },
-      {
-        "answer": "LA",
-        "keyIndex": 1,
-        "clue": "Ghi nốt nhạc; cũng kêu la (1 tiếng)."
-      },
-      {
-        "answer": "PHIM",
-        "keyIndex": 3,
-        "clue": "Tác phẩm điện ảnh (1 tiếng)."
-      },
-      {
-        "answer": "XE ĐẠP",
-        "keyIndex": 1,
-        "clue": "Phương tiện hai bánh đạp chân (2 tiếng)."
-      },
-      {
-        "answer": "SẠCH SẼ",
+        "answer": "HỒI KÝ",
         "keyIndex": 0,
-        "clue": "Không bẩn, gọn gàng (2 tiếng)."
+        "clue": "Tác phẩm kể lại đời mình (2 tiếng)."
+      },
+      {
+        "answer": "KIM",
+        "keyIndex": 1,
+        "clue": "Chất liệu bóng dùng làm trang sức; cũng mũi may (1 tiếng)."
+      },
+      {
+        "answer": "CÔNG VIÊN",
+        "keyIndex": 6,
+        "clue": "Khu trồng cây chung cho mọi người trong phố (2 tiếng)."
+      },
+      {
+        "answer": "CUỘC SỐNG",
+        "keyIndex": 6,
+        "clue": "Đời thường hàng ngày của con người (2 tiếng)."
       }
     ]
   },
@@ -8201,47 +8205,47 @@ window.CROSSWORD_PACKS = [
     "title": "Ô chữ · BIỂN ĐÔNG",
     "blurb": "8 hàng · bộ bổ sung offline.",
     "keyword": "BIỂN ĐÔNG",
-    "keywordClue": "Từ khóa dọc của bộ đề này (8 chữ).",
+    "keywordClue": "Vùng nước mặn phía mặt trời mọc của Tổ quốc (2 tiếng).",
     "rows": [
       {
-        "answer": "KẾT BẠN",
-        "keyIndex": 3,
-        "clue": "Trở thành bạn với ai đó (2 tiếng)."
+        "answer": "BÀ",
+        "keyIndex": 0,
+        "clue": "Người phụ nữ đã lớn tuổi (1 tiếng)."
       },
       {
-        "answer": "TINH VÂN",
+        "answer": "ĐI BỘ",
         "keyIndex": 1,
-        "clue": "Đám khí bụi phát sáng trên trời (2 tiếng)."
+        "clue": "Chu du chỉ bằng đôi chân (2 tiếng)."
       },
       {
-        "answer": "THỂ THAO",
+        "answer": "BIỂN ĐÔNG",
         "keyIndex": 2,
-        "clue": "Hoạt động rèn luyện thể chất (2 tiếng)."
+        "clue": "Vùng nước mặn phía mặt trời mọc của Tổ quốc (2 tiếng)."
       },
       {
         "answer": "NÊN",
         "keyIndex": 0,
-        "clue": "Nên làm (1 tiếng)."
+        "clue": "Điều đáng được thực hiện (1 tiếng)."
       },
       {
-        "answer": "ĐÁ",
+        "answer": "ĐỘNG VẬT",
         "keyIndex": 0,
-        "clue": "Khoáng vật rắn (1 tiếng)."
+        "clue": "Loài sống biết đi, không phải cây cối (2 tiếng)."
       },
       {
-        "answer": "NGÔI SAO",
-        "keyIndex": 2,
-        "clue": "Thiên thể tự phát sáng (2 tiếng)."
+        "answer": "NÔNG",
+        "keyIndex": 1,
+        "clue": "Thuộc về nghề làm ruộng (1 tiếng)."
       },
       {
-        "answer": "ĐỒNG BẰNG",
-        "keyIndex": 6,
-        "clue": "Vùng đất bằng phẳng, màu mỡ (2 tiếng)."
+        "answer": "TRỐNG",
+        "keyIndex": 3,
+        "clue": "Nhạc cụ gõ, mặt da căng (1 tiếng)."
       },
       {
-        "answer": "GẤU",
-        "keyIndex": 0,
-        "clue": "Động vật lớn, có lông dày (1 tiếng)."
+        "answer": "DÒNG SÔNG",
+        "keyIndex": 3,
+        "clue": "Luồng nước ngọt chảy dài trên đất (2 tiếng)."
       }
     ]
   },
@@ -8250,7 +8254,7 @@ window.CROSSWORD_PACKS = [
     "title": "Ô chữ · CÔNG NGHỆ",
     "blurb": "8 hàng · bộ bổ sung offline.",
     "keyword": "CÔNG NGHỆ",
-    "keywordClue": "Từ khóa dọc của bộ đề này (8 chữ).",
+    "keywordClue": "Ứng dụng khoa học vào đời sống (2 tiếng).",
     "rows": [
       {
         "answer": "CHÚC MỪNG",
@@ -8260,248 +8264,238 @@ window.CROSSWORD_PACKS = [
       {
         "answer": "BIỂN ĐÔNG",
         "keyIndex": 5,
-        "clue": "Vùng biển phía Đông Việt Nam (2 tiếng)."
+        "clue": "Vùng nước mặn phía mặt trời mọc của Tổ quốc (2 tiếng)."
       },
       {
-        "answer": "ÂN ĐỨC",
-        "keyIndex": 1,
-        "clue": "Công ơn và phẩm chất tốt (2 tiếng)."
-      },
-      {
-        "answer": "SƯƠNG",
-        "keyIndex": 4,
-        "clue": "Hạt nước nhỏ đọng ban sớm (1 tiếng)."
-      },
-      {
-        "answer": "MARATHON",
-        "keyIndex": 7,
-        "clue": "Cự ly chạy khoảng 42 km (1 từ)."
-      },
-      {
-        "answer": "ĐỒNG HỒ",
-        "keyIndex": 3,
-        "clue": "Dụng cụ đo thời gian (2 tiếng)."
-      },
-      {
-        "answer": "ÍCH",
+        "answer": "LÀNG",
         "keyIndex": 2,
-        "clue": "Lợi ích mang lại (1 tiếng)."
+        "clue": "Đơn vị cư trú nông thôn (1 tiếng)."
+      },
+      {
+        "answer": "HOÀNG",
+        "keyIndex": 4,
+        "clue": "Thuộc dòng vua chúa; cũng một họ (1 tiếng)."
+      },
+      {
+        "answer": "ĐÈN LỒNG",
+        "keyIndex": 2,
+        "clue": "Đồ trang trí sáng ngày rằm tháng 8 (2 tiếng)."
+      },
+      {
+        "answer": "TRƯỜNG",
+        "keyIndex": 5,
+        "clue": "Nơi dạy và học tập trung (1 tiếng)."
+      },
+      {
+        "answer": "CÂY XANH",
+        "keyIndex": 6,
+        "clue": "Thực vật đô thị giúp lọc không khí (2 tiếng)."
       },
       {
         "answer": "DIỆP",
         "keyIndex": 2,
-        "clue": "Lá cây (trong từ lá diệp) (1 tiếng)."
+        "clue": "Lá non, cũng tên trong thực vật học (1 tiếng)."
       }
     ]
   },
   {
     "id": "bo-de-p163",
-    "title": "Ô chữ · THIÊN NHIÊN",
-    "blurb": "10 hàng · bộ bổ sung offline.",
-    "keyword": "THIÊN NHIÊN",
-    "keywordClue": "Từ khóa dọc của bộ đề này (10 chữ).",
+    "title": "Ô chữ · THIÊN VĂN",
+    "blurb": "8 hàng · bộ bổ sung offline.",
+    "keyword": "THIÊN VĂN",
+    "keywordClue": "Khoa học nghiên cứu tinh tú trên trời (2 tiếng).",
     "rows": [
       {
-        "answer": "TỐT",
+        "answer": "ĐẤT NƯỚC",
         "keyIndex": 2,
-        "clue": "Hay, tốt lành (1 tiếng)."
+        "clue": "Quốc gia, non sông gấm vóc (2 tiếng)."
       },
       {
-        "answer": "PHỞ",
+        "answer": "PHÁP",
         "keyIndex": 1,
-        "clue": "Món bánh đa + nước dùng thịt (1 tiếng)."
+        "clue": "Quốc gia châu Âu; cũng hệ luật (1 tiếng)."
       },
       {
-        "answer": "MẶT TRỜI",
-        "keyIndex": 6,
-        "clue": "Ngôi sao trung tâm Hệ Mặt Trời (2 tiếng)."
+        "answer": "KIÊN GIANG",
+        "keyIndex": 5,
+        "clue": "Tỉnh cực Tây Nam, nhiều đảo (2 tiếng)."
       },
       {
-        "answer": "LÊ",
+        "answer": "ĐÊM",
         "keyIndex": 1,
-        "clue": "Loại quả lê (1 tiếng)."
+        "clue": "Khoảng tối sau khi mặt trời lặn (1 tiếng)."
       },
       {
-        "answer": "ĐÀN",
-        "keyIndex": 2,
-        "clue": "Nhạc cụ có dây (1 tiếng)."
+        "answer": "NẾN",
+        "keyIndex": 0,
+        "clue": "Que sáp cháy cho ánh sáng (1 tiếng)."
       },
       {
-        "answer": "NGÂN HÀ",
-        "keyIndex": 3,
-        "clue": "Hệ sao chứa Hệ Mặt Trời (2 tiếng)."
+        "answer": "VÕ",
+        "keyIndex": 0,
+        "clue": "Nghệ thuật chiến đấu tay chân (1 tiếng)."
       },
       {
-        "answer": "SÁCH",
-        "keyIndex": 3,
-        "clue": "Tập giấy in chữ để đọc (1 tiếng)."
-      },
-      {
-        "answer": "MIỀN NAM",
+        "answer": "XĂNG",
         "keyIndex": 1,
-        "clue": "Phần lãnh thổ phía Nam Việt Nam (2 tiếng)."
-      },
-      {
-        "answer": "CÔNG VIÊN",
-        "keyIndex": 6,
-        "clue": "Khu cây xanh công cộng trong phố (2 tiếng)."
+        "clue": "Nhiên liệu lỏng chạy xe máy, ôtô (1 tiếng)."
       },
       {
         "answer": "ẢNH",
         "keyIndex": 1,
-        "clue": "Bức hình chụp (1 tiếng)."
+        "clue": "Bức hình ghi lại khoảnh khắc (1 tiếng)."
       }
     ]
   },
   {
     "id": "bo-de-p164",
-    "title": "Ô chữ · THIÊN VĂN",
+    "title": "Ô chữ · THỜI GIAN",
     "blurb": "8 hàng · bộ bổ sung offline.",
-    "keyword": "THIÊN VĂN",
-    "keywordClue": "Từ khóa dọc của bộ đề này (8 chữ).",
+    "keyword": "THỜI GIAN",
+    "keywordClue": "Đại lượng đo sự trôi đi của sự việc (2 tiếng).",
     "rows": [
       {
-        "answer": "BÚT",
+        "answer": "NÉT",
         "keyIndex": 2,
-        "clue": "Dụng cụ viết (1 tiếng)."
+        "clue": "Đường kẻ khi viết hoặc vẽ (1 tiếng)."
       },
       {
-        "answer": "PHIM",
-        "keyIndex": 1,
-        "clue": "Tác phẩm điện ảnh (1 tiếng)."
+        "answer": "HỒ",
+        "keyIndex": 0,
+        "clue": "Ao nước lớn tự nhiên hoặc nhân tạo (1 tiếng)."
       },
       {
-        "answer": "TIÊN",
-        "keyIndex": 1,
-        "clue": "Nhân vật thần thoại (1 tiếng)."
+        "answer": "THỜI GIAN",
+        "keyIndex": 2,
+        "clue": "Đại lượng đo sự trôi đi của sự việc (2 tiếng)."
       },
       {
-        "answer": "THIÊN NHIÊN",
+        "answer": "HỦ TIẾU",
         "keyIndex": 3,
-        "clue": "Thế giới tự nhiên quanh ta (2 tiếng)."
+        "clue": "Món nước miền Nam, sợi trong (2 tiếng)."
       },
       {
-        "answer": "ĐÀ NẴNG",
+        "answer": "CUỘC SỐNG",
+        "keyIndex": 7,
+        "clue": "Đời thường hàng ngày của con người (2 tiếng)."
+      },
+      {
+        "answer": "ĐẠI",
         "keyIndex": 2,
-        "clue": "Thành phố ven biển miền Trung (2 tiếng)."
+        "clue": "Tính từ chỉ quy mô lớn, to (1 tiếng)."
       },
       {
-        "answer": "VĂN HÓA",
-        "keyIndex": 0,
-        "clue": "Toàn bộ giá trị tinh thần của cộng đồng (2 tiếng)."
+        "answer": "BÀN TAY",
+        "keyIndex": 4,
+        "clue": "Phần cuối chi trên, năm ngón (2 tiếng)."
       },
       {
-        "answer": "TRĂNG",
+        "answer": "VĂN",
         "keyIndex": 2,
-        "clue": "Vệ tinh của Trái Đất (1 tiếng)."
-      },
-      {
-        "answer": "NƯỚC",
-        "keyIndex": 0,
-        "clue": "Chất lỏng thiết yếu; cũng quốc gia (1 tiếng)."
+        "clue": "Lĩnh vực chữ nghĩa, đối lập với võ (1 tiếng)."
       }
     ]
   },
   {
     "id": "bo-de-p165",
-    "title": "Ô chữ · DÒNG SÔNG",
+    "title": "Ô chữ · ĐẠI DƯƠNG",
     "blurb": "8 hàng · bộ bổ sung offline.",
-    "keyword": "DÒNG SÔNG",
-    "keywordClue": "Từ khóa dọc của bộ đề này (8 chữ).",
+    "keyword": "ĐẠI DƯƠNG",
+    "keywordClue": "Khối nước mặn mênh mông toàn cầu (2 tiếng).",
     "rows": [
       {
-        "answer": "ÁO DÀI",
-        "keyIndex": 2,
-        "clue": "Trang phục truyền thống Việt Nam (2 tiếng)."
+        "answer": "ĐIỆN THOẠI",
+        "keyIndex": 0,
+        "clue": "Máy liên lạc mang theo người (2 tiếng)."
       },
       {
-        "answer": "HẾT LÒNG",
+        "answer": "SẠCH SẼ",
+        "keyIndex": 1,
+        "clue": "Không bẩn, gọn gàng ngăn nắp (2 tiếng)."
+      },
+      {
+        "answer": "ĐI BỘ",
+        "keyIndex": 1,
+        "clue": "Chu du chỉ bằng đôi chân (2 tiếng)."
+      },
+      {
+        "answer": "DÂY",
+        "keyIndex": 0,
+        "clue": "Sợi dài dùng để buộc, nối (1 tiếng)."
+      },
+      {
+        "answer": "ĐẠI DƯƠNG",
         "keyIndex": 4,
-        "clue": "Dốc toàn bộ tâm sức (2 tiếng)."
+        "clue": "Khối nước mặn mênh mông toàn cầu (2 tiếng)."
       },
       {
-        "answer": "NHỊP",
-        "keyIndex": 0,
-        "clue": "Nhịp điệu trong âm nhạc hoặc thơ (1 tiếng)."
+        "answer": "BIA HƠI",
+        "keyIndex": 4,
+        "clue": "Đồ uống tươi bán theo lít vỉa hè (2 tiếng)."
       },
       {
-        "answer": "ĐỒNG BẰNG",
-        "keyIndex": 3,
-        "clue": "Vùng đất bằng phẳng, màu mỡ (2 tiếng)."
-      },
-      {
-        "answer": "SEA GAMES",
-        "keyIndex": 0,
-        "clue": "Đại hội thể thao Đông Nam Á (2 từ)."
-      },
-      {
-        "answer": "ÔNG",
-        "keyIndex": 0,
-        "clue": "Người đàn ông lớn tuổi; ông nội (1 tiếng)."
-      },
-      {
-        "answer": "HẠN HÁN",
+        "answer": "HÌNH",
         "keyIndex": 2,
-        "clue": "Tình trạng thiếu mưa kéo dài (2 tiếng)."
+        "clue": "Dạng bề ngoài của một vật (1 tiếng)."
       },
       {
-        "answer": "GIẢI PHÓNG",
-        "keyIndex": 0,
-        "clue": "Hành động đưa vùng đất thoát chiếm đóng (2 tiếng)."
+        "answer": "RỪNG",
+        "keyIndex": 3,
+        "clue": "Khu đất rộng nhiều cây lớn (1 tiếng)."
       }
     ]
   },
   {
     "id": "bo-de-p166",
-    "title": "Ô chữ · NĂNG LƯỢNG",
+    "title": "Ô chữ · PHONG CẢNH",
     "blurb": "9 hàng · bộ bổ sung offline.",
-    "keyword": "NĂNG LƯỢNG",
-    "keywordClue": "Từ khóa dọc của bộ đề này (9 chữ).",
+    "keyword": "PHONG CẢNH",
+    "keywordClue": "Quang đãng thiên nhiên đẹp mắt (2 tiếng).",
     "rows": [
       {
-        "answer": "HÌNH",
+        "answer": "XE ĐẠP",
+        "keyIndex": 4,
+        "clue": "Phương tiện hai bánh vận hành bằng chân (2 tiếng)."
+      },
+      {
+        "answer": "MARATHON",
+        "keyIndex": 5,
+        "clue": "Cự ly chạy đường dài khoảng 42 km (1 từ Anh)."
+      },
+      {
+        "answer": "MÈO",
         "keyIndex": 2,
-        "clue": "Dạng bề ngoài của vật (1 tiếng)."
+        "clue": "Thú nuôi hay bắt chuột (1 tiếng)."
       },
       {
-        "answer": "VĂN HỌC",
-        "keyIndex": 1,
-        "clue": "Nghệ thuật dùng ngôn từ (2 tiếng)."
-      },
-      {
-        "answer": "MÙA XUÂN",
-        "keyIndex": 6,
-        "clue": "Mùa đầu năm, hoa nở (2 tiếng)."
-      },
-      {
-        "answer": "NGÃ",
-        "keyIndex": 1,
-        "clue": "Té xuống (1 tiếng)."
-      },
-      {
-        "answer": "LAN",
+        "answer": "NHÀ",
         "keyIndex": 0,
-        "clue": "Loài hoa lan (1 tiếng)."
+        "clue": "Nơi ở của một hộ (1 tiếng)."
       },
       {
-        "answer": "VƯỜN",
-        "keyIndex": 1,
-        "clue": "Khu đất trồng cây (1 tiếng)."
-      },
-      {
-        "answer": "SỢ",
-        "keyIndex": 1,
-        "clue": "Cảm giác sợ hãi (1 tiếng)."
-      },
-      {
-        "answer": "NÓI",
+        "answer": "GHI BÀN",
         "keyIndex": 0,
-        "clue": "Phát ra lời nói (1 tiếng)."
+        "clue": "Đưa trái tròn vào lưới đối phương (2 tiếng)."
       },
       {
-        "answer": "NÚI RỪNG",
-        "keyIndex": 6,
-        "clue": "Địa hình cao và khu cây cối rậm (2 tiếng)."
+        "answer": "CÂY XANH",
+        "keyIndex": 0,
+        "clue": "Thực vật đô thị giúp lọc không khí (2 tiếng)."
+      },
+      {
+        "answer": "CẢM ƠN",
+        "keyIndex": 1,
+        "clue": "Lời tỏ lòng tri ân (2 tiếng)."
+      },
+      {
+        "answer": "KHÔNG KHÍ",
+        "keyIndex": 3,
+        "clue": "Hỗn hợp quanh Trái Đất để thở (2 tiếng)."
+      },
+      {
+        "answer": "CHIẾN DỊCH",
+        "keyIndex": 8,
+        "clue": "Cuộc hành quân lớn có mục tiêu (2 tiếng)."
       }
     ]
   },
@@ -8510,52 +8504,52 @@ window.CROSSWORD_PACKS = [
     "title": "Ô chữ · KIÊN GIANG",
     "blurb": "9 hàng · bộ bổ sung offline.",
     "keyword": "KIÊN GIANG",
-    "keywordClue": "Từ khóa dọc của bộ đề này (9 chữ).",
+    "keywordClue": "Tỉnh cực Tây Nam, nhiều đảo (2 tiếng).",
     "rows": [
       {
         "answer": "KHÔNG KHÍ",
         "keyIndex": 5,
-        "clue": "Hỗn hợp khí quanh Trái Đất (2 tiếng)."
+        "clue": "Hỗn hợp quanh Trái Đất để thở (2 tiếng)."
       },
       {
-        "answer": "CHIẾN DỊCH",
+        "answer": "THIÊN NHIÊN",
         "keyIndex": 2,
-        "clue": "Cuộc hành quân lớn có mục tiêu (2 tiếng)."
+        "clue": "Thế giới hoang dã ngoài trời quanh ta (2 tiếng)."
       },
       {
-        "answer": "YÊU",
+        "answer": "NÊN",
         "keyIndex": 1,
-        "clue": "Tình cảm thương mến sâu sắc (1 tiếng)."
+        "clue": "Điều đáng được thực hiện (1 tiếng)."
       },
       {
-        "answer": "NĂM",
+        "answer": "NHỚ",
         "keyIndex": 0,
-        "clue": "Đơn vị thời gian 12 tháng (1 tiếng)."
+        "clue": "Ghi lại trong trí óc (1 tiếng)."
       },
       {
-        "answer": "ĐẠI DƯƠNG",
+        "answer": "CUỘC SỐNG",
         "keyIndex": 7,
-        "clue": "Khối nước mặn rất rộng lớn (2 tiếng)."
+        "clue": "Đời thường hàng ngày của con người (2 tiếng)."
       },
       {
-        "answer": "GIẢI PHÓNG",
-        "keyIndex": 3,
-        "clue": "Hành động đưa vùng đất thoát chiếm đóng (2 tiếng)."
-      },
-      {
-        "answer": "MƯA",
+        "answer": "BÃI BIỂN",
         "keyIndex": 2,
-        "clue": "Nước từ mây rơi xuống (1 tiếng)."
+        "clue": "Dải cát ven khơi để nghỉ mát (2 tiếng)."
       },
       {
-        "answer": "ĐÈN",
+        "answer": "BAN",
+        "keyIndex": 1,
+        "clue": "Nhóm người cùng một nhiệm vụ (1 tiếng)."
+      },
+      {
+        "answer": "LÀNG XÃ",
         "keyIndex": 2,
-        "clue": "Nguồn sáng nhân tạo (1 tiếng)."
+        "clue": "Cộng đồng cư dân vùng quê Việt (2 tiếng)."
       },
       {
-        "answer": "GÀ",
-        "keyIndex": 0,
-        "clue": "Gia cầm nuôi lấy thịt, trứng (1 tiếng)."
+        "answer": "HẾT LÒNG",
+        "keyIndex": 6,
+        "clue": "Dốc toàn bộ tâm sức cho việc (2 tiếng)."
       }
     ]
   },
@@ -8564,47 +8558,47 @@ window.CROSSWORD_PACKS = [
     "title": "Ô chữ · MẶT TRĂNG",
     "blurb": "8 hàng · bộ bổ sung offline.",
     "keyword": "MẶT TRĂNG",
-    "keywordClue": "Từ khóa dọc của bộ đề này (8 chữ).",
+    "keywordClue": "Vệ tinh tự nhiên của địa cầu (2 tiếng).",
     "rows": [
       {
         "answer": "ĐÊM",
         "keyIndex": 2,
-        "clue": "Khoảng tối trong ngày (1 tiếng)."
+        "clue": "Khoảng tối sau khi mặt trời lặn (1 tiếng)."
       },
       {
         "answer": "MẶT TRỜI",
         "keyIndex": 1,
-        "clue": "Ngôi sao trung tâm Hệ Mặt Trời (2 tiếng)."
+        "clue": "Ngôi sao trung tâm hệ hành tinh ta (2 tiếng)."
       },
       {
-        "answer": "MẶT",
-        "keyIndex": 2,
-        "clue": "Phía trước đầu; cũng bề mặt (1 tiếng)."
-      },
-      {
-        "answer": "MÁY TÍNH",
-        "keyIndex": 3,
-        "clue": "Thiết bị xử lý thông tin (2 tiếng)."
-      },
-      {
-        "answer": "RỪNG",
+        "answer": "TRĂNG",
         "keyIndex": 0,
-        "clue": "Khu đất rộng nhiều cây lớn (1 tiếng)."
+        "clue": "Vệ tinh đêm của địa cầu (1 tiếng)."
       },
       {
-        "answer": "NĂM",
+        "answer": "NÉT",
+        "keyIndex": 2,
+        "clue": "Đường kẻ khi viết hoặc vẽ (1 tiếng)."
+      },
+      {
+        "answer": "RẠN SAN HÔ",
+        "keyIndex": 0,
+        "clue": "Hệ sinh thái dưới khơi dễ tổn thương (3 tiếng)."
+      },
+      {
+        "answer": "VĂN",
         "keyIndex": 1,
-        "clue": "Đơn vị thời gian 12 tháng (1 tiếng)."
+        "clue": "Lĩnh vực chữ nghĩa, đối lập với võ (1 tiếng)."
       },
       {
-        "answer": "TRƯỜNG HỌC",
-        "keyIndex": 4,
-        "clue": "Cơ sở giáo dục (2 tiếng)."
+        "answer": "MIỀN NAM",
+        "keyIndex": 3,
+        "clue": "Phần lãnh thổ phía dưới của Tổ quốc (2 tiếng)."
       },
       {
-        "answer": "NGƯỜI",
-        "keyIndex": 1,
-        "clue": "Sinh vật loài người (1 tiếng)."
+        "answer": "NÔNG",
+        "keyIndex": 3,
+        "clue": "Thuộc về nghề làm ruộng (1 tiếng)."
       }
     ]
   },
@@ -8613,12 +8607,12 @@ window.CROSSWORD_PACKS = [
     "title": "Ô chữ · CÔNG NGHỆ",
     "blurb": "8 hàng · bộ bổ sung offline.",
     "keyword": "CÔNG NGHỆ",
-    "keywordClue": "Từ khóa dọc của bộ đề này (8 chữ).",
+    "keywordClue": "Ứng dụng khoa học vào đời sống (2 tiếng).",
     "rows": [
       {
         "answer": "CHÈ",
         "keyIndex": 0,
-        "clue": "Đồ uống từ lá; cũng món tráng miệng (1 tiếng)."
+        "clue": "Đồ uống từ lá; cũng món ngọt (1 tiếng)."
       },
       {
         "answer": "ĐÔNG",
@@ -8626,34 +8620,34 @@ window.CROSSWORD_PACKS = [
         "clue": "Phương mặt trời mọc (1 tiếng)."
       },
       {
-        "answer": "ĐẤT NƯỚC",
-        "keyIndex": 3,
-        "clue": "Quốc gia, non sông gấm vóc (2 tiếng)."
-      },
-      {
-        "answer": "NGƯỜI",
-        "keyIndex": 1,
-        "clue": "Sinh vật loài người (1 tiếng)."
-      },
-      {
-        "answer": "NÓI",
-        "keyIndex": 0,
-        "clue": "Phát ra lời nói (1 tiếng)."
-      },
-      {
-        "answer": "NGỌC",
-        "keyIndex": 1,
-        "clue": "Đá quý (1 tiếng)."
-      },
-      {
-        "answer": "DU LỊCH",
-        "keyIndex": 5,
-        "clue": "Đi thăm thú nhiều nơi để nghỉ ngơi (2 tiếng)."
-      },
-      {
         "answer": "ĐIỆN",
+        "keyIndex": 3,
+        "clue": "Năng lượng chạy thiết bị, bóng sáng (1 tiếng)."
+      },
+      {
+        "answer": "ÔNG",
         "keyIndex": 2,
-        "clue": "Năng lượng dùng cho thiết bị (1 tiếng)."
+        "clue": "Nam giới lớn tuổi; bên nội trong nhà (1 tiếng)."
+      },
+      {
+        "answer": "MARATHON",
+        "keyIndex": 7,
+        "clue": "Cự ly chạy đường dài khoảng 42 km (1 từ Anh)."
+      },
+      {
+        "answer": "RỘNG",
+        "keyIndex": 3,
+        "clue": "Có bề ngang lớn (1 tiếng)."
+      },
+      {
+        "answer": "KHOA HỌC",
+        "keyIndex": 4,
+        "clue": "Hệ thống tri thức nghiên cứu tự nhiên (2 tiếng)."
+      },
+      {
+        "answer": "THƯ VIỆN",
+        "keyIndex": 5,
+        "clue": "Nơi lưu trữ và cho mượn ấn phẩm (2 tiếng)."
       }
     ]
   },
@@ -8662,7 +8656,7 @@ window.CROSSWORD_PACKS = [
     "title": "Ô chữ · CHÚC MỪNG",
     "blurb": "8 hàng · bộ bổ sung offline.",
     "keyword": "CHÚC MỪNG",
-    "keywordClue": "Từ khóa dọc của bộ đề này (8 chữ).",
+    "keywordClue": "Lời tỏ niềm vui với ai đó (2 tiếng).",
     "rows": [
       {
         "answer": "CỬA SỔ",
@@ -8670,48 +8664,48 @@ window.CROSSWORD_PACKS = [
         "clue": "Ô tường để ánh sáng vào nhà (2 tiếng)."
       },
       {
-        "answer": "HÒA BÌNH",
+        "answer": "CHỦ TỊCH",
         "keyIndex": 6,
-        "clue": "Trạng thái không còn chiến tranh (2 tiếng)."
+        "clue": "Người đứng đầu một tổ chức (2 tiếng)."
+      },
+      {
+        "answer": "SÚT",
+        "keyIndex": 1,
+        "clue": "Đá trái tròn bằng chân (1 tiếng)."
+      },
+      {
+        "answer": "CHỢ",
+        "keyIndex": 0,
+        "clue": "Nơi mua bán hàng hóa đông người (1 tiếng)."
+      },
+      {
+        "answer": "MỘT",
+        "keyIndex": 0,
+        "clue": "Số đếm đầu tiên (1 tiếng)."
       },
       {
         "answer": "NÚI RỪNG",
-        "keyIndex": 1,
+        "keyIndex": 4,
         "clue": "Địa hình cao và khu cây cối rậm (2 tiếng)."
       },
       {
-        "answer": "CỎ",
+        "answer": "NÓI",
         "keyIndex": 0,
-        "clue": "Thực vật thân thảo thấp (1 tiếng)."
+        "clue": "Phát âm thành lời để giao tiếp (1 tiếng)."
       },
       {
-        "answer": "MẶT TRĂNG",
+        "answer": "GIA ĐÌNH",
         "keyIndex": 0,
-        "clue": "Vệ tinh tự nhiên của Trái Đất (2 tiếng)."
-      },
-      {
-        "answer": "CHÚC MỪNG",
-        "keyIndex": 5,
-        "clue": "Lời tỏ niềm vui với ai đó (2 tiếng)."
-      },
-      {
-        "answer": "TOÁN",
-        "keyIndex": 3,
-        "clue": "Môn học về số (1 tiếng)."
-      },
-      {
-        "answer": "ĐỒNG BẰNG",
-        "keyIndex": 3,
-        "clue": "Vùng đất bằng phẳng, màu mỡ (2 tiếng)."
+        "clue": "Tập hợp người thân cùng nhà (2 tiếng)."
       }
     ]
   },
   {
     "id": "bo-de-p171",
-    "title": "Ô chữ · ĐIỆN THOẠI",
-    "blurb": "9 hàng · bộ bổ sung offline.",
-    "keyword": "ĐIỆN THOẠI",
-    "keywordClue": "Từ khóa dọc của bộ đề này (9 chữ).",
+    "title": "Ô chữ · ĐỒNG BẰNG",
+    "blurb": "8 hàng · bộ bổ sung offline.",
+    "keyword": "ĐỒNG BẰNG",
+    "keywordClue": "Vùng đất phẳng, màu mỡ phù sa (2 tiếng).",
     "rows": [
       {
         "answer": "ĐÔNG",
@@ -8719,44 +8713,39 @@ window.CROSSWORD_PACKS = [
         "clue": "Phương mặt trời mọc (1 tiếng)."
       },
       {
-        "answer": "BÀI HÁT",
-        "keyIndex": 2,
-        "clue": "Tác phẩm thanh nhạc (2 tiếng)."
+        "answer": "HỒNG",
+        "keyIndex": 1,
+        "clue": "Màu đỏ nhạt; cũng tên một loại quả (1 tiếng)."
       },
       {
-        "answer": "CÔNG NGHỆ",
-        "keyIndex": 7,
-        "clue": "Ứng dụng khoa học vào đời sống (2 tiếng)."
-      },
-      {
-        "answer": "TENNIS",
+        "answer": "VƯỜN",
         "keyIndex": 3,
-        "clue": "Môn vợt quốc tế (1 từ)."
-      },
-      {
-        "answer": "NÉT",
-        "keyIndex": 2,
-        "clue": "Đường vẽ hoặc nét chữ (1 tiếng)."
-      },
-      {
-        "answer": "HÀNH TINH",
-        "keyIndex": 0,
-        "clue": "Thiên thể quay quanh một ngôi sao (2 tiếng)."
-      },
-      {
-        "answer": "LÃO",
-        "keyIndex": 2,
-        "clue": "Người già (1 tiếng)."
-      },
-      {
-        "answer": "ĐIỆN THOẠI",
-        "keyIndex": 7,
-        "clue": "Thiết bị liên lạc di động (2 tiếng)."
+        "clue": "Khu đất trồng cây, hoa quả (1 tiếng)."
       },
       {
         "answer": "GIÓ",
-        "keyIndex": 1,
+        "keyIndex": 0,
         "clue": "Không khí chuyển động (1 tiếng)."
+      },
+      {
+        "answer": "BÀN TAY",
+        "keyIndex": 0,
+        "clue": "Phần cuối chi trên, năm ngón (2 tiếng)."
+      },
+      {
+        "answer": "ĐỒNG BẰNG",
+        "keyIndex": 5,
+        "clue": "Vùng đất phẳng, màu mỡ phù sa (2 tiếng)."
+      },
+      {
+        "answer": "TRĂNG",
+        "keyIndex": 3,
+        "clue": "Vệ tinh đêm của địa cầu (1 tiếng)."
+      },
+      {
+        "answer": "SƯƠNG",
+        "keyIndex": 4,
+        "clue": "Hạt nước nhỏ đọng ban sớm (1 tiếng)."
       }
     ]
   },
@@ -8765,106 +8754,106 @@ window.CROSSWORD_PACKS = [
     "title": "Ô chữ · ĐIỆN THOẠI",
     "blurb": "9 hàng · bộ bổ sung offline.",
     "keyword": "ĐIỆN THOẠI",
-    "keywordClue": "Từ khóa dọc của bộ đề này (9 chữ).",
+    "keywordClue": "Máy liên lạc mang theo người (2 tiếng).",
     "rows": [
       {
         "answer": "ĐÈN",
         "keyIndex": 0,
-        "clue": "Nguồn sáng nhân tạo (1 tiếng)."
+        "clue": "Nguồn sáng nhân tạo ban đêm (1 tiếng)."
       },
       {
-        "answer": "CHIM",
+        "answer": "GHI BÀN",
         "keyIndex": 2,
-        "clue": "Động vật có cánh biết bay (1 tiếng)."
-      },
-      {
-        "answer": "THƯ VIỆN",
-        "keyIndex": 5,
-        "clue": "Nơi lưu trữ và cho mượn sách (2 tiếng)."
-      },
-      {
-        "answer": "MIỀN",
-        "keyIndex": 3,
-        "clue": "Vùng địa lý lớn (1 tiếng)."
-      },
-      {
-        "answer": "Y TẾ",
-        "keyIndex": 1,
-        "clue": "Ngành chăm sóc sức khỏe (2 tiếng)."
-      },
-      {
-        "answer": "HÌNH",
-        "keyIndex": 3,
-        "clue": "Dạng bề ngoài của vật (1 tiếng)."
-      },
-      {
-        "answer": "DO",
-        "keyIndex": 1,
-        "clue": "Nguyên nhân từ (1 tiếng)."
+        "clue": "Đưa trái tròn vào lưới đối phương (2 tiếng)."
       },
       {
         "answer": "ĐIỆN THOẠI",
-        "keyIndex": 7,
-        "clue": "Thiết bị liên lạc di động (2 tiếng)."
+        "keyIndex": 2,
+        "clue": "Máy liên lạc mang theo người (2 tiếng)."
       },
       {
-        "answer": "TINH VÂN",
-        "keyIndex": 1,
-        "clue": "Đám khí bụi phát sáng trên trời (2 tiếng)."
+        "answer": "HẠN HÁN",
+        "keyIndex": 2,
+        "clue": "Tình trạng thiếu mưa kéo dài (2 tiếng)."
+      },
+      {
+        "answer": "TRƯỜNG HỌC",
+        "keyIndex": 0,
+        "clue": "Cơ sở giáo dục phổ thông (2 tiếng)."
+      },
+      {
+        "answer": "HẢI QUÂN",
+        "keyIndex": 0,
+        "clue": "Lực lượng vũ trang tác chiến trên mặt nước mặn (2 tiếng)."
+      },
+      {
+        "answer": "MARATHON",
+        "keyIndex": 6,
+        "clue": "Cự ly chạy đường dài khoảng 42 km (1 từ Anh)."
+      },
+      {
+        "answer": "XE ĐẠP",
+        "keyIndex": 3,
+        "clue": "Phương tiện hai bánh vận hành bằng chân (2 tiếng)."
+      },
+      {
+        "answer": "HÀNH TINH",
+        "keyIndex": 5,
+        "clue": "Thiên thể quay quanh một ngôi sao (2 tiếng)."
       }
     ]
   },
   {
     "id": "bo-de-p173",
-    "title": "Ô chữ · NĂNG LƯỢNG",
+    "title": "Ô chữ · PHONG CẢNH",
     "blurb": "9 hàng · bộ bổ sung offline.",
-    "keyword": "NĂNG LƯỢNG",
-    "keywordClue": "Từ khóa dọc của bộ đề này (9 chữ).",
+    "keyword": "PHONG CẢNH",
+    "keywordClue": "Quang đãng thiên nhiên đẹp mắt (2 tiếng).",
     "rows": [
       {
-        "answer": "MÁY TÍNH",
-        "keyIndex": 5,
-        "clue": "Thiết bị xử lý thông tin (2 tiếng)."
+        "answer": "ÉP",
+        "keyIndex": 1,
+        "clue": "Dùng lực để nén chặt lại (1 tiếng)."
+      },
+      {
+        "answer": "HỒI KÝ",
+        "keyIndex": 0,
+        "clue": "Tác phẩm kể lại đời mình (2 tiếng)."
+      },
+      {
+        "answer": "BÃO",
+        "keyIndex": 2,
+        "clue": "Hiện tượng gió xoáy kèm mưa lớn (1 tiếng)."
       },
       {
         "answer": "THIÊN VĂN",
-        "keyIndex": 6,
-        "clue": "Khoa học nghiên cứu thiên thể (2 tiếng)."
+        "keyIndex": 4,
+        "clue": "Khoa học nghiên cứu tinh tú trên trời (2 tiếng)."
       },
       {
-        "answer": "QUÂN",
-        "keyIndex": 3,
-        "clue": "Lực lượng vũ trang (1 tiếng)."
-      },
-      {
-        "answer": "CỘNG",
-        "keyIndex": 3,
-        "clue": "Phép tính thêm vào (1 tiếng)."
-      },
-      {
-        "answer": "LAN",
+        "answer": "GẤU",
         "keyIndex": 0,
-        "clue": "Loài hoa lan (1 tiếng)."
+        "clue": "Thú lớn, thân lông dày (1 tiếng)."
       },
       {
-        "answer": "MƯA",
-        "keyIndex": 1,
-        "clue": "Nước từ mây rơi xuống (1 tiếng)."
+        "answer": "CA",
+        "keyIndex": 0,
+        "clue": "Khúc hát; cũng đơn vị đo thể tích (1 tiếng)."
       },
       {
-        "answer": "SỢ",
-        "keyIndex": 1,
-        "clue": "Cảm giác sợ hãi (1 tiếng)."
+        "answer": "HẢI ĐẢO",
+        "keyIndex": 4,
+        "clue": "Đất nổi nằm ngoài khơi (2 tiếng)."
       },
       {
-        "answer": "BIỂN",
-        "keyIndex": 3,
-        "clue": "Khối nước mặn lớn (1 tiếng)."
+        "answer": "ĐÈN LỒNG",
+        "keyIndex": 2,
+        "clue": "Đồ trang trí sáng ngày rằm tháng 8 (2 tiếng)."
       },
       {
-        "answer": "TRƯỜNG HỌC",
-        "keyIndex": 5,
-        "clue": "Cơ sở giáo dục (2 tiếng)."
+        "answer": "KIM TỰ THÁP",
+        "keyIndex": 6,
+        "clue": "Công trình đá cổ hình chóp ở Ai Cập (3 tiếng)."
       }
     ]
   },
@@ -8873,101 +8862,111 @@ window.CROSSWORD_PACKS = [
     "title": "Ô chữ · CHIẾN DỊCH",
     "blurb": "9 hàng · bộ bổ sung offline.",
     "keyword": "CHIẾN DỊCH",
-    "keywordClue": "Từ khóa dọc của bộ đề này (9 chữ).",
+    "keywordClue": "Cuộc hành quân lớn có mục tiêu (2 tiếng).",
     "rows": [
       {
         "answer": "CUỘC SỐNG",
         "keyIndex": 3,
-        "clue": "Đời sống hàng ngày của con người (2 tiếng)."
+        "clue": "Đời thường hàng ngày của con người (2 tiếng)."
       },
       {
-        "answer": "CÂY XANH",
+        "answer": "THẦY",
+        "keyIndex": 1,
+        "clue": "Người đứng lớp giảng bài (1 tiếng)."
+      },
+      {
+        "answer": "CHIM",
+        "keyIndex": 2,
+        "clue": "Động vật có cánh, biết bay (1 tiếng)."
+      },
+      {
+        "answer": "TẾT",
+        "keyIndex": 1,
+        "clue": "Dịp lễ đầu năm theo âm lịch (1 tiếng)."
+      },
+      {
+        "answer": "PIN",
+        "keyIndex": 2,
+        "clue": "Nguồn điện nhỏ bỏ túi (1 tiếng)."
+      },
+      {
+        "answer": "ĐẠI DƯƠNG",
+        "keyIndex": 3,
+        "clue": "Khối nước mặn mênh mông toàn cầu (2 tiếng)."
+      },
+      {
+        "answer": "CHIẾN DỊCH",
         "keyIndex": 6,
-        "clue": "Thực vật giúp lọc không khí đô thị (2 tiếng)."
+        "clue": "Cuộc hành quân lớn có mục tiêu (2 tiếng)."
       },
       {
-        "answer": "HÀNH TINH",
-        "keyIndex": 5,
-        "clue": "Thiên thể quay quanh một ngôi sao (2 tiếng)."
-      },
-      {
-        "answer": "BẾP",
-        "keyIndex": 1,
-        "clue": "Nơi nấu nướng trong nhà (1 tiếng)."
-      },
-      {
-        "answer": "BIỂN ĐÔNG",
-        "keyIndex": 3,
-        "clue": "Vùng biển phía Đông Việt Nam (2 tiếng)."
-      },
-      {
-        "answer": "DÉP",
+        "answer": "CỘNG",
         "keyIndex": 0,
-        "clue": "Đồ mang ở chân (1 tiếng)."
+        "clue": "Phép tính ghép thêm số vào nhau (1 tiếng)."
       },
       {
-        "answer": "VỊ",
+        "answer": "PHA",
         "keyIndex": 1,
-        "clue": "Mùi vị; cũng ngôi vị (1 tiếng)."
-      },
-      {
-        "answer": "BÁO CHÍ",
-        "keyIndex": 3,
-        "clue": "Ngành truyền thông in và số (2 tiếng)."
-      },
-      {
-        "answer": "HÀ NỘI",
-        "keyIndex": 0,
-        "clue": "Thủ đô Việt Nam (2 tiếng)."
+        "clue": "Trộn lẫn các thứ vào nhau (1 tiếng)."
       }
     ]
   },
   {
     "id": "bo-de-p175",
-    "title": "Ô chữ · SEA GAMES",
-    "blurb": "8 hàng · bộ bổ sung offline.",
-    "keyword": "SEA GAMES",
-    "keywordClue": "Từ khóa dọc của bộ đề này (8 chữ).",
+    "title": "Ô chữ · THIÊN NHIÊN",
+    "blurb": "10 hàng · bộ bổ sung offline.",
+    "keyword": "THIÊN NHIÊN",
+    "keywordClue": "Thế giới hoang dã ngoài trời quanh ta (2 tiếng).",
     "rows": [
       {
-        "answer": "SẠCH SẼ",
-        "keyIndex": 0,
-        "clue": "Không bẩn, gọn gàng (2 tiếng)."
+        "answer": "BẢO TÀNG",
+        "keyIndex": 3,
+        "clue": "Nơi trưng bày hiện vật quá khứ (2 tiếng)."
       },
       {
-        "answer": "TENNIS",
+        "answer": "CHÈ",
         "keyIndex": 1,
-        "clue": "Môn vợt quốc tế (1 từ)."
+        "clue": "Đồ uống từ lá; cũng món ngọt (1 tiếng)."
       },
       {
-        "answer": "HAI",
-        "keyIndex": 1,
-        "clue": "Số 2 (1 tiếng)."
-      },
-      {
-        "answer": "GẠO",
-        "keyIndex": 0,
-        "clue": "Hạt lương thực làm nên cơm (1 tiếng)."
-      },
-      {
-        "answer": "XƯA",
+        "answer": "BÃI BIỂN",
         "keyIndex": 2,
-        "clue": "Thời đã qua lâu (1 tiếng)."
+        "clue": "Dải cát ven khơi để nghỉ mát (2 tiếng)."
+      },
+      {
+        "answer": "THIÊN VĂN",
+        "keyIndex": 3,
+        "clue": "Khoa học nghiên cứu tinh tú trên trời (2 tiếng)."
+      },
+      {
+        "answer": "HỒ CHÍ MINH",
+        "keyIndex": 7,
+        "clue": "Lãnh tụ cách mạng Việt Nam (3 tiếng)."
       },
       {
         "answer": "MIỀN NAM",
-        "keyIndex": 6,
-        "clue": "Phần lãnh thổ phía Nam Việt Nam (2 tiếng)."
+        "keyIndex": 4,
+        "clue": "Phần lãnh thổ phía dưới của Tổ quốc (2 tiếng)."
       },
       {
-        "answer": "SEN",
+        "answer": "SẠCH SẼ",
+        "keyIndex": 3,
+        "clue": "Không bẩn, gọn gàng ngăn nắp (2 tiếng)."
+      },
+      {
+        "answer": "THỜI GIAN",
+        "keyIndex": 3,
+        "clue": "Đại lượng đo sự trôi đi của sự việc (2 tiếng)."
+      },
+      {
+        "answer": "NÊN",
         "keyIndex": 1,
-        "clue": "Hoa sen (1 tiếng)."
+        "clue": "Điều đáng được thực hiện (1 tiếng)."
       },
       {
-        "answer": "SẮC",
-        "keyIndex": 0,
-        "clue": "Màu sắc (1 tiếng)."
+        "answer": "BINH",
+        "keyIndex": 2,
+        "clue": "Người cầm vũ khí trong quân ngũ (1 tiếng)."
       }
     ]
   },
@@ -8976,7 +8975,7 @@ window.CROSSWORD_PACKS = [
     "title": "Ô chữ · ĐIỆN THOẠI",
     "blurb": "9 hàng · bộ bổ sung offline.",
     "keyword": "ĐIỆN THOẠI",
-    "keywordClue": "Từ khóa dọc của bộ đề này (9 chữ).",
+    "keywordClue": "Máy liên lạc mang theo người (2 tiếng).",
     "rows": [
       {
         "answer": "QUÂN ĐỘI",
@@ -8984,152 +8983,142 @@ window.CROSSWORD_PACKS = [
         "clue": "Lực lượng vũ trang quốc gia (2 tiếng)."
       },
       {
-        "answer": "THIÊN NHIÊN",
+        "answer": "BÃI BIỂN",
+        "keyIndex": 4,
+        "clue": "Dải cát ven khơi để nghỉ mát (2 tiếng)."
+      },
+      {
+        "answer": "ĐIỆN THOẠI",
         "keyIndex": 2,
-        "clue": "Thế giới tự nhiên quanh ta (2 tiếng)."
+        "clue": "Máy liên lạc mang theo người (2 tiếng)."
       },
       {
-        "answer": "VIỆT",
+        "answer": "RỪNG",
         "keyIndex": 2,
-        "clue": "Thuộc Việt Nam (1 tiếng)."
+        "clue": "Khu đất rộng nhiều cây lớn (1 tiếng)."
       },
       {
-        "answer": "THƯ VIỆN",
-        "keyIndex": 6,
-        "clue": "Nơi lưu trữ và cho mượn sách (2 tiếng)."
-      },
-      {
-        "answer": "KẾT",
+        "answer": "ĐẤT NƯỚC",
         "keyIndex": 2,
-        "clue": "Phần cuối; cũng kết nối (1 tiếng)."
+        "clue": "Quốc gia, non sông gấm vóc (2 tiếng)."
       },
       {
-        "answer": "KINH",
+        "answer": "HẠN HÁN",
         "keyIndex": 3,
-        "clue": "Sách kinh điển; cũng kinh đô (1 tiếng)."
+        "clue": "Tình trạng thiếu mưa kéo dài (2 tiếng)."
       },
       {
-        "answer": "MÈO",
-        "keyIndex": 2,
-        "clue": "Thú nuôi bắt chuột (1 tiếng)."
+        "answer": "DO",
+        "keyIndex": 1,
+        "clue": "Nguyên nhân xuất phát từ đâu (1 tiếng)."
       },
       {
-        "answer": "XE ĐẠP",
-        "keyIndex": 3,
-        "clue": "Phương tiện hai bánh đạp chân (2 tiếng)."
+        "answer": "RẠP",
+        "keyIndex": 1,
+        "clue": "Nơi chiếu phim hoặc biểu diễn (1 tiếng)."
       },
       {
-        "answer": "TUỔI",
-        "keyIndex": 3,
-        "clue": "Số năm đã sống (1 tiếng)."
+        "answer": "KIM TỰ THÁP",
+        "keyIndex": 1,
+        "clue": "Công trình đá cổ hình chóp ở Ai Cập (3 tiếng)."
       }
     ]
   },
   {
     "id": "bo-de-p177",
-    "title": "Ô chữ · PHONG CẢNH",
-    "blurb": "9 hàng · bộ bổ sung offline.",
-    "keyword": "PHONG CẢNH",
-    "keywordClue": "Từ khóa dọc của bộ đề này (9 chữ).",
+    "title": "Ô chữ · RẠN SAN HÔ",
+    "blurb": "8 hàng · bộ bổ sung offline.",
+    "keyword": "RẠN SAN HÔ",
+    "keywordClue": "Hệ sinh thái dưới khơi dễ tổn thương (3 tiếng).",
     "rows": [
       {
-        "answer": "PIN",
+        "answer": "RỄ",
         "keyIndex": 0,
-        "clue": "Nguồn điện nhỏ (1 tiếng)."
+        "clue": "Phần cây đâm xuống dưới đất (1 tiếng)."
       },
       {
-        "answer": "THẦY",
+        "answer": "SẠCH SẼ",
         "keyIndex": 1,
-        "clue": "Người dạy học (1 tiếng)."
+        "clue": "Không bẩn, gọn gàng ngăn nắp (2 tiếng)."
       },
       {
-        "answer": "BÃO",
-        "keyIndex": 2,
-        "clue": "Hiện tượng gió mạnh kèm mưa lớn (1 tiếng)."
+        "answer": "NÚI RỪNG",
+        "keyIndex": 5,
+        "clue": "Địa hình cao và khu cây cối rậm (2 tiếng)."
       },
       {
-        "answer": "LAN",
-        "keyIndex": 2,
-        "clue": "Loài hoa lan (1 tiếng)."
-      },
-      {
-        "answer": "ĐỘNG VẬT",
+        "answer": "HỌC SINH",
         "keyIndex": 3,
-        "clue": "Sinh vật biết di chuyển, không phải thực vật (2 tiếng)."
+        "clue": "Người đang theo lớp phổ thông (2 tiếng)."
       },
       {
-        "answer": "CẢNH",
-        "keyIndex": 0,
-        "clue": "Quang cảnh nhìn thấy (1 tiếng)."
-      },
-      {
-        "answer": "ẢNH",
-        "keyIndex": 0,
-        "clue": "Bức hình chụp (1 tiếng)."
-      },
-      {
-        "answer": "VĂN HÓA",
+        "answer": "MÙA XUÂN",
         "keyIndex": 2,
-        "clue": "Toàn bộ giá trị tinh thần của cộng đồng (2 tiếng)."
+        "clue": "Khoảng đầu năm, hoa nở rộ (2 tiếng)."
       },
       {
-        "answer": "PHÁP",
+        "answer": "NỘM",
+        "keyIndex": 0,
+        "clue": "Món rau/trái trộn chua ngọt (1 tiếng)."
+      },
+      {
+        "answer": "THỎ",
         "keyIndex": 1,
-        "clue": "Nước Pháp; cũng luật pháp (1 tiếng)."
+        "clue": "Động vật tai dài, nhảy nhanh (1 tiếng)."
+      },
+      {
+        "answer": "ÔNG",
+        "keyIndex": 0,
+        "clue": "Nam giới lớn tuổi; bên nội trong nhà (1 tiếng)."
       }
     ]
   },
   {
     "id": "bo-de-p178",
-    "title": "Ô chữ · KIM TỰ THÁP",
-    "blurb": "9 hàng · bộ bổ sung offline.",
-    "keyword": "KIM TỰ THÁP",
-    "keywordClue": "Từ khóa dọc của bộ đề này (9 chữ).",
+    "title": "Ô chữ · MARATHON",
+    "blurb": "8 hàng · bộ bổ sung offline.",
+    "keyword": "MARATHON",
+    "keywordClue": "Cự ly chạy đường dài khoảng 42 km (1 từ Anh).",
     "rows": [
       {
-        "answer": "KEO",
-        "keyIndex": 0,
-        "clue": "Chất dính (1 tiếng)."
+        "answer": "CHÚC MỪNG",
+        "keyIndex": 4,
+        "clue": "Lời tỏ niềm vui với ai đó (2 tiếng)."
       },
       {
-        "answer": "HẢI ĐẢO",
-        "keyIndex": 2,
-        "clue": "Đảo nằm ngoài khơi (2 tiếng)."
-      },
-      {
-        "answer": "MA",
-        "keyIndex": 0,
-        "clue": "Trong truyền thuyết: hồn ma (1 tiếng)."
-      },
-      {
-        "answer": "ĐỘNG VẬT",
-        "keyIndex": 6,
-        "clue": "Sinh vật biết di chuyển, không phải thực vật (2 tiếng)."
-      },
-      {
-        "answer": "TỰ DO",
+        "answer": "LA",
         "keyIndex": 1,
-        "clue": "Quyền sống không bị áp bức (2 tiếng)."
+        "clue": "Ghi nốt nhạc; cũng tiếng kêu to (1 tiếng)."
       },
       {
-        "answer": "HẠT",
+        "answer": "RẠP",
+        "keyIndex": 0,
+        "clue": "Nơi chiếu phim hoặc biểu diễn (1 tiếng)."
+      },
+      {
+        "answer": "GA",
+        "keyIndex": 1,
+        "clue": "Nơi tàu dừng; cũng nhiên liệu đốt (1 tiếng)."
+      },
+      {
+        "answer": "THIÊN NHIÊN",
+        "keyIndex": 0,
+        "clue": "Thế giới hoang dã ngoài trời quanh ta (2 tiếng)."
+      },
+      {
+        "answer": "KINH",
+        "keyIndex": 3,
+        "clue": "Sách cổ thiêng; cũng chỉ đô thành (1 tiếng)."
+      },
+      {
+        "answer": "BẢO",
         "keyIndex": 2,
-        "clue": "Phần nhân để gieo trồng (1 tiếng)."
+        "clue": "Giữ gìn cho khỏi mất, hỏng (1 tiếng)."
       },
       {
-        "answer": "HÀNH TINH",
-        "keyIndex": 7,
-        "clue": "Thiên thể quay quanh một ngôi sao (2 tiếng)."
-      },
-      {
-        "answer": "TRÁI ĐẤT",
-        "keyIndex": 2,
-        "clue": "Hành tinh chúng ta đang sống (2 tiếng)."
-      },
-      {
-        "answer": "CÀ PHÊ",
-        "keyIndex": 2,
-        "clue": "Thức uống từ hạt rang xay (2 tiếng)."
+        "answer": "NƯỚC MẮM",
+        "keyIndex": 0,
+        "clue": "Gia vị lên men từ cá và muối (2 tiếng)."
       }
     ]
   },
@@ -9138,47 +9127,47 @@ window.CROSSWORD_PACKS = [
     "title": "Ô chữ · CÔNG VIÊN",
     "blurb": "8 hàng · bộ bổ sung offline.",
     "keyword": "CÔNG VIÊN",
-    "keywordClue": "Từ khóa dọc của bộ đề này (8 chữ).",
+    "keywordClue": "Khu trồng cây chung cho mọi người trong phố (2 tiếng).",
     "rows": [
       {
         "answer": "ƯỚC",
         "keyIndex": 2,
-        "clue": "Mong muốn (1 tiếng)."
+        "clue": "Điều mong muốn sẽ thành (1 tiếng)."
       },
       {
         "answer": "DÒNG SÔNG",
         "keyIndex": 5,
-        "clue": "Luồng nước chảy dài trên đất (2 tiếng)."
+        "clue": "Luồng nước ngọt chảy dài trên đất (2 tiếng)."
       },
       {
-        "answer": "CHÚC MỪNG",
-        "keyIndex": 6,
-        "clue": "Lời tỏ niềm vui với ai đó (2 tiếng)."
+        "answer": "SEN",
+        "keyIndex": 2,
+        "clue": "Loài hoa mọc trong đầm (1 tiếng)."
       },
       {
-        "answer": "SEA GAMES",
+        "answer": "XĂNG",
         "keyIndex": 3,
-        "clue": "Đại hội thể thao Đông Nam Á (2 từ)."
+        "clue": "Nhiên liệu lỏng chạy xe máy, ôtô (1 tiếng)."
       },
       {
-        "answer": "VẼ",
+        "answer": "VÕ",
         "keyIndex": 0,
-        "clue": "Tạo hình bằng màu, nét (1 tiếng)."
+        "clue": "Nghệ thuật chiến đấu tay chân (1 tiếng)."
       },
       {
-        "answer": "TIẾNG",
-        "keyIndex": 1,
-        "clue": "Ngôn ngữ; âm thanh (1 tiếng)."
-      },
-      {
-        "answer": "Ê ĐÊ",
-        "keyIndex": 0,
-        "clue": "Dân tộc thiểu số ở Tây Nguyên (2 tiếng)."
-      },
-      {
-        "answer": "HẢI QUÂN",
+        "answer": "HỒ CHÍ MINH",
         "keyIndex": 6,
-        "clue": "Lực lượng quân sự trên biển (2 tiếng)."
+        "clue": "Lãnh tụ cách mạng Việt Nam (3 tiếng)."
+      },
+      {
+        "answer": "THIÊN VĂN",
+        "keyIndex": 3,
+        "clue": "Khoa học nghiên cứu tinh tú trên trời (2 tiếng)."
+      },
+      {
+        "answer": "ĐIỆN THOẠI",
+        "keyIndex": 3,
+        "clue": "Máy liên lạc mang theo người (2 tiếng)."
       }
     ]
   },
@@ -9187,66 +9176,66 @@ window.CROSSWORD_PACKS = [
     "title": "Ô chữ · THIÊN NHIÊN",
     "blurb": "10 hàng · bộ bổ sung offline.",
     "keyword": "THIÊN NHIÊN",
-    "keywordClue": "Từ khóa dọc của bộ đề này (10 chữ).",
+    "keywordClue": "Thế giới hoang dã ngoài trời quanh ta (2 tiếng).",
     "rows": [
       {
-        "answer": "TỰ DO",
-        "keyIndex": 0,
-        "clue": "Quyền sống không bị áp bức (2 tiếng)."
+        "answer": "TẾT",
+        "keyIndex": 2,
+        "clue": "Dịp lễ đầu năm theo âm lịch (1 tiếng)."
       },
       {
-        "answer": "THIÊN NHIÊN",
-        "keyIndex": 1,
-        "clue": "Thế giới tự nhiên quanh ta (2 tiếng)."
+        "answer": "HỦ TIẾU",
+        "keyIndex": 0,
+        "clue": "Món nước miền Nam, sợi trong (2 tiếng)."
+      },
+      {
+        "answer": "CÔNG VIÊN",
+        "keyIndex": 5,
+        "clue": "Khu trồng cây chung cho mọi người trong phố (2 tiếng)."
+      },
+      {
+        "answer": "QUÊ",
+        "keyIndex": 2,
+        "clue": "Nơi chôn nhau cắt rốn (1 tiếng)."
+      },
+      {
+        "answer": "NẾN",
+        "keyIndex": 2,
+        "clue": "Que sáp cháy cho ánh sáng (1 tiếng)."
+      },
+      {
+        "answer": "NAM CỰC",
+        "keyIndex": 0,
+        "clue": "Phía cuối Trái Đất (2 tiếng)."
+      },
+      {
+        "answer": "CẢNH",
+        "keyIndex": 3,
+        "clue": "Quang đãng nhìn thấy trước mắt (1 tiếng)."
       },
       {
         "answer": "TENNIS",
         "keyIndex": 4,
-        "clue": "Môn vợt quốc tế (1 từ)."
+        "clue": "Môn vợt quốc tế, sân chia hai nửa (1 từ Anh)."
       },
       {
         "answer": "Ê ĐÊ",
-        "keyIndex": 0,
-        "clue": "Dân tộc thiểu số ở Tây Nguyên (2 tiếng)."
+        "keyIndex": 2,
+        "clue": "Cộng đồng thiểu số ở cao nguyên phía Nam (2 tiếng)."
       },
       {
-        "answer": "NỘM",
-        "keyIndex": 0,
-        "clue": "Món rau/trái trộn chua ngọt (1 tiếng)."
-      },
-      {
-        "answer": "NA",
-        "keyIndex": 0,
-        "clue": "Quả na (1 tiếng)."
-      },
-      {
-        "answer": "SÁCH",
-        "keyIndex": 3,
-        "clue": "Tập giấy in chữ để đọc (1 tiếng)."
-      },
-      {
-        "answer": "BIA HƠI",
-        "keyIndex": 1,
-        "clue": "Bia tươi bán theo lít (2 tiếng)."
-      },
-      {
-        "answer": "CÀ PHÊ",
-        "keyIndex": 4,
-        "clue": "Thức uống từ hạt rang xay (2 tiếng)."
-      },
-      {
-        "answer": "ĐỒNG BẰNG",
-        "keyIndex": 6,
-        "clue": "Vùng đất bằng phẳng, màu mỡ (2 tiếng)."
+        "answer": "HÀNH TINH",
+        "keyIndex": 2,
+        "clue": "Thiên thể quay quanh một ngôi sao (2 tiếng)."
       }
     ]
   },
   {
     "id": "bo-de-p181",
-    "title": "Ô chữ · DANH NHÂN",
+    "title": "Ô chữ · DÒNG SÔNG",
     "blurb": "8 hàng · bộ bổ sung offline.",
-    "keyword": "DANH NHÂN",
-    "keywordClue": "Từ khóa dọc của bộ đề này (8 chữ).",
+    "keyword": "DÒNG SÔNG",
+    "keywordClue": "Luồng nước ngọt chảy dài trên đất (2 tiếng).",
     "rows": [
       {
         "answer": "CHIẾN DỊCH",
@@ -9254,39 +9243,39 @@ window.CROSSWORD_PACKS = [
         "clue": "Cuộc hành quân lớn có mục tiêu (2 tiếng)."
       },
       {
-        "answer": "MÙA",
-        "keyIndex": 2,
-        "clue": "Khoảng thời gian trong năm theo khí hậu (1 tiếng)."
-      },
-      {
-        "answer": "XUÂN",
-        "keyIndex": 3,
-        "clue": "Mùa xuân (1 tiếng)."
-      },
-      {
-        "answer": "THỊ",
+        "answer": "DÒNG SÔNG",
         "keyIndex": 1,
-        "clue": "Thị xã; cũng thị giác (1 tiếng)."
+        "clue": "Luồng nước ngọt chảy dài trên đất (2 tiếng)."
       },
       {
-        "answer": "NỀN",
-        "keyIndex": 2,
-        "clue": "Phần đế, cơ sở (1 tiếng)."
-      },
-      {
-        "answer": "KINH",
+        "answer": "ĐẤT NƯỚC",
         "keyIndex": 3,
-        "clue": "Sách kinh điển; cũng kinh đô (1 tiếng)."
+        "clue": "Quốc gia, non sông gấm vóc (2 tiếng)."
       },
       {
-        "answer": "ÂN TÌNH",
+        "answer": "GIÓ",
         "keyIndex": 0,
-        "clue": "Tình cảm gắn bó, biết ơn (2 tiếng)."
+        "clue": "Không khí chuyển động (1 tiếng)."
       },
       {
-        "answer": "BIỂN",
-        "keyIndex": 3,
-        "clue": "Khối nước mặn lớn (1 tiếng)."
+        "answer": "SÂN CỎ",
+        "keyIndex": 0,
+        "clue": "Mặt thi đấu bóng phủ thảm thực vật (2 tiếng)."
+      },
+      {
+        "answer": "ÔNG",
+        "keyIndex": 0,
+        "clue": "Nam giới lớn tuổi; bên nội trong nhà (1 tiếng)."
+      },
+      {
+        "answer": "NÚI RỪNG",
+        "keyIndex": 5,
+        "clue": "Địa hình cao và khu cây cối rậm (2 tiếng)."
+      },
+      {
+        "answer": "THỜI GIAN",
+        "keyIndex": 4,
+        "clue": "Đại lượng đo sự trôi đi của sự việc (2 tiếng)."
       }
     ]
   },
@@ -9295,533 +9284,57 @@ window.CROSSWORD_PACKS = [
     "title": "Ô chữ · BIỂN ĐÔNG",
     "blurb": "8 hàng · bộ bổ sung offline.",
     "keyword": "BIỂN ĐÔNG",
-    "keywordClue": "Từ khóa dọc của bộ đề này (8 chữ).",
+    "keywordClue": "Vùng nước mặn phía mặt trời mọc của Tổ quốc (2 tiếng).",
     "rows": [
       {
-        "answer": "BA",
+        "answer": "BÚT",
         "keyIndex": 0,
-        "clue": "Số 3; cũng bố (1 tiếng)."
+        "clue": "Dụng cụ để viết chữ (1 tiếng)."
       },
       {
-        "answer": "HAI",
-        "keyIndex": 2,
-        "clue": "Số 2 (1 tiếng)."
-      },
-      {
-        "answer": "THỂ THAO",
-        "keyIndex": 2,
-        "clue": "Hoạt động rèn luyện thể chất (2 tiếng)."
-      },
-      {
-        "answer": "CẢNH",
-        "keyIndex": 2,
-        "clue": "Quang cảnh nhìn thấy (1 tiếng)."
-      },
-      {
-        "answer": "ĐÊM",
-        "keyIndex": 0,
-        "clue": "Khoảng tối trong ngày (1 tiếng)."
-      },
-      {
-        "answer": "NGÔI SAO",
-        "keyIndex": 2,
-        "clue": "Thiên thể tự phát sáng (2 tiếng)."
-      },
-      {
-        "answer": "ĐÈN",
-        "keyIndex": 2,
-        "clue": "Nguồn sáng nhân tạo (1 tiếng)."
-      },
-      {
-        "answer": "RỘNG",
+        "answer": "HỦ TIẾU",
         "keyIndex": 3,
-        "clue": "Có bề ngang lớn (1 tiếng)."
+        "clue": "Món nước miền Nam, sợi trong (2 tiếng)."
+      },
+      {
+        "answer": "BIỂN ĐÔNG",
+        "keyIndex": 2,
+        "clue": "Vùng nước mặn phía mặt trời mọc của Tổ quốc (2 tiếng)."
+      },
+      {
+        "answer": "QUÂN",
+        "keyIndex": 3,
+        "clue": "Lực lượng vũ trang (1 tiếng)."
+      },
+      {
+        "answer": "ĐÈN LỒNG",
+        "keyIndex": 0,
+        "clue": "Đồ trang trí sáng ngày rằm tháng 8 (2 tiếng)."
+      },
+      {
+        "answer": "RẠN SAN HÔ",
+        "keyIndex": 7,
+        "clue": "Hệ sinh thái dưới khơi dễ tổn thương (3 tiếng)."
+      },
+      {
+        "answer": "THƯ VIỆN",
+        "keyIndex": 6,
+        "clue": "Nơi lưu trữ và cho mượn ấn phẩm (2 tiếng)."
+      },
+      {
+        "answer": "LÀNG",
+        "keyIndex": 3,
+        "clue": "Đơn vị cư trú nông thôn (1 tiếng)."
       }
     ]
   },
   {
     "id": "bo-de-p183",
-    "title": "Ô chữ · SEA GAMES",
-    "blurb": "8 hàng · bộ bổ sung offline.",
-    "keyword": "SEA GAMES",
-    "keywordClue": "Từ khóa dọc của bộ đề này (8 chữ).",
+    "title": "Ô chữ · THIÊN NHIÊN",
+    "blurb": "10 hàng · bộ bổ sung offline.",
+    "keyword": "THIÊN NHIÊN",
+    "keywordClue": "Thế giới hoang dã ngoài trời quanh ta (2 tiếng).",
     "rows": [
-      {
-        "answer": "SEA GAMES",
-        "keyIndex": 0,
-        "clue": "Đại hội thể thao Đông Nam Á (2 từ)."
-      },
-      {
-        "answer": "PENALTY",
-        "keyIndex": 1,
-        "clue": "Quả phạt đền 11 m (1 từ)."
-      },
-      {
-        "answer": "MƯA",
-        "keyIndex": 2,
-        "clue": "Nước từ mây rơi xuống (1 tiếng)."
-      },
-      {
-        "answer": "MẶT TRĂNG",
-        "keyIndex": 7,
-        "clue": "Vệ tinh tự nhiên của Trái Đất (2 tiếng)."
-      },
-      {
-        "answer": "KHÓA",
-        "keyIndex": 3,
-        "clue": "Dụng cụ khóa cửa (1 tiếng)."
-      },
-      {
-        "answer": "KIM",
-        "keyIndex": 2,
-        "clue": "Loại kim loại; cũng kim may (1 tiếng)."
-      },
-      {
-        "answer": "KARATE",
-        "keyIndex": 5,
-        "clue": "Võ thuật Nhật Bản (1 từ)."
-      },
-      {
-        "answer": "HỌC SINH",
-        "keyIndex": 3,
-        "clue": "Người đang học ở trường phổ thông (2 tiếng)."
-      }
-    ]
-  },
-  {
-    "id": "bo-de-p184",
-    "title": "Ô chữ · KHÔNG KHÍ",
-    "blurb": "8 hàng · bộ bổ sung offline.",
-    "keyword": "KHÔNG KHÍ",
-    "keywordClue": "Từ khóa dọc của bộ đề này (8 chữ).",
-    "rows": [
-      {
-        "answer": "HỒI KÝ",
-        "keyIndex": 3,
-        "clue": "Tác phẩm kể lại đời mình (2 tiếng)."
-      },
-      {
-        "answer": "HẾT LÒNG",
-        "keyIndex": 0,
-        "clue": "Dốc toàn bộ tâm sức (2 tiếng)."
-      },
-      {
-        "answer": "NGÔI SAO",
-        "keyIndex": 2,
-        "clue": "Thiên thể tự phát sáng (2 tiếng)."
-      },
-      {
-        "answer": "RẠN SAN HÔ",
-        "keyIndex": 2,
-        "clue": "Hệ sinh thái biển dễ tổn thương (3 tiếng)."
-      },
-      {
-        "answer": "PHONG CẢNH",
-        "keyIndex": 4,
-        "clue": "Quang cảnh thiên nhiên đẹp (2 tiếng)."
-      },
-      {
-        "answer": "KẾT BẠN",
-        "keyIndex": 0,
-        "clue": "Trở thành bạn với ai đó (2 tiếng)."
-      },
-      {
-        "answer": "HỒNG",
-        "keyIndex": 0,
-        "clue": "Màu đỏ nhạt; cũng tên quả (1 tiếng)."
-      },
-      {
-        "answer": "MÍA",
-        "keyIndex": 1,
-        "clue": "Cây lấy nước ngọt (1 tiếng)."
-      }
-    ]
-  },
-  {
-    "id": "bo-de-p185",
-    "title": "Ô chữ · PHONG CẢNH",
-    "blurb": "9 hàng · bộ bổ sung offline.",
-    "keyword": "PHONG CẢNH",
-    "keywordClue": "Từ khóa dọc của bộ đề này (9 chữ).",
-    "rows": [
-      {
-        "answer": "ĐẸP",
-        "keyIndex": 2,
-        "clue": "Có vẻ đẹp (1 tiếng)."
-      },
-      {
-        "answer": "CẢNH",
-        "keyIndex": 3,
-        "clue": "Quang cảnh nhìn thấy (1 tiếng)."
-      },
-      {
-        "answer": "ĐOÀN",
-        "keyIndex": 1,
-        "clue": "Nhóm người cùng mục đích (1 tiếng)."
-      },
-      {
-        "answer": "BAN",
-        "keyIndex": 2,
-        "clue": "Nhóm người cùng nhiệm vụ (1 tiếng)."
-      },
-      {
-        "answer": "NÚI RỪNG",
-        "keyIndex": 6,
-        "clue": "Địa hình cao và khu cây cối rậm (2 tiếng)."
-      },
-      {
-        "answer": "ỐC",
-        "keyIndex": 1,
-        "clue": "Động vật thân mềm có vỏ xoắn (1 tiếng)."
-      },
-      {
-        "answer": "HẢI ĐẢO",
-        "keyIndex": 4,
-        "clue": "Đảo nằm ngoài khơi (2 tiếng)."
-      },
-      {
-        "answer": "HẠN HÁN",
-        "keyIndex": 2,
-        "clue": "Tình trạng thiếu mưa kéo dài (2 tiếng)."
-      },
-      {
-        "answer": "ĐIỆN THOẠI",
-        "keyIndex": 5,
-        "clue": "Thiết bị liên lạc di động (2 tiếng)."
-      }
-    ]
-  },
-  {
-    "id": "bo-de-p186",
-    "title": "Ô chữ · SEA GAMES",
-    "blurb": "8 hàng · bộ bổ sung offline.",
-    "keyword": "SEA GAMES",
-    "keywordClue": "Từ khóa dọc của bộ đề này (8 chữ).",
-    "rows": [
-      {
-        "answer": "SÂN",
-        "keyIndex": 0,
-        "clue": "Khu đất trống trước nhà hoặc thi đấu (1 tiếng)."
-      },
-      {
-        "answer": "SEN",
-        "keyIndex": 1,
-        "clue": "Hoa sen (1 tiếng)."
-      },
-      {
-        "answer": "BAN",
-        "keyIndex": 1,
-        "clue": "Nhóm người cùng nhiệm vụ (1 tiếng)."
-      },
-      {
-        "answer": "CÔNG NGHỆ",
-        "keyIndex": 5,
-        "clue": "Ứng dụng khoa học vào đời sống (2 tiếng)."
-      },
-      {
-        "answer": "NAM CỰC",
-        "keyIndex": 1,
-        "clue": "Cực địa lý phía Nam Trái Đất (2 tiếng)."
-      },
-      {
-        "answer": "ĐÊM",
-        "keyIndex": 2,
-        "clue": "Khoảng tối trong ngày (1 tiếng)."
-      },
-      {
-        "answer": "EM",
-        "keyIndex": 0,
-        "clue": "Người em trong gia đình (1 tiếng)."
-      },
-      {
-        "answer": "RẠN SAN HÔ",
-        "keyIndex": 3,
-        "clue": "Hệ sinh thái biển dễ tổn thương (3 tiếng)."
-      }
-    ]
-  },
-  {
-    "id": "bo-de-p187",
-    "title": "Ô chữ · CUỘC SỐNG",
-    "blurb": "8 hàng · bộ bổ sung offline.",
-    "keyword": "CUỘC SỐNG",
-    "keywordClue": "Từ khóa dọc của bộ đề này (8 chữ).",
-    "rows": [
-      {
-        "answer": "CỎ",
-        "keyIndex": 0,
-        "clue": "Thực vật thân thảo thấp (1 tiếng)."
-      },
-      {
-        "answer": "GẤU",
-        "keyIndex": 2,
-        "clue": "Động vật lớn, có lông dày (1 tiếng)."
-      },
-      {
-        "answer": "ĐỘNG VẬT",
-        "keyIndex": 1,
-        "clue": "Sinh vật biết di chuyển, không phải thực vật (2 tiếng)."
-      },
-      {
-        "answer": "SÁCH",
-        "keyIndex": 2,
-        "clue": "Tập giấy in chữ để đọc (1 tiếng)."
-      },
-      {
-        "answer": "RẠN SAN HÔ",
-        "keyIndex": 3,
-        "clue": "Hệ sinh thái biển dễ tổn thương (3 tiếng)."
-      },
-      {
-        "answer": "CUỘC SỐNG",
-        "keyIndex": 5,
-        "clue": "Đời sống hàng ngày của con người (2 tiếng)."
-      },
-      {
-        "answer": "NÔNG DÂN",
-        "keyIndex": 6,
-        "clue": "Người làm ruộng (2 tiếng)."
-      },
-      {
-        "answer": "VÀNG",
-        "keyIndex": 3,
-        "clue": "Kim loại quý màu vàng (1 tiếng)."
-      }
-    ]
-  },
-  {
-    "id": "bo-de-p188",
-    "title": "Ô chữ · ĐIỆN THOẠI",
-    "blurb": "9 hàng · bộ bổ sung offline.",
-    "keyword": "ĐIỆN THOẠI",
-    "keywordClue": "Từ khóa dọc của bộ đề này (9 chữ).",
-    "rows": [
-      {
-        "answer": "ĐỘNG VẬT",
-        "keyIndex": 0,
-        "clue": "Sinh vật biết di chuyển, không phải thực vật (2 tiếng)."
-      },
-      {
-        "answer": "TINH VÂN",
-        "keyIndex": 1,
-        "clue": "Đám khí bụi phát sáng trên trời (2 tiếng)."
-      },
-      {
-        "answer": "DIỆP",
-        "keyIndex": 2,
-        "clue": "Lá cây (trong từ lá diệp) (1 tiếng)."
-      },
-      {
-        "answer": "DANH NHÂN",
-        "keyIndex": 2,
-        "clue": "Người nổi tiếng vì công lao (2 tiếng)."
-      },
-      {
-        "answer": "THỊ",
-        "keyIndex": 0,
-        "clue": "Thị xã; cũng thị giác (1 tiếng)."
-      },
-      {
-        "answer": "THÊM",
-        "keyIndex": 1,
-        "clue": "Bổ sung thêm (1 tiếng)."
-      },
-      {
-        "answer": "TOÁN",
-        "keyIndex": 1,
-        "clue": "Môn học về số (1 tiếng)."
-      },
-      {
-        "answer": "ĐẠI",
-        "keyIndex": 1,
-        "clue": "Lớn, to (1 tiếng)."
-      },
-      {
-        "answer": "THƯ VIỆN",
-        "keyIndex": 4,
-        "clue": "Nơi lưu trữ và cho mượn sách (2 tiếng)."
-      }
-    ]
-  },
-  {
-    "id": "bo-de-p189",
-    "title": "Ô chữ · THỜI GIAN",
-    "blurb": "8 hàng · bộ bổ sung offline.",
-    "keyword": "THỜI GIAN",
-    "keywordClue": "Từ khóa dọc của bộ đề này (8 chữ).",
-    "rows": [
-      {
-        "answer": "HÀNH TINH",
-        "keyIndex": 4,
-        "clue": "Thiên thể quay quanh một ngôi sao (2 tiếng)."
-      },
-      {
-        "answer": "HÒA BÌNH",
-        "keyIndex": 0,
-        "clue": "Trạng thái không còn chiến tranh (2 tiếng)."
-      },
-      {
-        "answer": "MẶT TRỜI",
-        "keyIndex": 5,
-        "clue": "Ngôi sao trung tâm Hệ Mặt Trời (2 tiếng)."
-      },
-      {
-        "answer": "BIỂN ĐÔNG",
-        "keyIndex": 1,
-        "clue": "Vùng biển phía Đông Việt Nam (2 tiếng)."
-      },
-      {
-        "answer": "NGÂN HÀ",
-        "keyIndex": 1,
-        "clue": "Hệ sao chứa Hệ Mặt Trời (2 tiếng)."
-      },
-      {
-        "answer": "TRÁI ĐẤT",
-        "keyIndex": 3,
-        "clue": "Hành tinh chúng ta đang sống (2 tiếng)."
-      },
-      {
-        "answer": "MÙA XUÂN",
-        "keyIndex": 2,
-        "clue": "Mùa đầu năm, hoa nở (2 tiếng)."
-      },
-      {
-        "answer": "HẢI QUÂN",
-        "keyIndex": 6,
-        "clue": "Lực lượng quân sự trên biển (2 tiếng)."
-      }
-    ]
-  },
-  {
-    "id": "bo-de-p190",
-    "title": "Ô chữ · THỜI GIAN",
-    "blurb": "8 hàng · bộ bổ sung offline.",
-    "keyword": "THỜI GIAN",
-    "keywordClue": "Từ khóa dọc của bộ đề này (8 chữ).",
-    "rows": [
-      {
-        "answer": "KIM TỰ THÁP",
-        "keyIndex": 3,
-        "clue": "Công trình đá cổ Ai Cập (3 tiếng)."
-      },
-      {
-        "answer": "CÔNG NGHỆ",
-        "keyIndex": 6,
-        "clue": "Ứng dụng khoa học vào đời sống (2 tiếng)."
-      },
-      {
-        "answer": "VƯỜN",
-        "keyIndex": 2,
-        "clue": "Khu đất trồng cây (1 tiếng)."
-      },
-      {
-        "answer": "KIM",
-        "keyIndex": 1,
-        "clue": "Loại kim loại; cũng kim may (1 tiếng)."
-      },
-      {
-        "answer": "NGỌC",
-        "keyIndex": 1,
-        "clue": "Đá quý (1 tiếng)."
-      },
-      {
-        "answer": "HÀNH TINH",
-        "keyIndex": 5,
-        "clue": "Thiên thể quay quanh một ngôi sao (2 tiếng)."
-      },
-      {
-        "answer": "XANH",
-        "keyIndex": 1,
-        "clue": "Màu của lá cây (1 tiếng)."
-      },
-      {
-        "answer": "BÃI BIỂN",
-        "keyIndex": 6,
-        "clue": "Dải cát ven biển để nghỉ mát (2 tiếng)."
-      }
-    ]
-  },
-  {
-    "id": "bo-de-p191",
-    "title": "Ô chữ · BIỂN ĐÔNG",
-    "blurb": "8 hàng · bộ bổ sung offline.",
-    "keyword": "BIỂN ĐÔNG",
-    "keywordClue": "Từ khóa dọc của bộ đề này (8 chữ).",
-    "rows": [
-      {
-        "answer": "BẢO TÀNG",
-        "keyIndex": 0,
-        "clue": "Nơi trưng bày hiện vật lịch sử (2 tiếng)."
-      },
-      {
-        "answer": "HỒI KÝ",
-        "keyIndex": 2,
-        "clue": "Tác phẩm kể lại đời mình (2 tiếng)."
-      },
-      {
-        "answer": "THỂ THAO",
-        "keyIndex": 2,
-        "clue": "Hoạt động rèn luyện thể chất (2 tiếng)."
-      },
-      {
-        "answer": "CHÂN",
-        "keyIndex": 3,
-        "clue": "Chi dưới của người (1 tiếng)."
-      },
-      {
-        "answer": "BẢN ĐỒ",
-        "keyIndex": 3,
-        "clue": "Hình vẽ địa lý các vùng đất (2 tiếng)."
-      },
-      {
-        "answer": "CÔNG NGHỆ",
-        "keyIndex": 1,
-        "clue": "Ứng dụng khoa học vào đời sống (2 tiếng)."
-      },
-      {
-        "answer": "NGÀY",
-        "keyIndex": 0,
-        "clue": "Khoảng 24 giờ (1 tiếng)."
-      },
-      {
-        "answer": "ĐỒNG BẰNG",
-        "keyIndex": 7,
-        "clue": "Vùng đất bằng phẳng, màu mỡ (2 tiếng)."
-      }
-    ]
-  },
-  {
-    "id": "bo-de-p192",
-    "title": "Ô chữ · KIM TỰ THÁP",
-    "blurb": "9 hàng · bộ bổ sung offline.",
-    "keyword": "KIM TỰ THÁP",
-    "keywordClue": "Từ khóa dọc của bộ đề này (9 chữ).",
-    "rows": [
-      {
-        "answer": "KẾT BẠN",
-        "keyIndex": 0,
-        "clue": "Trở thành bạn với ai đó (2 tiếng)."
-      },
-      {
-        "answer": "VIỆT",
-        "keyIndex": 1,
-        "clue": "Thuộc Việt Nam (1 tiếng)."
-      },
-      {
-        "answer": "HỒ CHÍ MINH",
-        "keyIndex": 5,
-        "clue": "Lãnh tụ cách mạng Việt Nam (3 tiếng)."
-      },
-      {
-        "answer": "Y TẾ",
-        "keyIndex": 1,
-        "clue": "Ngành chăm sóc sức khỏe (2 tiếng)."
-      },
-      {
-        "answer": "NAM CỰC",
-        "keyIndex": 4,
-        "clue": "Cực địa lý phía Nam Trái Đất (2 tiếng)."
-      },
       {
         "answer": "HÀNH TINH",
         "keyIndex": 4,
@@ -9833,14 +9346,505 @@ window.CROSSWORD_PACKS = [
         "clue": "Hệ thống tri thức nghiên cứu tự nhiên (2 tiếng)."
       },
       {
-        "answer": "BÁO CHÍ",
-        "keyIndex": 1,
-        "clue": "Ngành truyền thông in và số (2 tiếng)."
+        "answer": "NƠI",
+        "keyIndex": 2,
+        "clue": "Chỗ, địa điểm cụ thể (1 tiếng)."
       },
       {
-        "answer": "CÀ PHÊ",
+        "answer": "HÊLI",
+        "keyIndex": 1,
+        "clue": "Khí nhẹ, phổ biến trong lòng sao (1 tiếng)."
+      },
+      {
+        "answer": "NHẸ",
+        "keyIndex": 0,
+        "clue": "Không nặng, dễ nhấc (1 tiếng)."
+      },
+      {
+        "answer": "CẢNH",
         "keyIndex": 2,
-        "clue": "Thức uống từ hạt rang xay (2 tiếng)."
+        "clue": "Quang đãng nhìn thấy trước mắt (1 tiếng)."
+      },
+      {
+        "answer": "CHA",
+        "keyIndex": 1,
+        "clue": "Người bố sinh thành (1 tiếng)."
+      },
+      {
+        "answer": "KIÊN GIANG",
+        "keyIndex": 5,
+        "clue": "Tỉnh cực Tây Nam, nhiều đảo (2 tiếng)."
+      },
+      {
+        "answer": "TIÊN",
+        "keyIndex": 2,
+        "clue": "Nhân vật thần thoại bay trên mây (1 tiếng)."
+      },
+      {
+        "answer": "TINH VÂN",
+        "keyIndex": 2,
+        "clue": "Đám khí bụi phát sáng trên trời (2 tiếng)."
+      }
+    ]
+  },
+  {
+    "id": "bo-de-p184",
+    "title": "Ô chữ · KHÔNG KHÍ",
+    "blurb": "8 hàng · bộ bổ sung offline.",
+    "keyword": "KHÔNG KHÍ",
+    "keywordClue": "Hỗn hợp quanh Trái Đất để thở (2 tiếng).",
+    "rows": [
+      {
+        "answer": "HỒI KÝ",
+        "keyIndex": 3,
+        "clue": "Tác phẩm kể lại đời mình (2 tiếng)."
+      },
+      {
+        "answer": "ÍCH",
+        "keyIndex": 2,
+        "clue": "Lợi mang lại cho ai đó (1 tiếng)."
+      },
+      {
+        "answer": "NGÔI SAO",
+        "keyIndex": 2,
+        "clue": "Thiên thể tự phát sáng trên trời (2 tiếng)."
+      },
+      {
+        "answer": "LAN",
+        "keyIndex": 2,
+        "clue": "Loài hoa quý, cánh mỏng thanh (1 tiếng)."
+      },
+      {
+        "answer": "NGÀY",
+        "keyIndex": 1,
+        "clue": "Khoảng chừng 24 giờ (1 tiếng)."
+      },
+      {
+        "answer": "KHOA HỌC",
+        "keyIndex": 0,
+        "clue": "Hệ thống tri thức nghiên cứu tự nhiên (2 tiếng)."
+      },
+      {
+        "answer": "HẾT LÒNG",
+        "keyIndex": 0,
+        "clue": "Dốc toàn bộ tâm sức cho việc (2 tiếng)."
+      },
+      {
+        "answer": "LÍNH",
+        "keyIndex": 1,
+        "clue": "Người trong quân ngũ (1 tiếng)."
+      }
+    ]
+  },
+  {
+    "id": "bo-de-p185",
+    "title": "Ô chữ · RẠN SAN HÔ",
+    "blurb": "8 hàng · bộ bổ sung offline.",
+    "keyword": "RẠN SAN HÔ",
+    "keywordClue": "Hệ sinh thái dưới khơi dễ tổn thương (3 tiếng).",
+    "rows": [
+      {
+        "answer": "TRĂNG",
+        "keyIndex": 1,
+        "clue": "Vệ tinh đêm của địa cầu (1 tiếng)."
+      },
+      {
+        "answer": "HẠN HÁN",
+        "keyIndex": 1,
+        "clue": "Tình trạng thiếu mưa kéo dài (2 tiếng)."
+      },
+      {
+        "answer": "BIỂN ĐÔNG",
+        "keyIndex": 6,
+        "clue": "Vùng nước mặn phía mặt trời mọc của Tổ quốc (2 tiếng)."
+      },
+      {
+        "answer": "HỆ SINH THÁI",
+        "keyIndex": 2,
+        "clue": "Cộng đồng loài sống và môi trường tương tác (3 tiếng)."
+      },
+      {
+        "answer": "KARATE",
+        "keyIndex": 3,
+        "clue": "Võ Nhật, đòn đá và đấm tay không (1 từ Anh)."
+      },
+      {
+        "answer": "ĐIỆN THOẠI",
+        "keyIndex": 3,
+        "clue": "Máy liên lạc mang theo người (2 tiếng)."
+      },
+      {
+        "answer": "HÊLI",
+        "keyIndex": 0,
+        "clue": "Khí nhẹ, phổ biến trong lòng sao (1 tiếng)."
+      },
+      {
+        "answer": "CÔNG VIÊN",
+        "keyIndex": 1,
+        "clue": "Khu trồng cây chung cho mọi người trong phố (2 tiếng)."
+      }
+    ]
+  },
+  {
+    "id": "bo-de-p186",
+    "title": "Ô chữ · THIÊN NHIÊN",
+    "blurb": "10 hàng · bộ bổ sung offline.",
+    "keyword": "THIÊN NHIÊN",
+    "keywordClue": "Thế giới hoang dã ngoài trời quanh ta (2 tiếng).",
+    "rows": [
+      {
+        "answer": "TỐT",
+        "keyIndex": 2,
+        "clue": "Hay, đáng khen, lành (1 tiếng)."
+      },
+      {
+        "answer": "ÁNH",
+        "keyIndex": 2,
+        "clue": "Tia sáng chiếu tới (1 tiếng)."
+      },
+      {
+        "answer": "VIỆT",
+        "keyIndex": 1,
+        "clue": "Thuộc về đất nước hình chữ S (1 tiếng)."
+      },
+      {
+        "answer": "CÔNG VIÊN",
+        "keyIndex": 6,
+        "clue": "Khu trồng cây chung cho mọi người trong phố (2 tiếng)."
+      },
+      {
+        "answer": "ẢNH",
+        "keyIndex": 1,
+        "clue": "Bức hình ghi lại khoảnh khắc (1 tiếng)."
+      },
+      {
+        "answer": "CẢM ƠN",
+        "keyIndex": 4,
+        "clue": "Lời tỏ lòng tri ân (2 tiếng)."
+      },
+      {
+        "answer": "RẠN SAN HÔ",
+        "keyIndex": 6,
+        "clue": "Hệ sinh thái dưới khơi dễ tổn thương (3 tiếng)."
+      },
+      {
+        "answer": "ĐI BỘ",
+        "keyIndex": 1,
+        "clue": "Chu du chỉ bằng đôi chân (2 tiếng)."
+      },
+      {
+        "answer": "KIÊN GIANG",
+        "keyIndex": 2,
+        "clue": "Tỉnh cực Tây Nam, nhiều đảo (2 tiếng)."
+      },
+      {
+        "answer": "VĂN HÓA",
+        "keyIndex": 2,
+        "clue": "Toàn bộ giá trị tinh thần cộng đồng (2 tiếng)."
+      }
+    ]
+  },
+  {
+    "id": "bo-de-p187",
+    "title": "Ô chữ · CUỘC SỐNG",
+    "blurb": "8 hàng · bộ bổ sung offline.",
+    "keyword": "CUỘC SỐNG",
+    "keywordClue": "Đời thường hàng ngày của con người (2 tiếng).",
+    "rows": [
+      {
+        "answer": "CỎ",
+        "keyIndex": 0,
+        "clue": "Thực vật thân thảo mọc thấp (1 tiếng)."
+      },
+      {
+        "answer": "GẤU",
+        "keyIndex": 2,
+        "clue": "Thú lớn, thân lông dày (1 tiếng)."
+      },
+      {
+        "answer": "ĐỘNG VẬT",
+        "keyIndex": 1,
+        "clue": "Loài sống biết đi, không phải cây cối (2 tiếng)."
+      },
+      {
+        "answer": "SÁCH",
+        "keyIndex": 2,
+        "clue": "Tập giấy in chữ để đọc (1 tiếng)."
+      },
+      {
+        "answer": "SÔNG",
+        "keyIndex": 0,
+        "clue": "Dòng nước ngọt chảy ra biển (1 tiếng)."
+      },
+      {
+        "answer": "THUỐC",
+        "keyIndex": 3,
+        "clue": "Chất dùng để chữa bệnh (1 tiếng)."
+      },
+      {
+        "answer": "XUÂN",
+        "keyIndex": 3,
+        "clue": "Khoảng đầu năm khí hậu ấm dần (1 tiếng)."
+      },
+      {
+        "answer": "BIỂN ĐÔNG",
+        "keyIndex": 7,
+        "clue": "Vùng nước mặn phía mặt trời mọc của Tổ quốc (2 tiếng)."
+      }
+    ]
+  },
+  {
+    "id": "bo-de-p188",
+    "title": "Ô chữ · ĐIỆN THOẠI",
+    "blurb": "9 hàng · bộ bổ sung offline.",
+    "keyword": "ĐIỆN THOẠI",
+    "keywordClue": "Máy liên lạc mang theo người (2 tiếng).",
+    "rows": [
+      {
+        "answer": "ĐỘNG VẬT",
+        "keyIndex": 0,
+        "clue": "Loài sống biết đi, không phải cây cối (2 tiếng)."
+      },
+      {
+        "answer": "THIÊN VĂN",
+        "keyIndex": 2,
+        "clue": "Khoa học nghiên cứu tinh tú trên trời (2 tiếng)."
+      },
+      {
+        "answer": "HỆ SINH THÁI",
+        "keyIndex": 1,
+        "clue": "Cộng đồng loài sống và môi trường tương tác (3 tiếng)."
+      },
+      {
+        "answer": "RẠN SAN HÔ",
+        "keyIndex": 5,
+        "clue": "Hệ sinh thái dưới khơi dễ tổn thương (3 tiếng)."
+      },
+      {
+        "answer": "TRÁI ĐẤT",
+        "keyIndex": 0,
+        "clue": "Hành tinh chúng ta đang ở (2 tiếng)."
+      },
+      {
+        "answer": "GIẢI PHÓNG",
+        "keyIndex": 5,
+        "clue": "Hành động đưa vùng đất thoát chiếm đóng (2 tiếng)."
+      },
+      {
+        "answer": "BÃO",
+        "keyIndex": 2,
+        "clue": "Hiện tượng gió xoáy kèm mưa lớn (1 tiếng)."
+      },
+      {
+        "answer": "ĐIỆN THOẠI",
+        "keyIndex": 7,
+        "clue": "Máy liên lạc mang theo người (2 tiếng)."
+      },
+      {
+        "answer": "TIÊN",
+        "keyIndex": 1,
+        "clue": "Nhân vật thần thoại bay trên mây (1 tiếng)."
+      }
+    ]
+  },
+  {
+    "id": "bo-de-p189",
+    "title": "Ô chữ · THỜI GIAN",
+    "blurb": "8 hàng · bộ bổ sung offline.",
+    "keyword": "THỜI GIAN",
+    "keywordClue": "Đại lượng đo sự trôi đi của sự việc (2 tiếng).",
+    "rows": [
+      {
+        "answer": "VIỆT",
+        "keyIndex": 3,
+        "clue": "Thuộc về đất nước hình chữ S (1 tiếng)."
+      },
+      {
+        "answer": "CHIM",
+        "keyIndex": 1,
+        "clue": "Động vật có cánh, biết bay (1 tiếng)."
+      },
+      {
+        "answer": "VƯỜN",
+        "keyIndex": 2,
+        "clue": "Khu đất trồng cây, hoa quả (1 tiếng)."
+      },
+      {
+        "answer": "QUỐC GIA",
+        "keyIndex": 5,
+        "clue": "Đất có chủ quyền, chính phủ (2 tiếng)."
+      },
+      {
+        "answer": "GẠO",
+        "keyIndex": 0,
+        "clue": "Hạt lương thực để nấu thành món chính (1 tiếng)."
+      },
+      {
+        "answer": "GIẢI PHÓNG",
+        "keyIndex": 3,
+        "clue": "Hành động đưa vùng đất thoát chiếm đóng (2 tiếng)."
+      },
+      {
+        "answer": "SEA GAMES",
+        "keyIndex": 4,
+        "clue": "Đại hội thể thao khu vực Đông Nam Á (2 từ Anh)."
+      },
+      {
+        "answer": "KINH",
+        "keyIndex": 2,
+        "clue": "Sách cổ thiêng; cũng chỉ đô thành (1 tiếng)."
+      }
+    ]
+  },
+  {
+    "id": "bo-de-p190",
+    "title": "Ô chữ · TRƯỜNG HỌC",
+    "blurb": "9 hàng · bộ bổ sung offline.",
+    "keyword": "TRƯỜNG HỌC",
+    "keywordClue": "Cơ sở giáo dục phổ thông (2 tiếng).",
+    "rows": [
+      {
+        "answer": "HỆ SINH THÁI",
+        "keyIndex": 6,
+        "clue": "Cộng đồng loài sống và môi trường tương tác (3 tiếng)."
+      },
+      {
+        "answer": "TRÀ",
+        "keyIndex": 1,
+        "clue": "Đồ uống ướp từ lá pha nước sôi (1 tiếng)."
+      },
+      {
+        "answer": "NGƯỜI",
+        "keyIndex": 2,
+        "clue": "Sinh vật loài Homo sapiens (1 tiếng)."
+      },
+      {
+        "answer": "TRƯỜNG",
+        "keyIndex": 3,
+        "clue": "Nơi dạy và học tập trung (1 tiếng)."
+      },
+      {
+        "answer": "NÔNG",
+        "keyIndex": 0,
+        "clue": "Thuộc về nghề làm ruộng (1 tiếng)."
+      },
+      {
+        "answer": "GIA ĐÌNH",
+        "keyIndex": 0,
+        "clue": "Tập hợp người thân cùng nhà (2 tiếng)."
+      },
+      {
+        "answer": "PHONG CẢNH",
+        "keyIndex": 8,
+        "clue": "Quang đãng thiên nhiên đẹp mắt (2 tiếng)."
+      },
+      {
+        "answer": "HỌC",
+        "keyIndex": 1,
+        "clue": "Tiếp thu kiến thức (1 tiếng)."
+      },
+      {
+        "answer": "GỐC",
+        "keyIndex": 2,
+        "clue": "Phần rễ hoặc nguồn khởi đầu (1 tiếng)."
+      }
+    ]
+  },
+  {
+    "id": "bo-de-p191",
+    "title": "Ô chữ · BIỂN ĐÔNG",
+    "blurb": "8 hàng · bộ bổ sung offline.",
+    "keyword": "BIỂN ĐÔNG",
+    "keywordClue": "Vùng nước mặn phía mặt trời mọc của Tổ quốc (2 tiếng).",
+    "rows": [
+      {
+        "answer": "BẠN BÈ",
+        "keyIndex": 0,
+        "clue": "Những người thân thiết cùng chơi (2 tiếng)."
+      },
+      {
+        "answer": "GIẢI PHÓNG",
+        "keyIndex": 3,
+        "clue": "Hành động đưa vùng đất thoát chiếm đóng (2 tiếng)."
+      },
+      {
+        "answer": "BÃI BIỂN",
+        "keyIndex": 5,
+        "clue": "Dải cát ven khơi để nghỉ mát (2 tiếng)."
+      },
+      {
+        "answer": "NAM CỰC",
+        "keyIndex": 0,
+        "clue": "Phía cuối Trái Đất (2 tiếng)."
+      },
+      {
+        "answer": "XE ĐẠP",
+        "keyIndex": 2,
+        "clue": "Phương tiện hai bánh vận hành bằng chân (2 tiếng)."
+      },
+      {
+        "answer": "NGÔI SAO",
+        "keyIndex": 2,
+        "clue": "Thiên thể tự phát sáng trên trời (2 tiếng)."
+      },
+      {
+        "answer": "CÔNG NGHỆ",
+        "keyIndex": 2,
+        "clue": "Ứng dụng khoa học vào đời sống (2 tiếng)."
+      },
+      {
+        "answer": "PHỞ GÀ",
+        "keyIndex": 3,
+        "clue": "Biến thể món bánh đa với thịt gia cầm (2 tiếng)."
+      }
+    ]
+  },
+  {
+    "id": "bo-de-p192",
+    "title": "Ô chữ · MARATHON",
+    "blurb": "8 hàng · bộ bổ sung offline.",
+    "keyword": "MARATHON",
+    "keywordClue": "Cự ly chạy đường dài khoảng 42 km (1 từ Anh).",
+    "rows": [
+      {
+        "answer": "MIỀN NAM",
+        "keyIndex": 6,
+        "clue": "Phần lãnh thổ phía dưới của Tổ quốc (2 tiếng)."
+      },
+      {
+        "answer": "NAM CỰC",
+        "keyIndex": 1,
+        "clue": "Phía cuối Trái Đất (2 tiếng)."
+      },
+      {
+        "answer": "TRĂNG",
+        "keyIndex": 1,
+        "clue": "Vệ tinh đêm của địa cầu (1 tiếng)."
+      },
+      {
+        "answer": "LAN",
+        "keyIndex": 1,
+        "clue": "Loài hoa quý, cánh mỏng thanh (1 tiếng)."
+      },
+      {
+        "answer": "KARATE",
+        "keyIndex": 4,
+        "clue": "Võ Nhật, đòn đá và đấm tay không (1 từ Anh)."
+      },
+      {
+        "answer": "KIM TỰ THÁP",
+        "keyIndex": 6,
+        "clue": "Công trình đá cổ hình chóp ở Ai Cập (3 tiếng)."
+      },
+      {
+        "answer": "BÃO",
+        "keyIndex": 2,
+        "clue": "Hiện tượng gió xoáy kèm mưa lớn (1 tiếng)."
+      },
+      {
+        "answer": "LƯƠNG",
+        "keyIndex": 3,
+        "clue": "Tiền công nhận được hàng tháng (1 tiếng)."
       }
     ]
   },
@@ -9849,52 +9853,52 @@ window.CROSSWORD_PACKS = [
     "title": "Ô chữ · HỒ CHÍ MINH",
     "blurb": "9 hàng · bộ bổ sung offline.",
     "keyword": "HỒ CHÍ MINH",
-    "keywordClue": "Từ khóa dọc của bộ đề này (9 chữ).",
+    "keywordClue": "Lãnh tụ cách mạng Việt Nam (3 tiếng).",
     "rows": [
       {
-        "answer": "HỒ CHÍ MINH",
-        "keyIndex": 3,
-        "clue": "Lãnh tụ cách mạng Việt Nam (3 tiếng)."
-      },
-      {
-        "answer": "ĐỒNG BẰNG",
-        "keyIndex": 1,
-        "clue": "Vùng đất bằng phẳng, màu mỡ (2 tiếng)."
-      },
-      {
-        "answer": "CHÚC MỪNG",
+        "answer": "HẸN",
         "keyIndex": 0,
-        "clue": "Lời tỏ niềm vui với ai đó (2 tiếng)."
+        "clue": "Ước trước sẽ gặp nhau (1 tiếng)."
       },
       {
-        "answer": "CHA",
+        "answer": "ĐỒNG HỒ",
         "keyIndex": 1,
-        "clue": "Người bố (1 tiếng)."
+        "clue": "Dụng cụ đo giờ phút giây (2 tiếng)."
       },
       {
-        "answer": "MÍA",
-        "keyIndex": 1,
-        "clue": "Cây lấy nước ngọt (1 tiếng)."
-      },
-      {
-        "answer": "MÁY TÍNH",
+        "answer": "CỐ ĐÔ",
         "keyIndex": 0,
-        "clue": "Thiết bị xử lý thông tin (2 tiếng)."
+        "clue": "Kinh thành xưa của một quốc gia (2 tiếng)."
       },
       {
-        "answer": "NƠI",
-        "keyIndex": 2,
-        "clue": "Chỗ, địa điểm (1 tiếng)."
+        "answer": "KHÔNG KHÍ",
+        "keyIndex": 1,
+        "clue": "Hỗn hợp quanh Trái Đất để thở (2 tiếng)."
       },
       {
-        "answer": "LÀNG",
-        "keyIndex": 2,
-        "clue": "Đơn vị cư trú nông thôn (1 tiếng)."
-      },
-      {
-        "answer": "ÂN TÌNH",
+        "answer": "BÁO CHÍ",
         "keyIndex": 5,
-        "clue": "Tình cảm gắn bó, biết ơn (2 tiếng)."
+        "clue": "Ngành đưa tin in ấn và số (2 tiếng)."
+      },
+      {
+        "answer": "LÀM",
+        "keyIndex": 2,
+        "clue": "Thực hiện một công việc (1 tiếng)."
+      },
+      {
+        "answer": "GIÓ",
+        "keyIndex": 1,
+        "clue": "Không khí chuyển động (1 tiếng)."
+      },
+      {
+        "answer": "ÂM NHẠC",
+        "keyIndex": 2,
+        "clue": "Nghệ thuật giai điệu và tiết tấu (2 tiếng)."
+      },
+      {
+        "answer": "THUỐC",
+        "keyIndex": 1,
+        "clue": "Chất dùng để chữa bệnh (1 tiếng)."
       }
     ]
   },
@@ -9903,47 +9907,47 @@ window.CROSSWORD_PACKS = [
     "title": "Ô chữ · CÔNG VIÊN",
     "blurb": "8 hàng · bộ bổ sung offline.",
     "keyword": "CÔNG VIÊN",
-    "keywordClue": "Từ khóa dọc của bộ đề này (8 chữ).",
+    "keywordClue": "Khu trồng cây chung cho mọi người trong phố (2 tiếng).",
     "rows": [
       {
         "answer": "QUỐC GIA",
         "keyIndex": 3,
-        "clue": "Đất nước có chủ quyền (2 tiếng)."
+        "clue": "Đất có chủ quyền, chính phủ (2 tiếng)."
       },
       {
         "answer": "CỐ ĐÔ",
         "keyIndex": 3,
-        "clue": "Kinh đô xưa của một quốc gia (2 tiếng)."
-      },
-      {
-        "answer": "BIỂN ĐÔNG",
-        "keyIndex": 6,
-        "clue": "Vùng biển phía Đông Việt Nam (2 tiếng)."
-      },
-      {
-        "answer": "CUỘC SỐNG",
-        "keyIndex": 7,
-        "clue": "Đời sống hàng ngày của con người (2 tiếng)."
-      },
-      {
-        "answer": "VĂN HỌC",
-        "keyIndex": 0,
-        "clue": "Nghệ thuật dùng ngôn từ (2 tiếng)."
+        "clue": "Kinh thành xưa của một quốc gia (2 tiếng)."
       },
       {
         "answer": "NƠI",
-        "keyIndex": 2,
-        "clue": "Chỗ, địa điểm (1 tiếng)."
+        "keyIndex": 0,
+        "clue": "Chỗ, địa điểm cụ thể (1 tiếng)."
       },
       {
-        "answer": "YÊN",
-        "keyIndex": 1,
-        "clue": "Yên ổn; yên ngựa (1 tiếng)."
+        "answer": "BÓNG ĐÁ",
+        "keyIndex": 3,
+        "clue": "Môn đưa trái tròn vào lưới đối phương (2 tiếng)."
       },
       {
-        "answer": "CHÚC MỪNG",
+        "answer": "VÀNG",
+        "keyIndex": 0,
+        "clue": "Kim loại quý ánh kim, huy chương nhất (1 tiếng)."
+      },
+      {
+        "answer": "HỒ CHÍ MINH",
         "keyIndex": 6,
-        "clue": "Lời tỏ niềm vui với ai đó (2 tiếng)."
+        "clue": "Lãnh tụ cách mạng Việt Nam (3 tiếng)."
+      },
+      {
+        "answer": "CÔNG VIÊN",
+        "keyIndex": 6,
+        "clue": "Khu trồng cây chung cho mọi người trong phố (2 tiếng)."
+      },
+      {
+        "answer": "RỘNG",
+        "keyIndex": 2,
+        "clue": "Có bề ngang lớn (1 tiếng)."
       }
     ]
   },
@@ -9952,47 +9956,47 @@ window.CROSSWORD_PACKS = [
     "title": "Ô chữ · BIỂN ĐÔNG",
     "blurb": "8 hàng · bộ bổ sung offline.",
     "keyword": "BIỂN ĐÔNG",
-    "keywordClue": "Từ khóa dọc của bộ đề này (8 chữ).",
+    "keywordClue": "Vùng nước mặn phía mặt trời mọc của Tổ quốc (2 tiếng).",
     "rows": [
       {
-        "answer": "BẮC BỘ",
+        "answer": "BẠN BÈ",
         "keyIndex": 0,
-        "clue": "Vùng địa lý phía Bắc Việt Nam (2 tiếng)."
+        "clue": "Những người thân thiết cùng chơi (2 tiếng)."
       },
       {
-        "answer": "TINH VÂN",
-        "keyIndex": 1,
-        "clue": "Đám khí bụi phát sáng trên trời (2 tiếng)."
-      },
-      {
-        "answer": "BIỂN",
+        "answer": "TÀI",
         "keyIndex": 2,
-        "clue": "Khối nước mặn lớn (1 tiếng)."
+        "clue": "Năng lực bẩm sinh hoặc rèn luyện (1 tiếng)."
       },
       {
-        "answer": "NHÀ CỬA",
+        "answer": "BÃI BIỂN",
+        "keyIndex": 5,
+        "clue": "Dải cát ven khơi để nghỉ mát (2 tiếng)."
+      },
+      {
+        "answer": "HÒA BÌNH",
+        "keyIndex": 5,
+        "clue": "Trạng thái không còn chiến tranh (2 tiếng)."
+      },
+      {
+        "answer": "ĐÀN",
         "keyIndex": 0,
-        "clue": "Công trình để ở (2 tiếng)."
+        "clue": "Nhạc cụ có dây để khảy hoặc kéo (1 tiếng)."
       },
       {
-        "answer": "Ê ĐÊ",
-        "keyIndex": 1,
-        "clue": "Dân tộc thiểu số ở Tây Nguyên (2 tiếng)."
-      },
-      {
-        "answer": "RẠN SAN HÔ",
-        "keyIndex": 7,
-        "clue": "Hệ sinh thái biển dễ tổn thương (3 tiếng)."
-      },
-      {
-        "answer": "BÀN TAY",
+        "answer": "KHÔNG KHÍ",
         "keyIndex": 2,
-        "clue": "Phần cuối chi trên của người (2 tiếng)."
+        "clue": "Hỗn hợp quanh Trái Đất để thở (2 tiếng)."
       },
       {
-        "answer": "THỜI GIAN",
-        "keyIndex": 4,
-        "clue": "Đại lượng đo sự trôi đi của sự việc (2 tiếng)."
+        "answer": "NÚI RỪNG",
+        "keyIndex": 5,
+        "clue": "Địa hình cao và khu cây cối rậm (2 tiếng)."
+      },
+      {
+        "answer": "ĐỘNG VẬT",
+        "keyIndex": 3,
+        "clue": "Loài sống biết đi, không phải cây cối (2 tiếng)."
       }
     ]
   },
@@ -10001,47 +10005,47 @@ window.CROSSWORD_PACKS = [
     "title": "Ô chữ · HÀNH TINH",
     "blurb": "8 hàng · bộ bổ sung offline.",
     "keyword": "HÀNH TINH",
-    "keywordClue": "Từ khóa dọc của bộ đề này (8 chữ).",
+    "keywordClue": "Thiên thể quay quanh một ngôi sao (2 tiếng).",
     "rows": [
       {
-        "answer": "THẦY",
-        "keyIndex": 1,
-        "clue": "Người dạy học (1 tiếng)."
-      },
-      {
-        "answer": "BÀ",
-        "keyIndex": 1,
-        "clue": "Người phụ nữ lớn tuổi (1 tiếng)."
-      },
-      {
-        "answer": "SEN",
+        "answer": "ÁNH",
         "keyIndex": 2,
-        "clue": "Hoa sen (1 tiếng)."
+        "clue": "Tia sáng chiếu tới (1 tiếng)."
       },
       {
-        "answer": "THỊ",
-        "keyIndex": 1,
-        "clue": "Thị xã; cũng thị giác (1 tiếng)."
-      },
-      {
-        "answer": "ĐẤT NƯỚC",
+        "answer": "ĐOÀN",
         "keyIndex": 2,
-        "clue": "Quốc gia, non sông gấm vóc (2 tiếng)."
+        "clue": "Nhóm người cùng chung mục đích (1 tiếng)."
       },
       {
-        "answer": "NƠI",
-        "keyIndex": 2,
-        "clue": "Chỗ, địa điểm (1 tiếng)."
-      },
-      {
-        "answer": "NAM",
+        "answer": "NÊN",
         "keyIndex": 0,
-        "clue": "Phương hướng đối diện Bắc (1 tiếng)."
+        "clue": "Điều đáng được thực hiện (1 tiếng)."
       },
       {
-        "answer": "THỦY",
+        "answer": "HẢI QUÂN",
+        "keyIndex": 0,
+        "clue": "Lực lượng vũ trang tác chiến trên mặt nước mặn (2 tiếng)."
+      },
+      {
+        "answer": "TRĂNG",
+        "keyIndex": 0,
+        "clue": "Vệ tinh đêm của địa cầu (1 tiếng)."
+      },
+      {
+        "answer": "THƯ VIỆN",
+        "keyIndex": 4,
+        "clue": "Nơi lưu trữ và cho mượn ấn phẩm (2 tiếng)."
+      },
+      {
+        "answer": "ÂN ĐỨC",
         "keyIndex": 1,
-        "clue": "Thuộc nước (1 tiếng)."
+        "clue": "Công lao và phẩm chất đáng kính (2 tiếng)."
+      },
+      {
+        "answer": "HÀNH TINH",
+        "keyIndex": 0,
+        "clue": "Thiên thể quay quanh một ngôi sao (2 tiếng)."
       }
     ]
   },
@@ -10050,52 +10054,52 @@ window.CROSSWORD_PACKS = [
     "title": "Ô chữ · KIÊN GIANG",
     "blurb": "9 hàng · bộ bổ sung offline.",
     "keyword": "KIÊN GIANG",
-    "keywordClue": "Từ khóa dọc của bộ đề này (9 chữ).",
+    "keywordClue": "Tỉnh cực Tây Nam, nhiều đảo (2 tiếng).",
     "rows": [
       {
         "answer": "KHÔNG KHÍ",
         "keyIndex": 5,
-        "clue": "Hỗn hợp khí quanh Trái Đất (2 tiếng)."
+        "clue": "Hỗn hợp quanh Trái Đất để thở (2 tiếng)."
       },
       {
-        "answer": "THIÊN VĂN",
-        "keyIndex": 2,
-        "clue": "Khoa học nghiên cứu thiên thể (2 tiếng)."
+        "answer": "GIẢI PHÓNG",
+        "keyIndex": 3,
+        "clue": "Hành động đưa vùng đất thoát chiếm đóng (2 tiếng)."
       },
       {
-        "answer": "CÔNG VIÊN",
-        "keyIndex": 6,
-        "clue": "Khu cây xanh công cộng trong phố (2 tiếng)."
-      },
-      {
-        "answer": "CẢM ƠN",
-        "keyIndex": 4,
-        "clue": "Lời tỏ lòng biết ơn (2 tiếng)."
-      },
-      {
-        "answer": "GA",
-        "keyIndex": 0,
-        "clue": "Trạm tàu; cũng khí đốt (1 tiếng)."
-      },
-      {
-        "answer": "TIẾNG",
+        "answer": "NÊN",
         "keyIndex": 1,
-        "clue": "Ngôn ngữ; âm thanh (1 tiếng)."
+        "clue": "Điều đáng được thực hiện (1 tiếng)."
       },
       {
-        "answer": "KA",
-        "keyIndex": 1,
-        "clue": "Chữ cái Latin K (1 tiếng)."
-      },
-      {
-        "answer": "PIN",
+        "answer": "ĐÀN",
         "keyIndex": 2,
-        "clue": "Nguồn điện nhỏ (1 tiếng)."
+        "clue": "Nhạc cụ có dây để khảy hoặc kéo (1 tiếng)."
       },
       {
-        "answer": "QUỐC GIA",
-        "keyIndex": 4,
-        "clue": "Đất nước có chủ quyền (2 tiếng)."
+        "answer": "ĐÀ NẴNG",
+        "keyIndex": 5,
+        "clue": "Thành phố ven khơi miền Trung (2 tiếng)."
+      },
+      {
+        "answer": "DIỆP",
+        "keyIndex": 1,
+        "clue": "Lá non, cũng tên trong thực vật học (1 tiếng)."
+      },
+      {
+        "answer": "GIA ĐÌNH",
+        "keyIndex": 2,
+        "clue": "Tập hợp người thân cùng nhà (2 tiếng)."
+      },
+      {
+        "answer": "GHI BÀN",
+        "keyIndex": 5,
+        "clue": "Đưa trái tròn vào lưới đối phương (2 tiếng)."
+      },
+      {
+        "answer": "BÓNG ĐÁ",
+        "keyIndex": 3,
+        "clue": "Môn đưa trái tròn vào lưới đối phương (2 tiếng)."
       }
     ]
   },
@@ -10104,47 +10108,47 @@ window.CROSSWORD_PACKS = [
     "title": "Ô chữ · CÔNG NGHỆ",
     "blurb": "8 hàng · bộ bổ sung offline.",
     "keyword": "CÔNG NGHỆ",
-    "keywordClue": "Từ khóa dọc của bộ đề này (8 chữ).",
+    "keywordClue": "Ứng dụng khoa học vào đời sống (2 tiếng).",
     "rows": [
       {
         "answer": "ÂM NHẠC",
         "keyIndex": 5,
-        "clue": "Nghệ thuật giai điệu và nhịp (2 tiếng)."
+        "clue": "Nghệ thuật giai điệu và tiết tấu (2 tiếng)."
       },
       {
         "answer": "ÔNG",
         "keyIndex": 0,
-        "clue": "Người đàn ông lớn tuổi; ông nội (1 tiếng)."
+        "clue": "Nam giới lớn tuổi; bên nội trong nhà (1 tiếng)."
       },
       {
-        "answer": "HOÀNG",
-        "keyIndex": 3,
-        "clue": "Thuộc vua chúa; cũng họ (1 tiếng)."
+        "answer": "MÙA XUÂN",
+        "keyIndex": 6,
+        "clue": "Khoảng đầu năm, hoa nở rộ (2 tiếng)."
       },
       {
-        "answer": "CÔNG NGHỆ",
-        "keyIndex": 3,
-        "clue": "Ứng dụng khoa học vào đời sống (2 tiếng)."
+        "answer": "KHÔNG KHÍ",
+        "keyIndex": 4,
+        "clue": "Hỗn hợp quanh Trái Đất để thở (2 tiếng)."
       },
       {
-        "answer": "KINH",
+        "answer": "BÓNG RỔ",
         "keyIndex": 2,
-        "clue": "Sách kinh điển; cũng kinh đô (1 tiếng)."
+        "clue": "Môn ném trái tròn vào vòng cao (2 tiếng)."
       },
       {
-        "answer": "GIÓ",
-        "keyIndex": 0,
-        "clue": "Không khí chuyển động (1 tiếng)."
+        "answer": "VÀNG",
+        "keyIndex": 3,
+        "clue": "Kim loại quý ánh kim, huy chương nhất (1 tiếng)."
       },
       {
-        "answer": "HỒI KÝ",
-        "keyIndex": 0,
-        "clue": "Tác phẩm kể lại đời mình (2 tiếng)."
+        "answer": "PHỞ",
+        "keyIndex": 1,
+        "clue": "Món bánh đa chan nước dùng thịt (1 tiếng)."
       },
       {
-        "answer": "ĐIỆN",
+        "answer": "ĐIỆN THOẠI",
         "keyIndex": 2,
-        "clue": "Năng lượng dùng cho thiết bị (1 tiếng)."
+        "clue": "Máy liên lạc mang theo người (2 tiếng)."
       }
     ]
   },
@@ -10153,17 +10157,17 @@ window.CROSSWORD_PACKS = [
     "title": "Ô chữ · ĐIỆN THOẠI",
     "blurb": "9 hàng · bộ bổ sung offline.",
     "keyword": "ĐIỆN THOẠI",
-    "keywordClue": "Từ khóa dọc của bộ đề này (9 chữ).",
+    "keywordClue": "Máy liên lạc mang theo người (2 tiếng).",
     "rows": [
       {
         "answer": "ĐỒNG BẰNG",
         "keyIndex": 0,
-        "clue": "Vùng đất bằng phẳng, màu mỡ (2 tiếng)."
+        "clue": "Vùng đất phẳng, màu mỡ phù sa (2 tiếng)."
       },
       {
-        "answer": "ĐẠI",
-        "keyIndex": 2,
-        "clue": "Lớn, to (1 tiếng)."
+        "answer": "BIỂN",
+        "keyIndex": 1,
+        "clue": "Khối nước mặn bao quanh đất liền (1 tiếng)."
       },
       {
         "answer": "CÔNG NGHỆ",
@@ -10171,34 +10175,34 @@ window.CROSSWORD_PACKS = [
         "clue": "Ứng dụng khoa học vào đời sống (2 tiếng)."
       },
       {
-        "answer": "CHÂN",
-        "keyIndex": 3,
-        "clue": "Chi dưới của người (1 tiếng)."
+        "answer": "BÓNG ĐÁ",
+        "keyIndex": 2,
+        "clue": "Môn đưa trái tròn vào lưới đối phương (2 tiếng)."
       },
       {
-        "answer": "THƯ VIỆN",
+        "answer": "TỔ",
         "keyIndex": 0,
-        "clue": "Nơi lưu trữ và cho mượn sách (2 tiếng)."
+        "clue": "Chỗ chim đẻ trứng; nhóm nhỏ (1 tiếng)."
       },
       {
-        "answer": "HẾT LÒNG",
-        "keyIndex": 0,
-        "clue": "Dốc toàn bộ tâm sức (2 tiếng)."
+        "answer": "KHÔNG KHÍ",
+        "keyIndex": 6,
+        "clue": "Hỗn hợp quanh Trái Đất để thở (2 tiếng)."
       },
       {
-        "answer": "AO",
+        "answer": "HOA",
         "keyIndex": 1,
-        "clue": "Hố nước nhỏ nuôi cá (1 tiếng)."
+        "clue": "Bông nở trên cây (1 tiếng)."
       },
       {
-        "answer": "ÂM NHẠC",
-        "keyIndex": 4,
-        "clue": "Nghệ thuật giai điệu và nhịp (2 tiếng)."
+        "answer": "BẠN BÈ",
+        "keyIndex": 1,
+        "clue": "Những người thân thiết cùng chơi (2 tiếng)."
       },
       {
-        "answer": "CÔNG VIÊN",
-        "keyIndex": 5,
-        "clue": "Khu cây xanh công cộng trong phố (2 tiếng)."
+        "answer": "NGÔI SAO",
+        "keyIndex": 3,
+        "clue": "Thiên thể tự phát sáng trên trời (2 tiếng)."
       }
     ]
   },
@@ -10207,47 +10211,47 @@ window.CROSSWORD_PACKS = [
     "title": "Ô chữ · SEA GAMES",
     "blurb": "8 hàng · bộ bổ sung offline.",
     "keyword": "SEA GAMES",
-    "keywordClue": "Từ khóa dọc của bộ đề này (8 chữ).",
+    "keywordClue": "Đại hội thể thao khu vực Đông Nam Á (2 từ Anh).",
     "rows": [
       {
-        "answer": "SEA GAMES",
+        "answer": "SẠCH SẼ",
         "keyIndex": 0,
-        "clue": "Đại hội thể thao Đông Nam Á (2 từ)."
+        "clue": "Không bẩn, gọn gàng ngăn nắp (2 tiếng)."
+      },
+      {
+        "answer": "SEN",
+        "keyIndex": 1,
+        "clue": "Loài hoa mọc trong đầm (1 tiếng)."
+      },
+      {
+        "answer": "BIA HƠI",
+        "keyIndex": 2,
+        "clue": "Đồ uống tươi bán theo lít vỉa hè (2 tiếng)."
+      },
+      {
+        "answer": "GẤU",
+        "keyIndex": 0,
+        "clue": "Thú lớn, thân lông dày (1 tiếng)."
+      },
+      {
+        "answer": "ĐUA",
+        "keyIndex": 2,
+        "clue": "Cuộc thi xem ai nhanh hơn (1 tiếng)."
+      },
+      {
+        "answer": "MŨ",
+        "keyIndex": 0,
+        "clue": "Đồ đội lên đầu (1 tiếng)."
       },
       {
         "answer": "EM",
         "keyIndex": 0,
-        "clue": "Người em trong gia đình (1 tiếng)."
+        "clue": "Người sinh sau trong anh chị (1 tiếng)."
       },
       {
-        "answer": "VA",
-        "keyIndex": 1,
-        "clue": "Chạm vào (1 tiếng)."
-      },
-      {
-        "answer": "NÔNG",
-        "keyIndex": 3,
-        "clue": "Liên quan nông nghiệp (1 tiếng)."
-      },
-      {
-        "answer": "LA",
-        "keyIndex": 1,
-        "clue": "Ghi nốt nhạc; cũng kêu la (1 tiếng)."
-      },
-      {
-        "answer": "MÓN",
+        "answer": "SÁCH",
         "keyIndex": 0,
-        "clue": "Một bộ môn hoặc món ăn (1 tiếng)."
-      },
-      {
-        "answer": "KEO",
-        "keyIndex": 1,
-        "clue": "Chất dính (1 tiếng)."
-      },
-      {
-        "answer": "LỊCH SỬ",
-        "keyIndex": 4,
-        "clue": "Quá khứ của dân tộc, nhân loại (2 tiếng)."
+        "clue": "Tập giấy in chữ để đọc (1 tiếng)."
       }
     ]
   }

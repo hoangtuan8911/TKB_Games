@@ -67,6 +67,30 @@ function hasValidSpacing(raw, expected) {
   return true;
 }
 
+function clueTokens(text) {
+  return String(text || "")
+    .normalize("NFC")
+    .replace(/[().,;:!?«»""''…/–—\-]/g, " ")
+    .split(/\s+/)
+    .map((t) => stripAccents(t).toLocaleUpperCase("vi").replace(/[^A-Z0-9]/g, ""))
+    .filter((t) => t && !/^\d+$/.test(t));
+}
+
+/** Clue must not contain answer words (accent-insensitive tokens). */
+function clueLeaksAnswer(answer, clue) {
+  const aToks = clueTokens(answer);
+  const cSet = new Set(clueTokens(clue));
+  for (const t of aToks) {
+    if (cSet.has(t)) return "token:" + t;
+  }
+  if (aToks.length >= 2) {
+    const a = aToks.join("");
+    const c = clueTokens(clue).join("");
+    if (a.length >= 4 && c.includes(a)) return "substr:" + a;
+  }
+  return null;
+}
+
 function validatePuzzle(puzzle) {
   const kw = displayLetters(puzzle.keyword);
   if (kw.length < 8 || kw.length > 10) {
@@ -92,6 +116,14 @@ function validatePuzzle(puzzle) {
         "'"
       );
     }
+    const leak = clueLeaksAnswer(row.answer, row.clue);
+    if (leak) {
+      return "Hàng " + (i + 1) + ": clue lộ đáp án (" + leak + ")";
+    }
+  }
+  const kwLeak = clueLeaksAnswer(puzzle.keyword, puzzle.keywordClue);
+  if (kwLeak) {
+    return "keywordClue lộ keyword (" + kwLeak + ")";
   }
   return null;
 }
@@ -209,6 +241,53 @@ PUZZLES.forEach((p) => {
 });
 assert("all packs unique + valid", allValid, "see failures above");
 assert("seed GP miền Nam still present", ids.has("giai-phong-mien-nam-v3"));
+
+let leakCount = 0;
+const leakSamples = [];
+PUZZLES.forEach((p) => {
+  const kwLeak = clueLeaksAnswer(p.keyword, p.keywordClue);
+  if (kwLeak) {
+    leakCount++;
+    if (leakSamples.length < 5) leakSamples.push(p.id + " kw " + kwLeak);
+  }
+  (p.rows || []).forEach((r) => {
+    const leak = clueLeaksAnswer(r.answer, r.clue);
+    if (leak) {
+      leakCount++;
+      if (leakSamples.length < 5) {
+        leakSamples.push(p.id + " " + r.answer + " " + leak);
+      }
+    }
+  });
+});
+assert("no answer token/substring in any clue", leakCount === 0, leakSamples.join("; "));
+
+const namCuc = PUZZLES.map((p) => (p.rows || []).find((r) => r.answer === "NAM CỰC"))
+  .find(Boolean);
+assert(
+  "NAM CỰC hard clue (phía cuối…)",
+  namCuc && /phía cuối/i.test(namCuc.clue) && !clueLeaksAnswer("NAM CỰC", namCuc.clue),
+  namCuc && namCuc.clue
+);
+const thiRow = PUZZLES.map((p) => (p.rows || []).find((r) => r.answer === "THỊ")).find(
+  Boolean
+);
+assert(
+  "THỊ hard clue (Hán/mắt hoặc tên phụ nữ)",
+  thiRow &&
+    (/mắt/i.test(thiRow.clue) || /phụ nữ/i.test(thiRow.clue)) &&
+    !clueLeaksAnswer("THỊ", thiRow.clue),
+  thiRow && thiRow.clue
+);
+const qb = PUZZLES.find((p) => p.keyword === "QUẢNG BÌNH");
+assert(
+  "QUẢNG BÌNH vague keyword hint (no Phong Nha)",
+  qb &&
+    /miền Trung/i.test(qb.keywordClue) &&
+    !/Phong Nha/i.test(qb.keywordClue) &&
+    !clueLeaksAnswer(qb.keyword, qb.keywordClue),
+  qb && qb.keywordClue
+);
 
 assert("keyword length sample 9", displayLetters(PUZZLE.keyword).length === 9);
 assert(
